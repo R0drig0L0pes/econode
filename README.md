@@ -1,0 +1,1 @@
+# dispositivos-conectados-projeto-final-group-43
