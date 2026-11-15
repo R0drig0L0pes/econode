@@ -1,0 +1,36 @@
+menu "EcoNode display (ST7735 160x80)"
+
+    comment "Defaults for the Adafruit 0.96\" revision B (B in a circle on the back)"
+
+    config ECONODE_TFT_X_OFFSET
+        int "Column offset in landscape"
+        default 1
+        help
+            Revision B: 1. Revision A: 0.
+
+    config ECONODE_TFT_Y_OFFSET
+        int "Row offset in landscape"
+        default 26
+        help
+            Revision B: 26. Revision A: 24.
+
+    config ECONODE_TFT_INVERT
+        bool "Invert colours (revision B needs it)"
+        default y
+
+    config ECONODE_TFT_BGR
+        bool "BGR colour order (the revision B module tested shows blue as red without it)"
+        default y
+
+    config ECONODE_TFT_ROTATE_180
+        bool "Rotate the image 180 degrees"
+        default n
+
+    config ECONODE_TFT_SPI_HZ
+        int "SPI clock (Hz)"
+        default 15000000
+        help
+            15 MHz is the ST7735S write limit (66 ns cycle): a full frame takes ~14 ms.
+            Lower it if long breadboard wires corrupt the image.
+
+endmenu

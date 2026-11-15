@@ -1,0 +1,29 @@
+I (89171) NimBLE: GAP procedure initiated: 
+I (89171) NimBLE: connection parameter update; conn_handle=0 itvl_min=80 itvl_max=160 latency=4 supervision_timeout=600 min_ce_len=0 max_ce_len=0
+I (89181) NimBLE: 
+I (260151) ble: SSID received (14 bytes)
+I (295731) ble: password received (14 bytes)
+I (299311) config: wifi credentials updated
+I (299321) wifi:11ax coex: WDEVAX_PTI0(0x55777555), WDEVAX_PTI1(0x00003377).
+I (299321) wifi:mode : sta (58:8c:81:3b:cd:48)
+I (299321) wifi:enable tsf
+I (299331) wifi:Set ps type: 2, coexist: 1
+E (299341) sdmmc_cmd: sdmmc_write_sectors_dma: sdmmc_send_cmd_send_status returned 0x107
+E (299341) diskio_sdmmc: sdmmc_write_blocks failed (0x107)
+E (299341) sdmmc_cmd: sdmmc_write_sectors_dma: sdmmc_send_cmd returned 0x105, failed to get status (0x107)
+E (299351) diskio_sdmmc: sdmmc_write_blocks failed (0x105)
+E (299351) config: saving config.json failed: ESP_FAIL
+E (299371) sdmmc_cmd: sdmmc_write_sectors_dma: sdmmc_send_cmd returned 0x105, failed to get status (0x107)
+E (299371) diskio_sdmmc: sdmmc_write_blocks failed (0x105)
+E (299381) sdmmc_cmd: sdmmc_write_sectors_dma: sdmmc_send_cmd returned 0x105, failed to get status (0x107)
+E (299391) diskio_sdmmc: sdmmc_write_blocks failed (0x105)
+E (299391) storage: fopen /sdcard/ops.log: I/O error
+W (299401) gpio: conflict found for GPIO[18]
+W (299401) storage: card lost, will retry mounting
+W (299421) gpio: conflict found for GPIO[18]
+I (299461) sdspi_transaction: cmd=5, R1 response: command not supported
+I (299481) storage: card mounted on /sdcard
+I (304141) wifi:Coexist: Wi-Fi connect fail, apply reconnect coex policy
+W (304141) telemetry: wifi disconnected (reason 201), retry in 1 s
+I (309731) wifi:Coexist: Wi-Fi connect fail, apply reconnect coex policy
+W (309731) telemetry: wifi disconnected (reason 201), retry in 2 s

@@ -1,0 +1,6 @@
+# ESP32-C6-DevKitC-1-N8 (8 MB flash). The full firmware (Wi-Fi + BLE + MQTT + TLS) is ~1.7 MB,
+# more than the 1.5 MB of the built-in "single app large" table.
+# Name,   Type, SubType, Offset,  Size
+nvs,      data, nvs,     0x9000,  0x6000,
+phy_init, data, phy,     0xf000,  0x1000,
+factory,  app,  factory, 0x10000, 0x300000,

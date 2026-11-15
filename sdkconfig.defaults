@@ -1,0 +1,35 @@
+CONFIG_IDF_TARGET="esp32c6"
+
+# ESP32-C6-DevKitC-1-N8: 8 MB flash. Wi-Fi + BLE + MQTT + TLS need a 3 MB app partition.
+CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+# config.json and backlog names are not 8.3: enable long file names on FAT
+CONFIG_FATFS_LFN_HEAP=y
+
+# Bluetooth LE with the NimBLE host (lab 6); bonds survive a reboot
+CONFIG_BT_ENABLED=y
+CONFIG_BT_NIMBLE_ENABLED=y
+CONFIG_BT_NIMBLE_50_FEATURE_SUPPORT=n
+CONFIG_BT_NIMBLE_NVS_PERSIST=y
+
+# Power management (RF11): DFS + automatic light-sleep with tickless idle (lab 7)
+CONFIG_PM_ENABLE=y
+CONFIG_FREERTOS_USE_TICKLESS_IDLE=y
+CONFIG_BT_LE_SLEEP_ENABLE=y
+# required by BLE light-sleep: power down the radio MAC/baseband between events (~5 kB RAM)
+CONFIG_ESP_PHY_MAC_BB_PD=y
+# Sleep entry/exit code in IRAM: shorter (cheaper) transitions in and out of light-sleep
+CONFIG_PM_SLP_IRAM_OPT=y
+CONFIG_PM_RTOS_IDLE_OPT=y
+# Power the CPU down during light-sleep (lab 7, Q5): lower sleep current, context kept in RAM
+CONFIG_PM_POWER_DOWN_CPU_IN_LIGHT_SLEEP=y
+
+# Optimise for speed (-O2): less time awake for the same work (default is -Og, for debugging)
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+
+# Our Wi-Fi/IP event handlers and the SNTP callback run in system tasks and format log lines:
+# give those stacks some margin
+CONFIG_ESP_SYSTEM_EVENT_TASK_STACK_SIZE=4096
+CONFIG_LWIP_TCPIP_TASK_STACK_SIZE=4096

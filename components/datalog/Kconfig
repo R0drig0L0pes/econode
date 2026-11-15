@@ -1,0 +1,17 @@
+menu "EcoNode data log"
+
+    config ECONODE_DATALOG_FLUSH_S
+        int "Write readings to the card at most every N seconds (0 = every sample)"
+        range 0 300
+        default 30
+        help
+            Lines are kept in RAM and written in one card operation (open, append, close).
+            Fewer writes save energy and card wear; a power cut loses at most the lines of the
+            last N seconds (they were also published as telemetry). See docs/adr/0015.
+
+    config ECONODE_DATALOG_MAX_LINES
+        int "Also write when this many lines are waiting"
+        range 1 32
+        default 16
+
+endmenu

@@ -1,0 +1,13 @@
+Teste BLE a partir do PC (bleak), sem emparelhamento, 15/11/2026.
+
+anuncios recebidos em 6 s: 20
+nome: EcoNode-1031 | uuids: ['0000181a-0000-1000-8000-00805f9b34fb'] | rssi: -47
+servico 0000181a: 2a6e ['notify', 'read'], 2a6f ['notify', 'read']
+servico e0c0de00-0000-4000-8000-000000000407:
+    e0c0de01 ['write', 'read']   e0c0de02 ['write']   e0c0de03 ['write']
+    e0c0de04 ['write', 'read']   e0c0de05 ['write']   e0c0de06 ['notify', 'read']
+temperatura: 21.93 C
+humidade: 72.46 %
+estado (hex): 01 00 01 00 01 00 00 00
+notificacoes de temperatura em 9 s: 4 -> 21.94 C, 21.95 C, 21.95 C, 21.93 C
+intervalos (s): 2.42, 2.22, 1.99

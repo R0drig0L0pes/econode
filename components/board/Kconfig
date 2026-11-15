@@ -1,0 +1,69 @@
+menu "EcoNode board wiring"
+
+    comment "SPI and I2C defaults match the lab 4 wiring; TFT, pot and LED are the project proposal"
+
+    config ECONODE_SPI_SCLK_GPIO
+        int "SPI SCK GPIO"
+        default 21
+
+    config ECONODE_SPI_MOSI_GPIO
+        int "SPI MOSI GPIO"
+        default 19
+
+    config ECONODE_SPI_MISO_GPIO
+        int "SPI MISO GPIO"
+        default 20
+
+    config ECONODE_SD_CS_GPIO
+        int "microSD chip select GPIO"
+        default 18
+
+    config ECONODE_SD_SPI_KHZ
+        int "microSD SPI clock (kHz)"
+        range 400 20000
+        default 10000
+        help
+            20 MHz (the ESP-IDF default) fails on multi-sector writes with breadboard wiring;
+            10 MHz writes a 1 kB batch in about 1 ms.
+
+    config ECONODE_TFT_CS_GPIO
+        int "TFT chip select GPIO (-1 if TFTCS is tied to 3V3 and the display is unused)"
+        range -1 30
+        default 22
+        help
+            The TFT shares the SPI bus with the card. Its CS must be held high while the
+            card initialises, otherwise the card may not respond.
+
+    config ECONODE_TFT_DC_GPIO
+        int "TFT data/command GPIO"
+        range 0 30
+        default 23
+
+    config ECONODE_TFT_RST_GPIO
+        int "TFT reset GPIO (-1 if RST is tied to 3V3)"
+        range -1 30
+        default 3
+
+    config ECONODE_TFT_BL_GPIO
+        int "TFT backlight (LIT) GPIO, driven by PWM"
+        range 0 30
+        default 2
+
+    config ECONODE_POT_GPIO
+        int "Potentiometer GPIO (must be an ADC1 pin: GPIO0-6)"
+        range 0 6
+        default 1
+
+    config ECONODE_LED_GPIO
+        int "WS2812 RGB LED GPIO"
+        default 8
+
+    config ECONODE_I2C_SDA_GPIO
+        int "I2C SDA GPIO (DHT20)"
+        default 6
+
+    config ECONODE_I2C_SCL_GPIO
+        int "I2C SCL GPIO (DHT20)"
+        default 7
+
+endmenu

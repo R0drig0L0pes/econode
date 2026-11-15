@@ -1,0 +1,19 @@
+menu "EcoNode power"
+
+    config ECONODE_PM_MAX_MHZ
+        int "Maximum CPU frequency (MHz)"
+        default 160
+
+    config ECONODE_PM_MIN_MHZ
+        int "Minimum CPU frequency when idle (MHz)"
+        default 40
+
+    config ECONODE_LIGHT_SLEEP
+        bool "Automatic light-sleep when all tasks are blocked"
+        default y
+        help
+            The chip naps between events (tickless idle). Wi-Fi keeps its association
+            through modem sleep and BLE keeps its connection. Use the UART port for the
+            console: the native USB port disconnects while the chip sleeps (lab 7).
+
+endmenu

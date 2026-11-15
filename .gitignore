@@ -1,0 +1,18 @@
+build/
+managed_components/
+sdkconfig
+sdkconfig.old
+.vscode/
+.cache/
+# dependencies.lock is intentionally NOT ignored: it pins component versions for a reproducible build.
+
+# Internal working note, not part of the delivery.
+docs/origem.md
+
+# Not part of the delivery (kept locally).
+docs/arquitetura/
+docs/ble.md
+docs/demo.md
+docs/energia.md
+docs/testes.md
+tools/
