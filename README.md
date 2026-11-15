@@ -163,11 +163,8 @@ transporte ws://, Last Will, medições de energia.
 **Divisão de trabalho.** Trabalho repartido em partes iguais: 113811 e 112822 participaram em todas
 as partes (50 % cada).
 
-**Utilização de ferramentas de geração assistida.** Assistente de IA generativa usado na geração
-do código dos componentes, dos ADR e da documentação, na revisão do código, na análise de erros de
-compilação e, nos testes no hardware, na leitura da consola, nos testes BLE e MQTT a partir do PC
-e no diagnóstico e correção dos problemas encontrados. O grupo montou o circuito, fez o
-provisionamento com o nRF Connect e verificou o ecrã e o LED.
+**Utilização de ferramentas de geração assistida.** Assistente de IA generativa usado no código, nos
+ADR, na documentação e no apoio aos testes no hardware.
 
 **Trabalho previsto para a semana seguinte.** Validar o período de amostragem com o esp_timer
 (RF1), ligar o LITE e o potenciómetro (RF6), testar o LED, o ws:// e o Last Will (RF3, RF5) e as
