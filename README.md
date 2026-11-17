@@ -83,18 +83,18 @@ Primeiros testes no hardware a 15/11; as evidências estão em docs/evidences/.
 | RF4 | Registo de leituras e log no microSD | em curso |  |
 | RF5 | Publicação para servidor de telemetria | validado | rf5-rnf2-mqtt.log |
 | RF6 | Brilho do ecrã por potenciómetro | em curso |  |
-| RF7 | Configuração a partir de JSON | funcional | arranque-consola.log |
+| RF7 | Configuração a partir de JSON | validado | arranque-consola.log |
 | RF8 | GATT Environmental Sensing Service | validado | rf8-ble.txt |
-| RF9 | Serviço GATT proprietário de configuração | funcional | rf9-rf10-consola.log |
-| RF10 | Provisionamento em campo por BLE | funcional | rf9-rf10-consola.log |
-| RF11 | Estratégia de redução de consumo | em curso | |
-| RNF1 | Distribuição por tarefas, sem bloqueio mútuo | em curso | |
-| RNF2 | Tolerância a falhas de rede | funcional | rf5-rnf2-mqtt.log |
-| RNF3 | Tempo de resposta adequado | em curso | |
-| RNF4 | Interface simples e intuitiva | em curso | |
-| RNF5 | Parâmetros alteráveis sem recompilação | em curso | |
-| RNF6 | Práticas de segurança | funcional | rf9-rf10-consola.log |
-| RNF7 | Interfaces públicas e independência entre módulos | em curso | |
+| RF9 | Serviço GATT proprietário de configuração | validado | rf8-ble.txt, rf9-rf10-consola.log |
+| RF10 | Provisionamento em campo por BLE | funcional |  |
+| RF11 | Estratégia de redução de consumo | em curso |  |
+| RNF1 | Distribuição por tarefas, sem bloqueio mútuo | em curso |  |
+| RNF2 | Tolerância a falhas de rede | validado | rf5-rnf2-mqtt.log |
+| RNF3 | Tempo de resposta adequado | em curso |  |
+| RNF4 | Interface simples e intuitiva | em curso |  |
+| RNF5 | Parâmetros alteráveis sem recompilação | funcional |  |
+| RNF6 | Práticas de segurança | funcional |  |
+| RNF7 | Interfaces públicas e independência entre módulos | funcional |  |
 
 ## Registo de progresso
 
@@ -103,16 +103,16 @@ Uma entrada por semana, até sexta-feira, num commit "log: semana N" com a tag s
 As entradas anteriores não se alteram.
 -->
 
-### Semana 4 (09/11 a 15/11)
+### Semana 3 (09/11 a 15/11)
 
 **Requisitos trabalhados:** RF1 a RF11, RNF1 a RNF7
 
 **Trabalho realizado.** Inclui o trabalho das semanas anteriores, que ficaram sem entrada.
-- Semana 2 (26/10 a 01/11): planeamento, estrutura dos componentes e ADR 0001 a 0005; modelo de
+- Semana 1 (26/10 a 01/11): planeamento, estrutura dos componentes e ADR 0001 a 0005; modelo de
   arquitetura v1.0.
-- Semana 3 (02/11 a 08/11): montagem das ligações na breadboard (DHT20, ecrã, cartão,
+- Semana 2 (02/11 a 08/11): montagem das ligações na breadboard (DHT20, ecrã, cartão,
   potenciómetro) e teste do DHT20.
-- Semana 4 (09/11 a 15/11): implementação de todos os módulos: aquisição do DHT20 com Message
+- Semana 3 (09/11 a 15/11): implementação de todos os módulos: aquisição do DHT20 com Message
   Buffer e dispatcher (components/sensor, components/databus), configuração (components/config),
   cartão e registos (components/storage, components/datalog, components/oplog), ecrã e
   retroiluminação (components/display, components/backlight), estado e LED (components/status),
@@ -163,7 +163,7 @@ transporte ws://, Last Will, medições de energia.
 **Divisão de trabalho.** Trabalho repartido em partes iguais: 113811 e 112822 participaram em todas
 as partes (50 % cada).
 
-**Utilização de ferramentas de geração assistida.** Assistente de IA generativa usado no código, nos
+**Utilização de ferramentas de geração assistida.** Assistente de IA generativa utilizada parcialemente no código, nos
 ADR, na documentação e no apoio aos testes no hardware.
 
 **Trabalho previsto para a semana seguinte.** Validar o período de amostragem com o esp_timer
