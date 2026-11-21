@@ -73,20 +73,20 @@ Outras pastas
 
 ## Estado dos requisitos
 
-Primeiros testes no hardware a 15/11; as evidências estão em docs/evidences/.
+Testes no hardware a 15/11 e 21/11; as evidências estão em docs/evidences/.
 
 | Req. | Descrição abreviada | Estado | Evidência de validação |
 |---|---|---|---|
-| RF1 | Aquisição periódica DHT20 | em curso |  |
+| RF1 | Aquisição periódica DHT20 | validado | rf1-rf10-mqtt.log |
 | RF2 | Visualização no TFT | funcional |  |
 | RF3 | Indicação de estado no LED RGB | em curso |  |
 | RF4 | Registo de leituras e log no microSD | em curso |  |
-| RF5 | Publicação para servidor de telemetria | validado | rf5-rnf2-mqtt.log |
-| RF6 | Brilho do ecrã por potenciómetro | em curso |  |
+| RF5 | Publicação para servidor de telemetria | validado | rf5-rnf2-mqtt.log, rf5-last-will.log |
+| RF6 | Brilho do ecrã por potenciómetro | validado | rf6-potenciometro.mp4 |
 | RF7 | Configuração a partir de JSON | validado | arranque-consola.log |
 | RF8 | GATT Environmental Sensing Service | validado | rf8-ble.txt |
 | RF9 | Serviço GATT proprietário de configuração | validado | rf8-ble.txt, rf9-rf10-consola.log |
-| RF10 | Provisionamento em campo por BLE | funcional |  |
+| RF10 | Provisionamento em campo por BLE | validado | rf9-rf10-consola.log, rf1-rf10-mqtt.log |
 | RF11 | Estratégia de redução de consumo | em curso |  |
 | RNF1 | Distribuição por tarefas, sem bloqueio mútuo | em curso |  |
 | RNF2 | Tolerância a falhas de rede | validado | rf5-rnf2-mqtt.log |
@@ -134,7 +134,6 @@ RNF2 e RNF6. Em curso: RF1, RF3, RF4, RF6, RF11, RNF1, RNF3, RNF4, RNF5 e RNF7 (
 
 **Dificuldades.**
 - Nome config_save em conflito com a pilha Bluetooth: resolvido (passou a config_persist).
-- Partição da aplicação demasiado pequena para Wi-Fi e BLE: resolvido (partitions.csv com 3 MB).
 - O light-sleep com BLE exige CONFIG_ESP_PHY_MAC_BB_PD: resolvido em sdkconfig.defaults.
 - Com o tick a 100 Hz, pdMS_TO_TICKS(5) dá 0 ticks nos atrasos do DHT20 e do ecrã: resolvido com
   arredondamento para cima.
@@ -160,13 +159,63 @@ test.mosquitto.org com status "online" retido e reenvio do backlog por ordem, 58
 arranques sem duplicados (rf5-rnf2-mqtt.log). Por testar: potenciómetro e LITE (não ligados),
 transporte ws://, Last Will, medições de energia.
 
-**Divisão de trabalho.** Trabalho repartido em partes iguais: 113811 e 112822 participaram em todas
-as partes (50 % cada).
+**Divisão de trabalho.** Trabalho repartido em partes iguais.
 
-**Utilização de ferramentas de geração assistida.** Assistente de IA generativa utilizada parcialemente no código, nos
+**Utilização de ferramentas de geração assistida.** Assistente de IA generativa utilizada parcialmente no código, nos
 ADR, na documentação e no apoio aos testes no hardware.
 
 **Trabalho previsto para a semana seguinte.** Validar o período de amostragem com o esp_timer
 (RF1), ligar o LITE e o potenciómetro (RF6), testar o LED, o ws:// e o Last Will (RF3, RF5) e as
 escritas no cartão com o Wi-Fi ativo (RF4). Medições de consumo com o PPK2 (RF11)
 e preparação da demonstração, com evidências em docs/evidences/.
+
+### Semana 4 (16/11 a 22/11)
+
+**Requisitos trabalhados:** RF1, RF4, RF5, RF6, RF10, RNF1, RNF2
+
+**Trabalho realizado.**
+- Revisão da tabela de requisitos face às evidências existentes (RF7, RF9 e RNF2 passaram a
+  validados; RNF5 e RNF7 a funcionais).
+- Testes no hardware (21/11): firmware com o período marcado por um esp_timer gravado na placa;
+  ligação do potenciómetro (GPIO 1) e do LITE (GPIO 2); provisionamento completo por BLE sem
+  cartão; diagnóstico das falhas do cartão.
+- Correção na telemetria (components/telemetry): sem cartão, as mensagens novas eram retidas atrás
+  de um backlog que não se conseguia ler nem escrever, e perdiam-se. Passam a ser enviadas
+  diretamente; o backlog antigo é reenviado quando o cartão voltar.
+
+**Decisões tomadas.** Manter o cartão a 10 MHz: a 4 MHz houve menos erros de CRC, mas a
+inicialização do Wi-Fi bloqueou. Sem cartão, a telemetria tem prioridade sobre a ordem das
+mensagens (o seq e o ts permitem reordenar no servidor).
+
+**Estado dos requisitos no fim da semana.** Validados: RF1, RF5, RF6, RF7, RF8, RF9, RF10 e RNF2.
+Funcionais: RF2, RNF5, RNF6 e RNF7. Em curso: RF3, RF4, RF11, RNF1, RNF3 e RNF4 (tabela acima).
+
+**Dificuldades.**
+- Cartão só funciona antes de o rádio arrancar: com o Wi-Fi e o BLE ativos falha na inicialização
+  (send_op_cond) ou com erros de CRC. Troca do fio MISO, fios de alimentação mais curtos e
+  reinserção do cartão sem efeito. Pendente: provável alimentação; testar um condensador entre
+  3V3 e GND junto ao módulo ou outro cartão.
+- Com o cartão a funcionar no arranque do rádio, a tarefa do Wi-Fi fica presa na inicialização e
+  o BLE deixa de responder (watchdog). Não acontece sem cartão nem depende do light-sleep. Pendente
+  (afeta RNF1).
+- Telemetria parada quando o cartão falha depois do arranque: resolvido (ver acima).
+- RST do ecrã ligado ao GPIO 2 (pino do LITE) em vez do GPIO 3: resolvido na montagem.
+- GND do DHT20 mal ligado depois de mexer na breadboard: resolvido.
+- Emparelhamento BLE perdido na placa ("peer removed pairing information"): resolvido apagando o
+  emparelhamento no telemóvel e emparelhando de novo.
+
+**Verificações efetuadas.** Período de amostragem de 2,000 s: ts das mensagens MQTT a avançar
+2000 ms (rf1-rf10-mqtt.log). Provisionamento por BLE (SSID, palavra-passe e URI) até ao status
+"online" e à telemetria (rf1-rf10-mqtt.log). Last Will: status "offline" retido depois de
+reiniciar a placa (rf5-last-will.log). Brilho do ecrã pelo potenciómetro e retroiluminação
+apagada no fim da escala (rf6-potenciometro.mp4). Telemetria sem cartão: mensagens seguidas, sem
+falhas nem duplicados. Compilação sem erros nem avisos.
+
+**Divisão de trabalho.** Trabalho repartido em partes iguais.
+
+**Utilização de ferramentas de geração assistida.** Assistente de IA generativa utilizada na
+correção da telemetria, na documentação e no apoio aos testes no hardware.
+
+**Trabalho previsto para a semana seguinte.** Isolar a falha do cartão com o rádio ativo e o bloqueio da inicialização do Wi-Fi (RF4, RNF1). Testar as cores
+do LED (RF3) e o transporte ws:// (RF5). Medições de consumo com o PPK2 (RF11) e tempos de resposta
+(RNF3).

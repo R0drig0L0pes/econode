@@ -1,0 +1,19 @@
+# RF1 e RF10: telemetria recebida no test.mosquitto.org (subscricao econode/1031/#), 21/11/2026.
+# Configuracao feita por BLE (SSID, palavra-passe e URI), sem cartao. ts avanca 2000 ms por amostra (esp_timer).
+
+19:26:53 econode/1031/status retain=True online
+19:26:55 econode/1031/telemetry retain=False {"format_version":1,"node_id":1031,"seq":153,"ts":1795289214889,"uptime_ms":306971,"temp_c":19.87,"hum_pct":71.61,"status":0,"dropped":0}
+19:26:57 econode/1031/telemetry retain=False {"format_version":1,"node_id":1031,"seq":154,"ts":1795289216889,"uptime_ms":308971,"temp_c":19.87,"hum_pct":71.58,"status":0,"dropped":0}
+19:26:59 econode/1031/telemetry retain=False {"format_version":1,"node_id":1031,"seq":155,"ts":1795289218889,"uptime_ms":310971,"temp_c":19.88,"hum_pct":71.49,"status":0,"dropped":0}
+19:27:01 econode/1031/telemetry retain=False {"format_version":1,"node_id":1031,"seq":156,"ts":1795289220889,"uptime_ms":312972,"temp_c":19.89,"hum_pct":71.45,"status":0,"dropped":0}
+19:27:03 econode/1031/telemetry retain=False {"format_version":1,"node_id":1031,"seq":157,"ts":1795289222889,"uptime_ms":314971,"temp_c":19.89,"hum_pct":71.44,"status":0,"dropped":0}
+19:27:05 econode/1031/telemetry retain=False {"format_version":1,"node_id":1031,"seq":158,"ts":1795289224889,"uptime_ms":316971,"temp_c":19.92,"hum_pct":71.33,"status":0,"dropped":0}
+19:27:07 econode/1031/telemetry retain=False {"format_version":1,"node_id":1031,"seq":159,"ts":1795289226889,"uptime_ms":318971,"temp_c":19.89,"hum_pct":71.27,"status":0,"dropped":0}
+19:27:09 econode/1031/telemetry retain=False {"format_version":1,"node_id":1031,"seq":160,"ts":1795289228888,"uptime_ms":320971,"temp_c":19.89,"hum_pct":71.29,"status":0,"dropped":0}
+19:27:11 econode/1031/telemetry retain=False {"format_version":1,"node_id":1031,"seq":161,"ts":1795289230889,"uptime_ms":322971,"temp_c":19.90,"hum_pct":71.38,"status":0,"dropped":0}
+19:27:13 econode/1031/telemetry retain=False {"format_version":1,"node_id":1031,"seq":162,"ts":1795289232889,"uptime_ms":324971,"temp_c":19.90,"hum_pct":71.44,"status":0,"dropped":0}
+19:27:15 econode/1031/telemetry retain=False {"format_version":1,"node_id":1031,"seq":163,"ts":1795289234889,"uptime_ms":326971,"temp_c":19.88,"hum_pct":71.43,"status":0,"dropped":0}
+19:27:17 econode/1031/telemetry retain=False {"format_version":1,"node_id":1031,"seq":164,"ts":1795289236889,"uptime_ms":328971,"temp_c":19.91,"hum_pct":71.42,"status":0,"dropped":0}
+19:27:19 econode/1031/telemetry retain=False {"format_version":1,"node_id":1031,"seq":165,"ts":1795289238889,"uptime_ms":330971,"temp_c":19.88,"hum_pct":71.44,"status":0,"dropped":0}
+19:27:21 econode/1031/telemetry retain=False {"format_version":1,"node_id":1031,"seq":166,"ts":1795289240889,"uptime_ms":332971,"temp_c":19.89,"hum_pct":71.39,"status":0,"dropped":0}
+19:27:23 econode/1031/telemetry retain=False {"format_version":1,"node_id":1031,"seq":167,"ts":1795289242889,"uptime_ms":334971,"temp_c":19.90,"hum_pct":71.35,"status":0,"dropped":0}

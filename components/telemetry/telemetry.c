@@ -195,8 +195,10 @@ static void handle_sample(const sample_t *s)
     }
     char json[LINE_LEN];
     to_json(s, json, sizeof(json));
-    /* While older messages wait in the backlog, new ones queue behind them to keep the order. */
-    if (s_mqtt_connected && s_backlog_count == 0) {
+    /* While older messages wait in the backlog, new ones queue behind them to keep the order.
+     * Without a card the backlog can be neither read nor written: send live instead (seq and ts
+     * still let the server order the old messages when they are replayed later). */
+    if (s_mqtt_connected && (s_backlog_count == 0 || !storage_is_mounted())) {
         if (esp_mqtt_client_publish(s_mqtt, s_topic_tel, json, 0, 1, 0) >= 0) {
             status_pulse_tx();
             return;
