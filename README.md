@@ -68,6 +68,7 @@ Consumidores
 Outras pastas
 - main: ordem de arranque
 - docs/adr: registos de decisão de arquitetura (0001 a 0015)
+- docs/analise-impacto.md: análise de impacto da especificação v2.0
 - docs/evidences: evidências dos testes
 - sdcard: config.json de exemplo
 
@@ -95,6 +96,26 @@ Testes no hardware a 15/11 e 21/11; as evidências estão em docs/evidences/.
 | RNF5 | Parâmetros alteráveis sem recompilação | funcional |  |
 | RNF6 | Práticas de segurança | funcional |  |
 | RNF7 | Interfaces públicas e independência entre módulos | funcional |  |
+
+Requisitos da especificação v2.0 (a tabela acima regista o estado da v1.0, tag v1.0; os
+requisitos alterados substituem os correspondentes da v1.0):
+
+| Req. | Descrição abreviada | Estado | Evidência de validação |
+|---|---|---|---|
+| RF12 | Telemetria sobre CoAP (coap://, coaps://) | não iniciado |  |
+| RF13 | Transporte escolhido pelo URI, mudança em execução sem perdas | não iniciado |  |
+| RF14 | CoAP confirmável e recurso observável (RFC 7641) | não iniciado |  |
+| RF15 | coaps:// com DTLS e PSK | não iniciado |  |
+| RF16 | Comparação medida entre transportes | não iniciado |  |
+| RF17 | Nenhuma leitura perdida, entrega por ordem | não iniciado |  |
+| RF18 | Leituras pendentes no TFT e na telemetria | não iniciado |  |
+| RF19 | Battery Service BLE e nível na telemetria | não iniciado |  |
+| RF4' | Registos com hora UTC e seq; cartão como fila persistente | não iniciado |  |
+| RF5' | Entrega só após confirmação (PUBACK, ACK CoAP) | não iniciado |  |
+| RF7' | Configuração em execução por GATT e telemetria, com reversão | não iniciado |  |
+| RF9' | LE Secure Connections com passkey; bonds persistentes | não iniciado |  |
+| RNF6' | PSK e credenciais ilegíveis após escrita | não iniciado |  |
+| RNF8 | Corrente média ≤ 30 % da v1.0 (período ≥ 60 s) | não iniciado |  |
 
 ## Registo de progresso
 
@@ -203,6 +224,8 @@ Funcionais: RF2, RNF5, RNF6 e RNF7. Em curso: RF3, RF4, RF11, RNF1, RNF3 e RNF4 
 - GND do DHT20 mal ligado depois de mexer na breadboard: resolvido.
 - Emparelhamento BLE perdido na placa ("peer removed pairing information"): resolvido apagando o
   emparelhamento no telemóvel e emparelhando de novo.
+- Não foi possível fazer as medições de consumo com o PPK2 esta semana (RF11): passam para a
+  semana seguinte.
 
 **Verificações efetuadas.** Período de amostragem de 2,000 s: ts das mensagens MQTT a avançar
 2000 ms (rf1-rf10-mqtt.log). Provisionamento por BLE (SSID, palavra-passe e URI) até ao status
@@ -217,5 +240,5 @@ falhas nem duplicados. Compilação sem erros nem avisos.
 correção da telemetria, na documentação e no apoio aos testes no hardware.
 
 **Trabalho previsto para a semana seguinte.** Isolar a falha do cartão com o rádio ativo e o bloqueio da inicialização do Wi-Fi (RF4, RNF1). Testar as cores
-do LED (RF3) e o transporte ws:// (RF5). Medições de consumo com o PPK2 (RF11) e tempos de resposta
-(RNF3).
+do LED (RF3) e o transporte ws:// (RF5). Medição de consumo com o PPK2 da v1.0, sobre a tag v1.0
+(RF11; referência do RNF8), e tempos de resposta (RNF3).
