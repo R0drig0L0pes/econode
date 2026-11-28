@@ -55,6 +55,17 @@ esp_err_t storage_read_file(const char *name, char *buf, size_t size, size_t *le
 /** @brief Write a whole file atomically (temporary file, then rename). */
 esp_err_t storage_write_file_atomic(const char *name, const char *data, size_t len);
 
+/**
+ * @brief Finish or undo a storage_write_file_atomic() interrupted by a power loss (RF7').
+ *
+ * The temporary file is only renamed after it was written and closed, and the old file is
+ * removed just before the rename. So a temporary file next to the old one is an interrupted
+ * write (discarded), and a temporary file alone is a complete one (renamed into place).
+ *
+ * @return ESP_OK if nothing was left over or it was resolved.
+ */
+esp_err_t storage_recover_atomic(const char *name);
+
 /** @return size of the file in bytes, or -1 if it does not exist. */
 long storage_file_size(const char *name);
 

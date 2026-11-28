@@ -1,0 +1,163 @@
+# RF17, RF5' e RF4': fila persistente com confirmação de entrega, 26/11/2026.
+# Teste: hotspot desligado durante ~60 s; placa reiniciada sem rede; hotspot ligado de novo.
+# Resultado: arranque 1, seq 54..82 todos entregues (as 29 leituras sem rede sobreviveram ao reinício);
+# arranque 2, seq 128..239 todos entregues. 83..127 não existem (reserva de seq em blocos de 64 na NVS).
+# 54..57 repetidos: enviados antes da falha, sem PUBACK confirmado no índice; reenviados (QoS 1, pelo menos uma vez).
+
+## Consola sem rede (arranque 1)
+  33.594 W (147223) telemetry: transport error: esp-tls 0x8004, errno 0
+  39.646 E (152233) esp-tls: [sock=54] connect() error: Host is unreachable
+  39.646 E (152233) mqtt_client: Error transport connect
+  39.646 W (152233) telemetry: transport error: esp-tls 0x8004, errno 0
+
+## Consola depois do reinício sem rede (arranque 2)
+I (633) storage: card mounted on /sdcard
+I (1393) telemetry: 29 readings waiting in the queue
+W (6213) telemetry: wifi disconnected (reason 201), retry in 1 s
+W (11933) telemetry: wifi disconnected (reason 201), retry in 2 s
+
+## Broker test.mosquitto.org, subscrição econode/1031/#
+17:29:40 econode/1031/status retain=True online
+17:29:41 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":55,"boot":1,"ts":1795714182246,"synced":1,"uptime_ms":110982,"temp_c":18.40,"hum_pct":73.19,"status":0,"dropped":0,"pending":1,"lost":0}
+17:29:43 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":56,"boot":1,"ts":1795714184245,"synced":1,"uptime_ms":112982,"temp_c":18.40,"hum_pct":73.20,"status":0,"dropped":0,"pending":1,"lost":0}
+17:29:45 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":57,"boot":1,"ts":1795714186246,"synced":1,"uptime_ms":114982,"temp_c":18.39,"hum_pct":73.21,"status":0,"dropped":0,"pending":1,"lost":0}
+17:29:46 econode/1031/status retain=False offline
+17:31:37 econode/1031/status retain=False online
+17:31:37 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":54,"boot":1,"ts":1795714180246,"synced":1,"uptime_ms":108982,"temp_c":18.41,"hum_pct":73.16,"status":0,"dropped":0,"pending":1,"lost":0}
+17:31:37 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":55,"boot":1,"ts":1795714182246,"synced":1,"uptime_ms":110982,"temp_c":18.40,"hum_pct":73.19,"status":0,"dropped":0,"pending":1,"lost":0}
+17:31:37 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":56,"boot":1,"ts":1795714184245,"synced":1,"uptime_ms":112982,"temp_c":18.40,"hum_pct":73.20,"status":0,"dropped":0,"pending":1,"lost":0}
+17:31:37 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":57,"boot":1,"ts":1795714186246,"synced":1,"uptime_ms":114982,"temp_c":18.39,"hum_pct":73.21,"status":0,"dropped":0,"pending":1,"lost":0}
+17:31:37 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":58,"boot":1,"ts":1795714188246,"synced":1,"uptime_ms":116982,"temp_c":18.41,"hum_pct":73.21,"status":0,"dropped":0,"pending":1,"lost":0}
+17:31:37 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":59,"boot":1,"ts":1795714190246,"synced":1,"uptime_ms":118982,"temp_c":18.41,"hum_pct":73.19,"status":0,"dropped":0,"pending":2,"lost":0}
+17:31:37 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":60,"boot":1,"ts":1795714192246,"synced":1,"uptime_ms":120982,"temp_c":18.42,"hum_pct":73.18,"status":0,"dropped":0,"pending":3,"lost":0}
+17:31:37 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":61,"boot":1,"ts":1795714194227,"synced":1,"uptime_ms":122982,"temp_c":18.41,"hum_pct":73.19,"status":0,"dropped":0,"pending":4,"lost":0}
+17:31:37 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":62,"boot":1,"ts":1795714196227,"synced":1,"uptime_ms":124982,"temp_c":18.40,"hum_pct":73.19,"status":0,"dropped":0,"pending":5,"lost":0}
+17:31:37 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":63,"boot":1,"ts":1795714198227,"synced":1,"uptime_ms":126982,"temp_c":18.41,"hum_pct":73.18,"status":0,"dropped":0,"pending":6,"lost":0}
+17:31:37 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":64,"boot":1,"ts":1795714200204,"synced":1,"uptime_ms":128984,"temp_c":18.40,"hum_pct":73.22,"status":0,"dropped":0,"pending":7,"lost":0}
+17:31:37 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":65,"boot":1,"ts":1795714202203,"synced":1,"uptime_ms":130982,"temp_c":18.43,"hum_pct":73.22,"status":0,"dropped":0,"pending":8,"lost":0}
+17:31:37 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":66,"boot":1,"ts":1795714204203,"synced":1,"uptime_ms":132982,"temp_c":18.43,"hum_pct":73.21,"status":0,"dropped":0,"pending":9,"lost":0}
+17:31:37 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":67,"boot":1,"ts":1795714206203,"synced":1,"uptime_ms":134982,"temp_c":18.42,"hum_pct":73.15,"status":0,"dropped":0,"pending":10,"lost":0}
+17:31:37 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":68,"boot":1,"ts":1795714208203,"synced":1,"uptime_ms":136982,"temp_c":18.42,"hum_pct":73.25,"status":0,"dropped":0,"pending":11,"lost":0}
+17:31:37 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":69,"boot":1,"ts":1795714210177,"synced":1,"uptime_ms":138982,"temp_c":18.40,"hum_pct":73.24,"status":0,"dropped":0,"pending":12,"lost":0}
+17:31:37 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":70,"boot":1,"ts":1795714212177,"synced":1,"uptime_ms":140982,"temp_c":18.40,"hum_pct":73.24,"status":0,"dropped":0,"pending":13,"lost":0}
+17:31:37 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":71,"boot":1,"ts":1795714214178,"synced":1,"uptime_ms":142982,"temp_c":18.42,"hum_pct":73.21,"status":0,"dropped":0,"pending":14,"lost":0}
+17:31:37 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":72,"boot":1,"ts":1795714216178,"synced":1,"uptime_ms":144982,"temp_c":18.40,"hum_pct":73.23,"status":0,"dropped":0,"pending":15,"lost":0}
+17:31:37 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":73,"boot":1,"ts":1795714218178,"synced":1,"uptime_ms":146982,"temp_c":18.41,"hum_pct":73.17,"status":0,"dropped":0,"pending":16,"lost":0}
+17:31:37 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":74,"boot":1,"ts":1795714220178,"synced":1,"uptime_ms":148982,"temp_c":18.39,"hum_pct":73.20,"status":0,"dropped":0,"pending":17,"lost":0}
+17:31:37 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":75,"boot":1,"ts":1795714222158,"synced":1,"uptime_ms":150982,"temp_c":18.42,"hum_pct":73.27,"status":0,"dropped":0,"pending":18,"lost":0}
+17:31:37 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":76,"boot":1,"ts":1795714224158,"synced":1,"uptime_ms":152982,"temp_c":18.44,"hum_pct":73.35,"status":0,"dropped":0,"pending":19,"lost":0}
+17:31:37 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":77,"boot":1,"ts":1795714226158,"synced":1,"uptime_ms":154982,"temp_c":18.41,"hum_pct":73.40,"status":0,"dropped":0,"pending":20,"lost":0}
+17:31:38 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":78,"boot":1,"ts":1795714228158,"synced":1,"uptime_ms":156982,"temp_c":18.42,"hum_pct":73.33,"status":0,"dropped":0,"pending":21,"lost":0}
+17:31:38 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":79,"boot":1,"ts":1795714230158,"synced":1,"uptime_ms":158982,"temp_c":18.43,"hum_pct":73.34,"status":0,"dropped":0,"pending":22,"lost":0}
+17:31:38 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":80,"boot":1,"ts":1795714232159,"synced":1,"uptime_ms":160982,"temp_c":18.42,"hum_pct":73.34,"status":0,"dropped":0,"pending":23,"lost":0}
+17:31:38 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":81,"boot":1,"ts":1795714234159,"synced":1,"uptime_ms":162982,"temp_c":18.43,"hum_pct":73.35,"status":0,"dropped":0,"pending":24,"lost":0}
+17:31:38 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":82,"boot":1,"ts":1795714236160,"synced":1,"uptime_ms":164982,"temp_c":18.43,"hum_pct":73.34,"status":0,"dropped":0,"pending":25,"lost":0}
+17:31:38 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":128,"boot":2,"ts":0,"synced":0,"uptime_ms":992,"temp_c":18.43,"hum_pct":73.31,"status":0,"dropped":0,"pending":30,"lost":0}
+17:31:38 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":129,"boot":2,"ts":0,"synced":0,"uptime_ms":2992,"temp_c":18.44,"hum_pct":73.31,"status":0,"dropped":0,"pending":31,"lost":0}
+17:31:38 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":130,"boot":2,"ts":0,"synced":0,"uptime_ms":4992,"temp_c":18.44,"hum_pct":73.31,"status":0,"dropped":0,"pending":32,"lost":0}
+17:31:38 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":131,"boot":2,"ts":0,"synced":0,"uptime_ms":6992,"temp_c":18.45,"hum_pct":73.27,"status":0,"dropped":0,"pending":33,"lost":0}
+17:31:38 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":132,"boot":2,"ts":0,"synced":0,"uptime_ms":8992,"temp_c":18.43,"hum_pct":73.26,"status":0,"dropped":0,"pending":34,"lost":0}
+17:31:38 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":133,"boot":2,"ts":0,"synced":0,"uptime_ms":10992,"temp_c":18.43,"hum_pct":73.31,"status":0,"dropped":0,"pending":35,"lost":0}
+17:31:38 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":134,"boot":2,"ts":0,"synced":0,"uptime_ms":12992,"temp_c":18.44,"hum_pct":73.30,"status":0,"dropped":0,"pending":36,"lost":0}
+17:31:38 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":135,"boot":2,"ts":0,"synced":0,"uptime_ms":14992,"temp_c":18.42,"hum_pct":73.30,"status":0,"dropped":0,"pending":37,"lost":0}
+17:31:38 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":136,"boot":2,"ts":0,"synced":0,"uptime_ms":16992,"temp_c":18.43,"hum_pct":73.36,"status":0,"dropped":0,"pending":38,"lost":0}
+17:31:38 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":137,"boot":2,"ts":0,"synced":0,"uptime_ms":18992,"temp_c":18.42,"hum_pct":73.23,"status":0,"dropped":0,"pending":39,"lost":0}
+17:31:38 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":138,"boot":2,"ts":0,"synced":0,"uptime_ms":20992,"temp_c":18.41,"hum_pct":73.25,"status":0,"dropped":0,"pending":40,"lost":0}
+17:31:38 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":139,"boot":2,"ts":0,"synced":0,"uptime_ms":22992,"temp_c":18.43,"hum_pct":73.29,"status":0,"dropped":0,"pending":41,"lost":0}
+17:31:38 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":140,"boot":2,"ts":0,"synced":0,"uptime_ms":24992,"temp_c":18.42,"hum_pct":73.22,"status":0,"dropped":0,"pending":42,"lost":0}
+17:31:38 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":141,"boot":2,"ts":0,"synced":0,"uptime_ms":26992,"temp_c":18.43,"hum_pct":73.19,"status":0,"dropped":0,"pending":43,"lost":0}
+17:31:38 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":142,"boot":2,"ts":0,"synced":0,"uptime_ms":28992,"temp_c":18.41,"hum_pct":73.20,"status":0,"dropped":0,"pending":44,"lost":0}
+17:31:38 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":143,"boot":2,"ts":0,"synced":0,"uptime_ms":30992,"temp_c":18.42,"hum_pct":73.26,"status":0,"dropped":0,"pending":45,"lost":0}
+17:31:38 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":144,"boot":2,"ts":0,"synced":0,"uptime_ms":32992,"temp_c":18.42,"hum_pct":73.25,"status":0,"dropped":0,"pending":46,"lost":0}
+17:31:38 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":145,"boot":2,"ts":0,"synced":0,"uptime_ms":34992,"temp_c":18.40,"hum_pct":73.26,"status":0,"dropped":0,"pending":47,"lost":0}
+17:31:38 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":146,"boot":2,"ts":0,"synced":0,"uptime_ms":36992,"temp_c":18.42,"hum_pct":73.28,"status":0,"dropped":0,"pending":48,"lost":0}
+17:31:38 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":147,"boot":2,"ts":0,"synced":0,"uptime_ms":38992,"temp_c":18.40,"hum_pct":73.25,"status":0,"dropped":0,"pending":49,"lost":0}
+17:31:38 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":148,"boot":2,"ts":0,"synced":0,"uptime_ms":40992,"temp_c":18.40,"hum_pct":73.24,"status":0,"dropped":0,"pending":50,"lost":0}
+17:31:38 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":149,"boot":2,"ts":0,"synced":0,"uptime_ms":42992,"temp_c":18.41,"hum_pct":73.29,"status":0,"dropped":0,"pending":51,"lost":0}
+17:31:38 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":150,"boot":2,"ts":0,"synced":0,"uptime_ms":44992,"temp_c":18.39,"hum_pct":73.29,"status":0,"dropped":0,"pending":52,"lost":0}
+17:31:38 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":151,"boot":2,"ts":0,"synced":0,"uptime_ms":46992,"temp_c":18.41,"hum_pct":73.27,"status":0,"dropped":0,"pending":53,"lost":0}
+17:31:38 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":152,"boot":2,"ts":0,"synced":0,"uptime_ms":48992,"temp_c":18.41,"hum_pct":73.22,"status":0,"dropped":0,"pending":54,"lost":0}
+17:31:38 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":153,"boot":2,"ts":0,"synced":0,"uptime_ms":50992,"temp_c":18.40,"hum_pct":73.23,"status":0,"dropped":0,"pending":55,"lost":0}
+17:31:38 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":154,"boot":2,"ts":0,"synced":0,"uptime_ms":52992,"temp_c":18.38,"hum_pct":73.33,"status":0,"dropped":0,"pending":56,"lost":0}
+17:31:38 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":155,"boot":2,"ts":0,"synced":0,"uptime_ms":54992,"temp_c":18.41,"hum_pct":73.37,"status":0,"dropped":0,"pending":57,"lost":0}
+17:31:38 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":156,"boot":2,"ts":0,"synced":0,"uptime_ms":56992,"temp_c":18.41,"hum_pct":73.29,"status":0,"dropped":0,"pending":58,"lost":0}
+17:31:38 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":157,"boot":2,"ts":0,"synced":0,"uptime_ms":58992,"temp_c":18.44,"hum_pct":73.24,"status":0,"dropped":0,"pending":59,"lost":0}
+17:31:39 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":158,"boot":2,"ts":0,"synced":0,"uptime_ms":60992,"temp_c":18.42,"hum_pct":73.27,"status":0,"dropped":0,"pending":2,"lost":0}
+17:31:41 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":159,"boot":2,"ts":0,"synced":0,"uptime_ms":62992,"temp_c":18.40,"hum_pct":73.30,"status":0,"dropped":0,"pending":1,"lost":0}
+17:31:43 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":160,"boot":2,"ts":1795714303912,"synced":1,"uptime_ms":64992,"temp_c":18.40,"hum_pct":73.26,"status":0,"dropped":0,"pending":1,"lost":0}
+17:31:45 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":161,"boot":2,"ts":1795714305912,"synced":1,"uptime_ms":66992,"temp_c":18.40,"hum_pct":73.31,"status":0,"dropped":0,"pending":1,"lost":0}
+17:31:47 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":162,"boot":2,"ts":1795714307912,"synced":1,"uptime_ms":68992,"temp_c":18.40,"hum_pct":73.23,"status":0,"dropped":0,"pending":1,"lost":0}
+17:31:49 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":163,"boot":2,"ts":1795714309912,"synced":1,"uptime_ms":70992,"temp_c":18.38,"hum_pct":73.25,"status":0,"dropped":0,"pending":1,"lost":0}
+17:31:51 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":164,"boot":2,"ts":1795714311912,"synced":1,"uptime_ms":72992,"temp_c":18.41,"hum_pct":73.25,"status":0,"dropped":0,"pending":1,"lost":0}
+17:31:53 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":165,"boot":2,"ts":1795714313912,"synced":1,"uptime_ms":74992,"temp_c":18.41,"hum_pct":73.24,"status":0,"dropped":0,"pending":1,"lost":0}
+17:31:55 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":166,"boot":2,"ts":1795714315912,"synced":1,"uptime_ms":76992,"temp_c":18.40,"hum_pct":73.26,"status":0,"dropped":0,"pending":1,"lost":0}
+17:31:57 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":167,"boot":2,"ts":1795714317912,"synced":1,"uptime_ms":78992,"temp_c":18.41,"hum_pct":73.23,"status":0,"dropped":0,"pending":1,"lost":0}
+17:31:59 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":168,"boot":2,"ts":1795714319913,"synced":1,"uptime_ms":80992,"temp_c":18.40,"hum_pct":73.23,"status":0,"dropped":0,"pending":1,"lost":0}
+17:32:01 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":169,"boot":2,"ts":1795714321912,"synced":1,"uptime_ms":82992,"temp_c":18.42,"hum_pct":73.22,"status":0,"dropped":0,"pending":1,"lost":0}
+17:32:03 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":170,"boot":2,"ts":1795714323912,"synced":1,"uptime_ms":84992,"temp_c":18.42,"hum_pct":73.27,"status":0,"dropped":0,"pending":1,"lost":0}
+17:32:05 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":171,"boot":2,"ts":1795714325913,"synced":1,"uptime_ms":86992,"temp_c":18.42,"hum_pct":73.23,"status":0,"dropped":0,"pending":1,"lost":0}
+17:32:07 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":172,"boot":2,"ts":1795714327912,"synced":1,"uptime_ms":88992,"temp_c":18.43,"hum_pct":73.21,"status":0,"dropped":0,"pending":1,"lost":0}
+17:32:09 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":173,"boot":2,"ts":1795714329913,"synced":1,"uptime_ms":90992,"temp_c":18.42,"hum_pct":73.22,"status":0,"dropped":0,"pending":1,"lost":0}
+17:32:11 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":174,"boot":2,"ts":1795714331913,"synced":1,"uptime_ms":92992,"temp_c":18.41,"hum_pct":73.20,"status":0,"dropped":0,"pending":1,"lost":0}
+17:32:13 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":175,"boot":2,"ts":1795714333913,"synced":1,"uptime_ms":94992,"temp_c":18.41,"hum_pct":73.24,"status":0,"dropped":0,"pending":1,"lost":0}
+17:32:15 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":176,"boot":2,"ts":1795714335914,"synced":1,"uptime_ms":96992,"temp_c":18.40,"hum_pct":73.26,"status":0,"dropped":0,"pending":1,"lost":0}
+17:32:17 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":177,"boot":2,"ts":1795714337913,"synced":1,"uptime_ms":98992,"temp_c":18.41,"hum_pct":73.24,"status":0,"dropped":0,"pending":1,"lost":0}
+17:32:19 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":178,"boot":2,"ts":1795714339914,"synced":1,"uptime_ms":100992,"temp_c":18.41,"hum_pct":73.19,"status":0,"dropped":0,"pending":1,"lost":0}
+17:32:21 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":179,"boot":2,"ts":1795714341913,"synced":1,"uptime_ms":102992,"temp_c":18.41,"hum_pct":73.24,"status":0,"dropped":0,"pending":1,"lost":0}
+17:32:23 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":180,"boot":2,"ts":1795714343913,"synced":1,"uptime_ms":104992,"temp_c":18.41,"hum_pct":73.25,"status":0,"dropped":0,"pending":1,"lost":0}
+17:32:25 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":181,"boot":2,"ts":1795714345914,"synced":1,"uptime_ms":106992,"temp_c":18.43,"hum_pct":73.25,"status":0,"dropped":0,"pending":1,"lost":0}
+17:32:27 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":182,"boot":2,"ts":1795714347914,"synced":1,"uptime_ms":108992,"temp_c":18.43,"hum_pct":73.30,"status":0,"dropped":0,"pending":1,"lost":0}
+17:32:29 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":183,"boot":2,"ts":1795714349913,"synced":1,"uptime_ms":110992,"temp_c":18.42,"hum_pct":73.33,"status":0,"dropped":0,"pending":1,"lost":0}
+17:32:31 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":184,"boot":2,"ts":1795714351914,"synced":1,"uptime_ms":112992,"temp_c":18.41,"hum_pct":73.28,"status":0,"dropped":0,"pending":1,"lost":0}
+17:32:33 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":185,"boot":2,"ts":1795714353914,"synced":1,"uptime_ms":114992,"temp_c":18.41,"hum_pct":73.37,"status":0,"dropped":0,"pending":1,"lost":0}
+17:32:35 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":186,"boot":2,"ts":1795714355914,"synced":1,"uptime_ms":116992,"temp_c":18.42,"hum_pct":73.32,"status":0,"dropped":0,"pending":1,"lost":0}
+17:32:37 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":187,"boot":2,"ts":1795714357914,"synced":1,"uptime_ms":118992,"temp_c":18.41,"hum_pct":73.33,"status":0,"dropped":0,"pending":1,"lost":0}
+17:32:39 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":188,"boot":2,"ts":1795714359914,"synced":1,"uptime_ms":120992,"temp_c":18.42,"hum_pct":73.34,"status":0,"dropped":0,"pending":1,"lost":0}
+17:32:41 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":189,"boot":2,"ts":1795714361914,"synced":1,"uptime_ms":122992,"temp_c":18.41,"hum_pct":73.35,"status":0,"dropped":0,"pending":1,"lost":0}
+17:32:43 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":190,"boot":2,"ts":1795714363914,"synced":1,"uptime_ms":124992,"temp_c":18.40,"hum_pct":73.35,"status":0,"dropped":0,"pending":1,"lost":0}
+17:32:45 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":191,"boot":2,"ts":1795714365915,"synced":1,"uptime_ms":126992,"temp_c":18.40,"hum_pct":73.35,"status":0,"dropped":0,"pending":1,"lost":0}
+17:32:47 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":192,"boot":2,"ts":1795714367921,"synced":1,"uptime_ms":128998,"temp_c":18.41,"hum_pct":73.36,"status":0,"dropped":0,"pending":1,"lost":0}
+17:32:49 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":193,"boot":2,"ts":1795714369914,"synced":1,"uptime_ms":130992,"temp_c":18.42,"hum_pct":73.40,"status":0,"dropped":0,"pending":1,"lost":0}
+17:32:51 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":194,"boot":2,"ts":1795714371914,"synced":1,"uptime_ms":132992,"temp_c":18.42,"hum_pct":73.35,"status":0,"dropped":0,"pending":1,"lost":0}
+17:32:53 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":195,"boot":2,"ts":1795714373914,"synced":1,"uptime_ms":134992,"temp_c":18.41,"hum_pct":73.40,"status":0,"dropped":0,"pending":1,"lost":0}
+17:32:55 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":196,"boot":2,"ts":1795714375915,"synced":1,"uptime_ms":136992,"temp_c":18.41,"hum_pct":73.35,"status":0,"dropped":0,"pending":1,"lost":0}
+17:32:57 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":197,"boot":2,"ts":1795714377914,"synced":1,"uptime_ms":138992,"temp_c":18.40,"hum_pct":73.37,"status":0,"dropped":0,"pending":1,"lost":0}
+17:32:59 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":198,"boot":2,"ts":1795714379915,"synced":1,"uptime_ms":140992,"temp_c":18.40,"hum_pct":73.43,"status":0,"dropped":0,"pending":1,"lost":0}
+17:33:01 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":199,"boot":2,"ts":1795714381915,"synced":1,"uptime_ms":142992,"temp_c":18.41,"hum_pct":73.41,"status":0,"dropped":0,"pending":1,"lost":0}
+17:33:03 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":200,"boot":2,"ts":1795714383915,"synced":1,"uptime_ms":144992,"temp_c":18.40,"hum_pct":73.39,"status":0,"dropped":0,"pending":1,"lost":0}
+17:33:05 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":201,"boot":2,"ts":1795714385915,"synced":1,"uptime_ms":146992,"temp_c":18.39,"hum_pct":73.40,"status":0,"dropped":0,"pending":1,"lost":0}
+17:33:07 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":202,"boot":2,"ts":1795714387915,"synced":1,"uptime_ms":148992,"temp_c":18.41,"hum_pct":73.44,"status":0,"dropped":0,"pending":1,"lost":0}
+17:33:09 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":203,"boot":2,"ts":1795714389915,"synced":1,"uptime_ms":150992,"temp_c":18.41,"hum_pct":73.38,"status":0,"dropped":0,"pending":1,"lost":0}
+17:33:11 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":204,"boot":2,"ts":1795714391915,"synced":1,"uptime_ms":152992,"temp_c":18.40,"hum_pct":73.38,"status":0,"dropped":0,"pending":1,"lost":0}
+17:33:13 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":205,"boot":2,"ts":1795714393915,"synced":1,"uptime_ms":154992,"temp_c":18.40,"hum_pct":73.39,"status":0,"dropped":0,"pending":1,"lost":0}
+17:33:15 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":206,"boot":2,"ts":1795714395916,"synced":1,"uptime_ms":156992,"temp_c":18.40,"hum_pct":73.39,"status":0,"dropped":0,"pending":1,"lost":0}
+17:33:17 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":207,"boot":2,"ts":1795714397915,"synced":1,"uptime_ms":158992,"temp_c":18.42,"hum_pct":73.37,"status":0,"dropped":0,"pending":1,"lost":0}
+17:33:19 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":208,"boot":2,"ts":1795714399916,"synced":1,"uptime_ms":160992,"temp_c":18.40,"hum_pct":73.43,"status":0,"dropped":0,"pending":1,"lost":0}
+17:33:21 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":209,"boot":2,"ts":1795714401915,"synced":1,"uptime_ms":162992,"temp_c":18.40,"hum_pct":73.37,"status":0,"dropped":0,"pending":1,"lost":0}
+17:33:23 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":210,"boot":2,"ts":1795714403915,"synced":1,"uptime_ms":164992,"temp_c":18.40,"hum_pct":73.41,"status":0,"dropped":0,"pending":1,"lost":0}
+17:33:25 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":211,"boot":2,"ts":1795714405915,"synced":1,"uptime_ms":166992,"temp_c":18.40,"hum_pct":73.37,"status":0,"dropped":0,"pending":1,"lost":0}
+17:33:27 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":212,"boot":2,"ts":1795714407915,"synced":1,"uptime_ms":168992,"temp_c":18.41,"hum_pct":73.44,"status":0,"dropped":0,"pending":1,"lost":0}
+17:33:29 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":213,"boot":2,"ts":1795714409916,"synced":1,"uptime_ms":170992,"temp_c":18.40,"hum_pct":73.38,"status":0,"dropped":0,"pending":1,"lost":0}
+17:33:31 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":214,"boot":2,"ts":1795714411915,"synced":1,"uptime_ms":172992,"temp_c":18.40,"hum_pct":73.37,"status":0,"dropped":0,"pending":1,"lost":0}
+17:33:33 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":215,"boot":2,"ts":1795714413916,"synced":1,"uptime_ms":174992,"temp_c":18.41,"hum_pct":73.45,"status":0,"dropped":0,"pending":1,"lost":0}
+17:33:35 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":216,"boot":2,"ts":1795714415915,"synced":1,"uptime_ms":176992,"temp_c":18.40,"hum_pct":73.37,"status":0,"dropped":0,"pending":1,"lost":0}
+17:33:37 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":217,"boot":2,"ts":1795714417915,"synced":1,"uptime_ms":178992,"temp_c":18.40,"hum_pct":73.43,"status":0,"dropped":0,"pending":1,"lost":0}
+17:33:39 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":218,"boot":2,"ts":1795714419916,"synced":1,"uptime_ms":180992,"temp_c":18.40,"hum_pct":73.42,"status":0,"dropped":0,"pending":1,"lost":0}
+17:33:41 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":219,"boot":2,"ts":1795714421917,"synced":1,"uptime_ms":182992,"temp_c":18.39,"hum_pct":73.51,"status":0,"dropped":0,"pending":1,"lost":0}
+17:33:43 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":220,"boot":2,"ts":1795714423916,"synced":1,"uptime_ms":184992,"temp_c":18.40,"hum_pct":73.50,"status":0,"dropped":0,"pending":1,"lost":0}
+17:33:45 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":221,"boot":2,"ts":1795714425916,"synced":1,"uptime_ms":186992,"temp_c":18.40,"hum_pct":73.46,"status":0,"dropped":0,"pending":1,"lost":0}
+17:33:47 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":222,"boot":2,"ts":1795714427916,"synced":1,"uptime_ms":188992,"temp_c":18.40,"hum_pct":73.48,"status":0,"dropped":0,"pending":1,"lost":0}
+17:33:49 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":223,"boot":2,"ts":1795714429916,"synced":1,"uptime_ms":190992,"temp_c":18.40,"hum_pct":73.48,"status":0,"dropped":0,"pending":1,"lost":0}
+17:33:51 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":224,"boot":2,"ts":1795714431916,"synced":1,"uptime_ms":192992,"temp_c":18.41,"hum_pct":73.45,"status":0,"dropped":0,"pending":1,"lost":0}
+17:33:53 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":225,"boot":2,"ts":1795714433916,"synced":1,"uptime_ms":194992,"temp_c":18.40,"hum_pct":73.47,"status":0,"dropped":0,"pending":1,"lost":0}
+17:33:55 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":226,"boot":2,"ts":1795714435916,"synced":1,"uptime_ms":196992,"temp_c":18.40,"hum_pct":73.47,"status":0,"dropped":0,"pending":1,"lost":0}
+17:33:57 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":227,"boot":2,"ts":1795714437916,"synced":1,"uptime_ms":198992,"temp_c":18.40,"hum_pct":73.49,"status":0,"dropped":0,"pending":1,"lost":0}
+17:33:59 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":228,"boot":2,"ts":1795714439916,"synced":1,"uptime_ms":200992,"temp_c":18.41,"hum_pct":73.48,"status":0,"dropped":0,"pending":1,"lost":0}
+17:34:01 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":229,"boot":2,"ts":1795714441916,"synced":1,"uptime_ms":202992,"temp_c":18.40,"hum_pct":73.49,"status":0,"dropped":0,"pending":1,"lost":0}
+17:34:03 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":230,"boot":2,"ts":1795714443915,"synced":1,"uptime_ms":204992,"temp_c":18.40,"hum_pct":73.51,"status":0,"dropped":0,"pending":1,"lost":0}
+17:34:05 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":231,"boot":2,"ts":1795714445916,"synced":1,"uptime_ms":206992,"temp_c":18.42,"hum_pct":73.52,"status":0,"dropped":0,"pending":1,"lost":0}
+17:34:07 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":232,"boot":2,"ts":1795714447916,"synced":1,"uptime_ms":208992,"temp_c":18.40,"hum_pct":73.50,"status":0,"dropped":0,"pending":1,"lost":0}
+17:34:09 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":233,"boot":2,"ts":1795714449916,"synced":1,"uptime_ms":210992,"temp_c":18.41,"hum_pct":73.50,"status":0,"dropped":0,"pending":1,"lost":0}
+17:34:11 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":234,"boot":2,"ts":1795714451916,"synced":1,"uptime_ms":212992,"temp_c":18.41,"hum_pct":73.47,"status":0,"dropped":0,"pending":1,"lost":0}
+17:34:13 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":235,"boot":2,"ts":1795714453916,"synced":1,"uptime_ms":214992,"temp_c":18.42,"hum_pct":73.51,"status":0,"dropped":0,"pending":1,"lost":0}
+17:34:15 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":236,"boot":2,"ts":1795714455916,"synced":1,"uptime_ms":216992,"temp_c":18.40,"hum_pct":73.53,"status":0,"dropped":0,"pending":1,"lost":0}

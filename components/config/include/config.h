@@ -35,7 +35,28 @@ typedef enum {
     CONFIG_KEY_SAMPLE_PERIOD,
     CONFIG_KEY_WIFI,
     CONFIG_KEY_TELEMETRY_URI,
+    CONFIG_KEY_RESULT, /**< a change was applied, rejected, confirmed or reverted (for the echo) */
 } config_key_t;
+
+/** Where a change came from (RF7'). The public setters are the GATT source. */
+typedef enum {
+    CONFIG_SRC_GATT,
+    CONFIG_SRC_MQTT,
+    CONFIG_SRC_COAP,
+} config_source_t;
+
+/** Outcome of the last change, reported in the echo (RF7'). */
+typedef enum {
+    CONFIG_RESULT_NONE,      /**< no change since start-up */
+    CONFIG_RESULT_APPLIED,   /**< applied and saved */
+    CONFIG_RESULT_REJECTED,  /**< failed validation, nothing applied */
+    CONFIG_RESULT_TRIAL,     /**< new network settings on trial, waiting for the server */
+    CONFIG_RESULT_CONFIRMED, /**< the server was reached with the new network settings */
+    CONFIG_RESULT_REVERTED,  /**< not reached in time: the previous network settings are back */
+} config_result_t;
+
+/** A change of network settings must reach the server within this time, or it is reverted. */
+#define CONFIG_TRIAL_S 60
 
 typedef void (*config_listener_t)(config_key_t key, void *ctx);
 
@@ -72,6 +93,37 @@ bool config_has_network(void);
 esp_err_t config_set_sample_period_s(uint32_t period_s);
 esp_err_t config_set_wifi_credentials(const char *ssid, const char *password);
 esp_err_t config_set_telemetry_uri(const char *uri);
+
+/**
+ * @brief Apply a change received over the telemetry channel (RF7').
+ *
+ * @p json is an object with "period_s" and/or "uri". Every field is validated before any is
+ * applied: one invalid or unknown field (including Wi-Fi credentials, which are only accepted
+ * over the authenticated GATT link) rejects the whole message. The caller saves the result
+ * with config_persist().
+ *
+ * @return ESP_OK if applied, ESP_ERR_INVALID_ARG if rejected (the reason goes in the echo).
+ */
+esp_err_t config_apply_json(const char *json, size_t len, config_source_t src);
+
+/*
+ * Trial of new network settings (RF7'). Changing the Wi-Fi credentials or the telemetry URI
+ * while both are set starts a trial: the previous values are kept, and config_persist() keeps
+ * writing them, so a reboot during the trial returns to the settings known to work. The
+ * telemetry module ends the trial: commit when the server is reached, revert after
+ * CONFIG_TRIAL_S. Further changes during a trial keep the same previous values.
+ */
+bool config_trial_active(void);
+void config_trial_commit(void); /**< keep the new settings and save them */
+void config_trial_revert(void); /**< restore the previous settings and notify the listeners */
+
+/**
+ * @brief Current configuration as JSON for the echo over the telemetry channel (RF7').
+ *
+ * Only non-sensitive fields: no SSID, password or full URI (RNF6'); the URI is reduced to its
+ * scheme and the credentials to whether they are configured.
+ */
+esp_err_t config_echo_json(char *buf, size_t len);
 
 /** @brief Persist the current configuration to the file passed to config_init(). */
 esp_err_t config_persist(void); /* not config_save: that name is taken by the Bluetooth stack */

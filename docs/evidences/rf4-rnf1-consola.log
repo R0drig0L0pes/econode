@@ -1,0 +1,42 @@
+﻿# RF4 e RNF1: arranque com o Vin do modulo a 5 V e o BLE iniciado antes da telemetria, 26/11/2026.
+# Cartao montado e backlog lido com o radio ativo; Wi-Fi sem bloqueio; light-sleep ativo.
+
+I (23) boot: ESP-IDF v6.1 2nd stage bootloader
+I (24) boot: compile time Nov 15 2026 01:15:26
+I (24) boot: chip revision: v0.2
+I (38) boot: Enabling RNG early entropy source...
+I (43) boot: Partition Table:
+I (45) boot: ## Label            Usage          Type ST Offset   Length
+I (52) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (65) boot:  2 factory          factory app      00 00 00010000 00300000
+I (71) boot: End of partition table
+I (430) boot: Loaded app from partition at offset 0x10000
+I (430) boot: Disabling RNG early entropy source...
+I (452) app_init: Application information:
+I (456) app_init: Project name:     econode
+I (460) app_init: App version:      v1.0-1-g184e929-dirty
+I (465) app_init: Compile time:     Nov 26 2026 16:47:26
+I (470) app_init: ELF file SHA256:  5951af263...
+I (474) app_init: ESP-IDF:          v6.1
+I (543) main_task: Started on CPU0
+I (553) main_task: Calling app_main()
+I (563) sdspi_transaction: cmd=52, R1 response: command not supported
+I (603) sdspi_transaction: cmd=5, R1 response: command not supported
+I (623) storage: card mounted on /sdcard
+I (623) config: loaded v1: node_id=1031 period=2s wifi=configured telemetry=enabled
+I (623) databus: message buffer: 224 bytes = 8 samples of 24 bytes (+4 header)
+I (1233) NimBLE: GAP procedure initiated: stop advertising.
+I (1233) NimBLE: GAP procedure initiated: stop advertising.
+I (1233) NimBLE: GAP procedure initiated: advertise; 
+I (1233) NimBLE: disc_mode=2
+I (1233) NimBLE:  adv_channel_map=0 own_addr_type=0 adv_filter_policy=0 adv_itvl_min=1600 adv_itvl_max=1616
+I (1483) pm: Frequency switching config: CPU_MAX: 160, APB_MAX: 80, APB_MIN: 40, Light sleep: ENABLED
+I (1483) power: DFS 40-160 MHz, automatic light-sleep on
+I (1483) main: EcoNode 1031 running
+I (1493) main_task: Returned from app_main()
+I (1593) telemetry: 652 messages waiting in the backlog
+I (4663) esp_netif_handlers: sta ip: <placa>, mask: 255.255.255.240, gw: <gateway>
+I (4663) telemetry: got IP <placa>
+I (4663) telemetry: MQTT client started (mqtt://test.mosquitto.org:1883), topics econode/1031/telemetry / econode/1031/status
+I (18763) NimBLE: GAP procedure initiated: 
+I (18763) NimBLE: connection parameter update; conn_handle=0 itvl_min=80 itvl_max=160 latency=4 supervision_timeout=600 min_ce_len=0 max_ce_len=0

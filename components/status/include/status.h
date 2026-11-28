@@ -40,7 +40,8 @@ typedef struct {
     uint32_t passkey;    /**< pairing code to display, 0 if none */
     uint8_t brightness;  /**< backlight, 0-100 % */
     bool time_synced;
-    uint32_t backlog;    /**< telemetry messages waiting on the card */
+    uint32_t backlog;    /**< telemetry readings not yet confirmed by the server */
+    uint8_t battery;     /**< supply level reported over BLE and telemetry (RF19), 0-100 % */
 } status_t;
 
 typedef void (*status_listener_t)(void *ctx);
@@ -60,6 +61,7 @@ void status_set_passkey(uint32_t passkey);
 void status_set_brightness(uint8_t percent);
 void status_set_time_synced(bool synced);
 void status_set_backlog(uint32_t count);
+void status_set_battery(uint8_t percent);
 
 /** Show yellow on the LED for a short moment (one publication). */
 void status_pulse_tx(void);

@@ -15,9 +15,14 @@
  *   E0C0DE05 command           [v][op] 1=apply Wi-Fi+save, 2=restart   write (authenticated)
  *   E0C0DE06 node status       [v][net][prov][sd][sensor][time][backlog u16 LE]  read + notify
  *
- * Pairing: LE Secure Connections, Passkey Entry; the node displays the code on the TFT
- * (through status) and the bond is stored in NVS. Credentials are never readable,
- * logged or displayed (RNF6).
+ * Battery Service (0x180F), RF19:
+ *   Battery Level 0x2A19  uint8, 0-100 %, read + notify. The node is USB-powered and reports
+ *   100 %; a write of one byte (authenticated) selects a simulation: 0-100 fixed level,
+ *   0xFE discharge (-1 % every 10 s), 0xFF back to the real supply (power.h).
+ *
+ * Pairing: LE Secure Connections only (legacy pairing disabled, RF9'), Passkey Entry; the
+ * node displays the code on the TFT (through status) and the bond is stored in NVS, so it
+ * survives restarts. Credentials are never readable, logged or displayed (RNF6).
  */
 #pragma once
 

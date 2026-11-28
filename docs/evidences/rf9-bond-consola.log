@@ -1,0 +1,10 @@
+﻿# RF9': reencontro com emparelhamento guardado depois de reiniciar a placa, 26/11/2026.
+# O iPhone ligou-se e leu a E0C0DE01 (exige cifra) sem pedir a passkey: o emparelhamento persistiu na NVS.
+# Escrita autenticada no Battery Level (50 %) aceite depois do reinício, também sem passkey (rf19-bateria-mqtt.log, broker).
+# Emparelhamento só LE Secure Connections (CONFIG_BT_NIMBLE_SM_LEGACY=n, SM_SC_ONLY=1).
+
+  13.464 I (20173) telemetry: got IP <placa>
+  14.774 I (21443) ble: link encrypted (authenticated=1 bonded=1 key_size=16)
+  14.835 I (21503) NimBLE: GAP procedure initiated: 
+  14.899 I (21503) NimBLE: connection parameter update; conn_handle=0 itvl_min=80 itvl_max=160 latency=4 supervision_timeout=600 min_ce_len=0 max_ce_len=0
+  14.899 I (21513) NimBLE: 

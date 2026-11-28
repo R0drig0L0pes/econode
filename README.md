@@ -2,7 +2,7 @@
 
 Nó autónomo de monitorização ambiental, projeto final de Dispositivos Conectados 2026/2027.
 Usa uma ESP32-C6-DevKitC-1 com sensor DHT20, ecrã TFT de 0,96" com leitor microSD, LED RGB,
-potenciómetro, Wi-Fi (MQTT) e Bluetooth LE.
+potenciómetro, Wi-Fi (MQTT e CoAP) e Bluetooth LE.
 
 ## Grupo
 
@@ -35,6 +35,7 @@ Valores por omissão, alteráveis no menuconfig (EcoNode board wiring):
 - SPI: SCK 21, MOSI 19, MISO 20
 - microSD: CS 18
 - TFT: CS 22, DC 23, RST 3, retroiluminação 2
+- Alimentação do módulo do ecrã e do cartão: Vin a 5 V (com 3,3 V o cartão falha nos picos de corrente)
 - DHT20: SDA 6, SCL 7
 - Potenciómetro: GPIO 1 (ADC1)
 - LED RGB: GPIO 8 (na placa)
@@ -62,27 +63,27 @@ Produtores
 Consumidores
 - datalog: registo das leituras (readings.csv)
 - display: ecrã ST7735
-- telemetry: Wi-Fi, SNTP, MQTT e backlog
+- telemetry: Wi-Fi, SNTP, fila persistente de leituras e transportes (MQTT e CoAP, escolhidos pelo URI)
 - ble: serviço ESS, serviço de configuração e emparelhamento
 
 Outras pastas
 - main: ordem de arranque
-- docs/adr: registos de decisão de arquitetura (0001 a 0015)
+- docs/adr: registos de decisão de arquitetura (0001 a 0018)
 - docs/analise-impacto.md: análise de impacto da especificação v2.0
 - docs/evidences: evidências dos testes
 - sdcard: config.json de exemplo
 
 ## Estado dos requisitos
 
-Testes no hardware a 15/11 e 21/11; as evidências estão em docs/evidences/.
+Testes no hardware a 15/11, 21/11 e 26/11; as evidências estão em docs/evidences/.
 
 | Req. | Descrição abreviada | Estado | Evidência de validação |
 |---|---|---|---|
-| RF1 | Aquisição periódica DHT20 | validado | rf1-rf10-mqtt.log |
+| RF1 | Aquisição periódica DHT20 | validado | rf1-periodo-mqtt.log |
 | RF2 | Visualização no TFT | funcional |  |
 | RF3 | Indicação de estado no LED RGB | em curso |  |
-| RF4 | Registo de leituras e log no microSD | em curso |  |
-| RF5 | Publicação para servidor de telemetria | validado | rf5-rnf2-mqtt.log, rf5-last-will.log |
+| RF4 | Registo de leituras e log no microSD | funcional |  |
+| RF5 | Publicação para servidor de telemetria | validado | rf5-rnf2-mqtt.log, rf5-last-will.log, rf13-rf5-transporte.log |
 | RF6 | Brilho do ecrã por potenciómetro | validado | rf6-potenciometro.mp4 |
 | RF7 | Configuração a partir de JSON | validado | arranque-consola.log |
 | RF8 | GATT Environmental Sensing Service | validado | rf8-ble.txt |
@@ -102,18 +103,18 @@ requisitos alterados substituem os correspondentes da v1.0):
 
 | Req. | Descrição abreviada | Estado | Evidência de validação |
 |---|---|---|---|
-| RF12 | Telemetria sobre CoAP (coap://, coaps://) | não iniciado |  |
-| RF13 | Transporte escolhido pelo URI, mudança em execução sem perdas | não iniciado |  |
-| RF14 | CoAP confirmável e recurso observável (RFC 7641) | não iniciado |  |
+| RF12 | Telemetria sobre CoAP (coap://, coaps://) | em curso (coap:// validado; coaps:// com o RF15) | rf12-rf5-coap.log, rf12-rf17-coap-falha.log |
+| RF13 | Transporte escolhido pelo URI, mudança em execução sem perdas | validado | rf13-rf5-transporte.log |
+| RF14 | CoAP confirmável e recurso observável (RFC 7641) | validado | rf12-rf5-coap.log, rf12-rf17-coap-falha.log, rf14-observe.log |
 | RF15 | coaps:// com DTLS e PSK | não iniciado |  |
 | RF16 | Comparação medida entre transportes | não iniciado |  |
-| RF17 | Nenhuma leitura perdida, entrega por ordem | não iniciado |  |
-| RF18 | Leituras pendentes no TFT e na telemetria | não iniciado |  |
-| RF19 | Battery Service BLE e nível na telemetria | não iniciado |  |
-| RF4' | Registos com hora UTC e seq; cartão como fila persistente | não iniciado |  |
-| RF5' | Entrega só após confirmação (PUBACK, ACK CoAP) | não iniciado |  |
-| RF7' | Configuração em execução por GATT e telemetria, com reversão | não iniciado |  |
-| RF9' | LE Secure Connections com passkey; bonds persistentes | não iniciado |  |
+| RF17 | Nenhuma leitura perdida, entrega por ordem | validado | rf17-rf5-rf4-fila.log |
+| RF18 | Leituras pendentes no TFT e na telemetria | em curso (telemetria validada; falta o ecrã) | rf12-rf17-coap-falha.log |
+| RF19 | Battery Service BLE e nível na telemetria | validado | rf19-rf9-ble.txt, rf19-bateria-mqtt.log |
+| RF4' | Registos com hora UTC e seq; cartão como fila persistente | validado | rf17-rf5-rf4-fila.log |
+| RF5' | Entrega só após confirmação (PUBACK, ACK CoAP) | validado | rf17-rf5-rf4-fila.log, rf13-rf5-transporte.log, rf12-rf5-coap.log |
+| RF7' | Configuração em execução por GATT e telemetria, com reversão | em curso (implementado; por testar no hardware) |  |
+| RF9' | LE Secure Connections com passkey; bonds persistentes | validado | rf19-rf9-ble.txt, rf9-bond-consola.log |
 | RNF6' | PSK e credenciais ilegíveis após escrita | não iniciado |  |
 | RNF8 | Corrente média ≤ 30 % da v1.0 (período ≥ 60 s) | não iniciado |  |
 
@@ -242,3 +243,125 @@ correção da telemetria, na documentação e no apoio aos testes no hardware.
 **Trabalho previsto para a semana seguinte.** Isolar a falha do cartão com o rádio ativo e o bloqueio da inicialização do Wi-Fi (RF4, RNF1). Testar as cores
 do LED (RF3) e o transporte ws:// (RF5). Medição de consumo com o PPK2 da v1.0, sobre a tag v1.0
 (RF11; referência do RNF8), e tempos de resposta (RNF3).
+
+### Semana 5 (23/11 a 29/11)
+
+**Requisitos trabalhados:** RF1, RF4, RF5, RNF1, RNF6; v2.0: RF4', RF5', RF7', RF12, RF13, RF14, RF17,
+RF18, RF9', RF19
+
+**Trabalho realizado.**
+- Depois da entrada da semana 4 (21/11): tag v1.0 e análise de impacto da especificação v2.0
+  (docs/analise-impacto.md), com a tabela dos requisitos da v2.0 no README.
+- Testes no hardware (26/11): diagnóstico da falha do cartão e do bloqueio da inicialização do
+  Wi-Fi, com versões de teste do firmware (rádios desligados ou atrasados, ecrã desligado, sem o
+  impulso de reset do ecrã, pull-ups no SPI e verificação de curto-circuitos entre pinos).
+- Correção da ordem de arranque (main): o BLE passa a ser iniciado antes da telemetria.
+- Nova evidência do RF1 com o light-sleep ativo (rf1-periodo-mqtt.log): a de 21/11 tinha sido
+  capturada com uma versão de teste sem light-sleep.
+- Início do âmbito mínimo da v2.0 (components/telemetry, components/sensor): fila persistente no
+  cartão com confirmação por PUBACK, índice de entrega que sobrevive a reinícios, seq monótono entre
+  arranques, contador de arranques, reconstrução da hora das leituras anteriores ao SNTP, fila em
+  RAM sem cartão e campos pending e lost no JSON (formato 2). ADR 0016, que substitui o ADR 0008.
+- RF9' (components/ble, sdkconfig.defaults): só LE Secure Connections, emparelhamento legacy recusado.
+  Corrigido o estado BLE:SEG no ecrã num reencontro com emparelhamento guardado.
+- RF19 (components/power, components/status, components/ble, components/telemetry): Battery Service
+  (0x180F) com 100 % (alimentação USB, conforme o esclarecimento do docente) e simulação escrita no
+  Battery Level: valor fixo, descarga simulada ou alimentação real; nível no campo battery do JSON.
+- RNF6: o driver Wi-Fi escrevia o SSID na consola; as mensagens informativas do Wi-Fi foram
+  desligadas.
+- RF13 (components/telemetry): interface de transporte (transport.h) com a implementação MQTT
+  (transport_mqtt.c) escolhida pelo esquema do URI; a fila só vê a interface e a confirmação de
+  entrega passa a ser do transporte. Mudança do URI em execução com transição ordenada: param as
+  publicações novas, esperam-se até 5 s as confirmações em trânsito e o novo transporte continua na
+  primeira leitura por confirmar. O URI deixou de aparecer nos logs (pode ter credenciais).
+- RF12 e RF14 (components/telemetry): transporte CoAP (transport_coap.c, libcoap) para coap://. Cada
+  leitura vai num POST confirmável (CON) com um identificador de envio no token; a resposta 2.xx
+  confirma a entrega (RF5'), respostas repetidas com o mesmo token são ignoradas e, esgotadas as
+  retransmissões, o servidor é dado como inalcançável e o envio é retomado 10 s depois. A placa
+  expõe o recurso observável /econode/1031/telemetry (RFC 7641), com uma notificação confirmável por
+  cada leitura nova (ADR 0018).
+- RF7' (components/config, components/storage, components/telemetry), implementado e ainda não
+  testado no hardware: alterações pelo canal de telemetria (tópico econode/1031/config/set em MQTT)
+  com validação de todos os campos antes de aplicar; recuperação no arranque de uma gravação do
+  config.json interrompida por falha de energia; período de teste de 60 s para as alterações de rede
+  (credenciais Wi-Fi ou URI), com reversão automática se o servidor não for alcançado; eco da
+  configuração, sem segredos, no tópico econode/1031/config (retido) e no recurso CoAP
+  /econode/1031/config (observável).
+- CoAP (transport_coap.c), também por testar no hardware: o servidor passa a ser dado como
+  alcançado só quando responde a um ping CoAP (antes era assumido ao arrancar), para que a
+  confirmação das alterações de rede do RF7' também funcione em CoAP.
+
+**Decisões tomadas.** Vin do módulo do ecrã e do cartão alimentado a 5 V (o módulo tem regulador
+próprio; a 3,3 V o cartão ficava sem margem). BLE iniciado antes da telemetria, para que a
+inicialização do rádio BLE não coincida com o arranque do Wi-Fi. Fila persistente com janela de 8
+leituras à espera do PUBACK, índice gravado a cada 10 confirmações (aceitam-se duplicados, que o
+seq identifica) e tarefa acordada só por notificações (ADR 0016). Transporte atrás de uma interface,
+para o CoAP entrar só com uma implementação nova; na troca, esperar as confirmações antes de parar o
+transporte antigo, para evitar duplicados (ADR 0017, que substitui o ADR 0007). No CoAP, o token
+leva o identificador de envio que a fila espera na confirmação; as retransmissões usam os valores
+por omissão do RFC 7252 (ACK_TIMEOUT 2 s, MAX_RETRANSMIT 4). As notificações do recurso observável
+são geradas na aquisição e não no reenvio da fila, para um observador nunca receber leituras
+antigas (ADR 0018). No RF7', as alterações de rede só são gravadas no cartão depois de confirmadas
+pelo servidor, para que um reinício durante o período de teste volte à configuração que funcionava.
+Pelo canal de telemetria só se aceitam o período e o URI; as credenciais Wi-Fi ficam só no GATT,
+com ligação cifrada e autenticada (RF9'), e em CoAP as alterações são recusadas até haver coaps://
+(RF15). Para o canal de configuração, passa a usar-se um broker Mosquitto local com TLS,
+autenticação e permissões por tópico, em vez do broker público (por instalar).
+
+**Estado dos requisitos no fim da semana.** Validados: RF1, RF5, RF6, RF7, RF8, RF9, RF10 e RNF2.
+Funcionais: RF2, RF4, RNF5, RNF6 e RNF7. Em curso: RF3, RF11, RNF1, RNF3 e RNF4. v2.0: validados
+RF4', RF5', RF13, RF14, RF17, RF9' e RF19; em curso RF7' (por testar no hardware), RF12 (falta o
+coaps://, com o RF15) e RF18 (falta a evidência no ecrã); os restantes não iniciados (tabelas acima).
+
+**Dificuldades.**
+- Cartão bloqueado com o rádio ativo: não era o cartão nem os fios de dados. Qualquer pico de
+  corrente no módulo (impulso de reset do ecrã ou arranque do rádio) o deixava sem resposta até
+  desligar a alimentação; com o Vin a 3,3 V, o regulador do módulo não tinha margem. Resolvido com
+  o Vin a 5 V.
+- Bloqueio da inicialização do Wi-Fi (watchdog, BLE sem resposta): só acontecia com o cartão a
+  funcionar, porque a leitura do backlog atrasava o arranque do Wi-Fi até coincidir com a
+  inicialização do BLE. Resolvido com a nova ordem de arranque (afeta RNF1).
+- A versão de teste sem light-sleep de 21/11 ficou gravada na placa (a reposição do sdkconfig não
+  forçou a recompilação). Resolvido; a evidência do RF1 foi refeita.
+- Fio do DHT20 com mau contacto: resolvido trocando os fios.
+- Ecrã com BLE:LIG num reencontro já cifrado e autenticado: com o emparelhamento guardado, o NimBLE
+  entrega o evento de cifra antes do de ligação, que repunha o estado. Resolvido.
+- Os tempos entre parênteses na consola (relógio dos logs) ficam ~10 % atrás do uptime_ms do JSON
+  ao fim de alguns minutos, provavelmente por o relógio dos logs não ser totalmente compensado depois
+  do light-sleep. Não afeta as leituras (ts e uptime_ms vêm do relógio do sistema, RF4'); nas
+  evidências, a consola e o broker são alinhados pelo tempo do PC. Por investigar.
+- Erro de ligação ao acrescentar o CoAP (mbedtls_ssl_cookie_free em falta): a biblioteca CoAP
+  precisa do suporte de DTLS do mbedTLS mesmo para coap://. Resolvido com
+  CONFIG_MBEDTLS_SSL_PROTO_DTLS em sdkconfig.defaults.
+- Medição de consumo com o PPK2 ainda por fazer (RF11).
+
+**Verificações efetuadas.** Com o Vin a 5 V e a nova ordem de arranque: cartão montado, backlog de
+652 mensagens lido, leituras gravadas e nenhum erro com o Wi-Fi e o BLE ativos; Wi-Fi e MQTT
+ligados sem bloqueio; light-sleep ativo (rf4-rnf1-consola.log). Período de 2,000 s com light-sleep:
+ts e uptime_ms a avançar 2000 ms, 22 mensagens seguidas sem falhas nem duplicados
+(rf1-periodo-mqtt.log). Fila persistente: hotspot desligado ~60 s e placa reiniciada sem rede; as 29
+leituras pendentes sobreviveram ao reinício e todas as leituras foram entregues por ordem, com 4
+duplicados reenviados (rf17-rf5-rf4-fila.log). Battery Service lido do PC sem emparelhamento (100 %) e
+escrita sem emparelhamento recusada por falta de autenticação (rf19-rf9-ble.txt); simulação pelo nRF
+Connect: 25 %, descarga de 1 % a cada 10 s e regresso aos 100 % no campo battery (rf19-bateria-mqtt.log);
+depois de reiniciar a placa, reencontro cifrado e autenticado sem nova passkey (rf9-bond-consola.log).
+URI mudado por BLE em execução de mqtt:// para ws:// e de volta: 150 leituras seguidas, sem falhas,
+duplicados nem trocas de ordem, e o primeiro teste do ws:// (rf13-rf5-transporte.log).
+CoAP com o servidor Californium: 31 leituras entregues por POST CON e confirmadas, sem reenvio no
+regresso ao MQTT e sem duplicados (rf12-rf5-coap.log). Servidor CoAP inalcançável: retransmissões
+esgotadas ao fim de ~79 s, servidor dado como inalcançável, pending a subir até 44 e as 45 leituras
+pendentes entregues por ordem no regresso ao MQTT (rf12-rf17-coap-falha.log). Recurso observável
+subscrito do PC na mesma rede: 31 notificações CON seguidas, uma a cada 2 s (rf14-observe.log).
+As evidências do CoAP são da versão anterior ao ping. Compilação sem erros nem avisos, também com
+o RF7' e o ping do CoAP, que não chegaram a ser testados no hardware.
+
+**Divisão de trabalho.** Trabalho repartido em partes iguais.
+
+**Utilização de ferramentas de geração assistida.** Assistente de IA generativa utilizada no apoio
+ao diagnóstico no hardware, na correção da ordem de arranque, na fila persistente, no transporte CoAP,
+na configuração em execução e na documentação.
+
+**Trabalho previsto para a semana seguinte.** Testar o RF7' no hardware, com o broker Mosquitto
+local, e repetir os testes do CoAP com o ping, o que fecha o âmbito mínimo da v2.0. Seguir com o
+coaps:// com DTLS e PSK (RF15, que fecha o RF12). Medição de consumo com o PPK2 sobre a tag v1.0
+(RF11; referência do RNF8). Testar as cores do LED (RF3) e os tempos de resposta (RNF3).

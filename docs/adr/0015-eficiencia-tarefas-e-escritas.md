@@ -1,5 +1,7 @@
 # ADR 0015 — Tarefas acordadas só por eventos, escritas no cartão por lotes e rádios em modo económico
 
+Revisto pelo ADR 0016: a telemetria já não acorda a cada 100 ms durante o reenvio; é acordada só por notificações.
+
 ## Contexto
 O light-sleep automático (ADR 0011) só poupa energia se o CPU ficar de facto sem trabalho. Uma revisão
 do código encontrou tarefas que acordavam sem necessidade:

@@ -17,12 +17,12 @@ Grupo P3, 113811 e 112822. node_id 1031 (S = 31, D = 1, logo L = 30 % no RNF8). 
 | RF15 | telemetry, config | A | DTLS com PSK lida do config.json | 5 h |
 | RF16 | telemetry, docs | A | Contagem de bytes por leitura, tempos de restabelecimento e energia por leitura (PPK2) para mqtt://, ws://, coap:// e coaps:// | 8 h |
 | RF18 | status, display, telemetry | M | O TFT já mostra o backlog (`f:N`) via status; passa a contar também os enviados sem confirmação, e o número entra no JSON | 2 h |
-| RF19 | novo módulo de alimentação, ble, telemetry, hardware | A | Battery Service 0x180F e nível na telemetria. A placa é alimentada por USB: exige divisor de tensão para o ADC | 5 h |
+| RF19 | power, status, ble, telemetry | A | Battery Service 0x180F e nível na telemetria. Atualizado a 26/11, após o esclarecimento do docente: sem bateria, reporta 100 %, e a simulação de outros valores é valorizada; deixa de ser preciso o divisor de tensão | 2 h |
 | RF9' | ble (sdkconfig) | M | A v1.0 já usa SC, Passkey no TFT e bonds na NVS. Falta desligar o modo legacy (`CONFIG_BT_NIMBLE_SM_LEGACY`) e validar a persistência dos bonds entre reinícios | 1 h |
 | RNF6' | config, ble, telemetry | M | SSID e palavra-passe já são só de escrita; a PSK também; a leitura do URI e o eco da configuração excluem segredos (incluindo utilizador e palavra-passe dentro do URI) | 2 h |
 | RNF8 | power, telemetry, ble, display | R | Corrente média ≤ 30 % da v1.0 com período ≥ 60 s: deep-sleep ou rádio por janelas, retroiluminação desligada fora das janelas, perfil de consumo medido | 12 h |
 
-Âmbito mínimo (RF12, RF13, RF14, RF17, RF5', RF4', RF7'): **53 h**. Âmbito completo: mais **35 h**.
+Âmbito mínimo (RF12, RF13, RF14, RF17, RF5', RF4', RF7'): **53 h**. Âmbito completo: mais **32 h**.
 
 ## 2. Decisões da v1.0 invalidadas ou revistas
 

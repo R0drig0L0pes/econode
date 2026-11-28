@@ -1,5 +1,7 @@
 # ADR 0007 — Transporte da telemetria: um único cliente esp-mqtt, esquema escolhido pelo URI
 
+Substituído pelo ADR 0017 (especificação v2.0).
+
 ## Contexto
 O enunciado exige suportar `mqtt://` e `ws://`, escolhidos apenas pelo URI do `config.json`.
 O guião do lab 8 (Questão 8) mostra que `ws://` é MQTT sobre WebSocket: o mesmo cliente

@@ -16,6 +16,7 @@
 #include "host/util/util.h"
 #include "nimble/nimble_port.h"
 #include "oplog.h"
+#include "power.h"
 #include "services/gap/ble_svc_gap.h"
 #include "services/gatt/ble_svc_gatt.h"
 #include "status.h"
@@ -45,7 +46,7 @@ static const char *TAG = "ble";
 #define EVT_STATUS (1u << 2)
 #define EVT_ADV (1u << 3)
 
-enum { CHR_TEMP = 1, CHR_HUM, CFG_PERIOD, CFG_SSID, CFG_PASS, CFG_URI, CFG_CMD, CFG_STATUS };
+enum { CHR_TEMP = 1, CHR_HUM, CFG_PERIOD, CFG_SSID, CFG_PASS, CFG_URI, CFG_CMD, CFG_STATUS, CHR_BATTERY };
 
 static QueueHandle_t s_queue;
 static TaskHandle_t s_task;
@@ -60,16 +61,20 @@ static bool s_last_provisioning;
 
 static uint8_t s_own_addr_type;
 static uint16_t s_conn = BLE_HS_CONN_HANDLE_NONE;
-static uint16_t s_temp_handle, s_hum_handle, s_status_handle;
+static uint16_t s_temp_handle, s_hum_handle, s_status_handle, s_batt_handle;
+static uint8_t s_last_battery = 100; /* last level notified (RF19) */
 
 /* ---- GATT table -------------------------------------------------------------------- */
 
 static int ess_access(uint16_t conn, uint16_t attr, struct ble_gatt_access_ctxt *ctxt, void *arg);
 static int cfg_access(uint16_t conn, uint16_t attr, struct ble_gatt_access_ctxt *ctxt, void *arg);
+static int bas_access(uint16_t conn, uint16_t attr, struct ble_gatt_access_ctxt *ctxt, void *arg);
 
 static const ble_uuid16_t ESS_UUID = BLE_UUID16_INIT(0x181A);
 static const ble_uuid16_t TEMP_UUID = BLE_UUID16_INIT(0x2A6E);
 static const ble_uuid16_t HUM_UUID = BLE_UUID16_INIT(0x2A6F);
+static const ble_uuid16_t BAS_UUID = BLE_UUID16_INIT(0x180F); /* Battery Service (RF19) */
+static const ble_uuid16_t BATT_LEVEL_UUID = BLE_UUID16_INIT(0x2A19);
 
 /* Filled at start-up from the UUID in config.json. */
 static ble_uuid128_t s_cfg_svc_uuid;
@@ -98,9 +103,18 @@ static struct ble_gatt_chr_def s_cfg_chrs[] = {
     {0},
 };
 
+/* Battery Level: read and notify as the standard defines. A write (paired, authenticated) selects the
+ * simulation: 0-100 fixed level, 0xFE discharge, 0xFF real supply (power.h). */
+static struct ble_gatt_chr_def s_bas_chrs[] = {
+    {.uuid = &BATT_LEVEL_UUID.u, .access_cb = bas_access, .arg = (void *)CHR_BATTERY,
+     .flags = BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_NOTIFY | ENC_W, .val_handle = &s_batt_handle},
+    {0},
+};
+
 static const struct ble_gatt_svc_def s_services[] = {
     {.type = BLE_GATT_SVC_TYPE_PRIMARY, .uuid = &ESS_UUID.u, .characteristics = s_ess_chrs},
     {.type = BLE_GATT_SVC_TYPE_PRIMARY, .uuid = &s_cfg_svc_uuid.u, .characteristics = s_cfg_chrs},
+    {.type = BLE_GATT_SVC_TYPE_PRIMARY, .uuid = &BAS_UUID.u, .characteristics = s_bas_chrs},
     {0},
 };
 
@@ -169,6 +183,23 @@ static int ess_access(uint16_t conn, uint16_t attr, struct ble_gatt_access_ctxt 
     xSemaphoreGive(s_lock);
     /* The C6 is little-endian, like the GATT encoding. */
     return (int)(intptr_t)arg == CHR_TEMP ? append(ctxt, &t, sizeof(t)) : append(ctxt, &h, sizeof(h));
+}
+
+static int bas_access(uint16_t conn, uint16_t attr, struct ble_gatt_access_ctxt *ctxt, void *arg)
+{
+    if (ctxt->op == BLE_GATT_ACCESS_OP_READ_CHR) {
+        status_t st;
+        status_get(&st);
+        return append(ctxt, &st.battery, 1);
+    }
+    if (ctxt->op == BLE_GATT_ACCESS_OP_WRITE_CHR) {
+        uint8_t v;
+        if (OS_MBUF_PKTLEN(ctxt->om) != 1 || os_mbuf_copydata(ctxt->om, 0, 1, &v) != 0) {
+            return BLE_ATT_ERR_INVALID_ATTR_VALUE_LEN;
+        }
+        return power_battery_simulate(v) == ESP_OK ? 0 : BLE_ATT_ERR_UNLIKELY;
+    }
+    return BLE_ATT_ERR_UNLIKELY;
 }
 
 /* Copy a write into buf and check the format-version byte. */
@@ -346,7 +377,11 @@ static int gap_event(struct ble_gap_event *event, void *arg)
     case BLE_GAP_EVENT_CONNECT:
         if (event->connect.status == 0) {
             s_conn = event->connect.conn_handle;
-            status_set_ble(BLE_CONNECTED);
+            /* With a stored bond the link can already be encrypted here: NimBLE may deliver
+             * ENC_CHANGE before CONNECT, so do not overwrite BLE_SECURED. */
+            bool secured = ble_gap_conn_find(s_conn, &desc) == 0 && desc.sec_state.encrypted &&
+                           desc.sec_state.authenticated;
+            status_set_ble(secured ? BLE_SECURED : BLE_CONNECTED);
             oplog_write('I', "ble", "central connected");
             /* Phones open links at 7.5-50 ms; ask for a slower interval and let the node skip
              * events with nothing to send. Notifications every >= 1 s do not need more.
@@ -375,9 +410,12 @@ static int gap_event(struct ble_gap_event *event, void *arg)
         status_set_passkey(0);
         if (event->enc_change.status == 0 && ble_gap_conn_find(event->enc_change.conn_handle, &desc) == 0) {
             status_set_ble(desc.sec_state.authenticated ? BLE_SECURED : BLE_CONNECTED);
+            ESP_LOGI(TAG, "link encrypted (authenticated=%d bonded=%d key_size=%d)", desc.sec_state.authenticated,
+                     desc.sec_state.bonded, desc.sec_state.key_size);
             oplog_write('I', "ble", "link encrypted (authenticated=%d bonded=%d)",
                         desc.sec_state.authenticated, desc.sec_state.bonded);
         } else {
+            ESP_LOGW(TAG, "encryption change failed (status %d)", event->enc_change.status);
             oplog_write('W', "ble", "pairing failed (status %d)", event->enc_change.status);
         }
         return 0;
@@ -465,11 +503,15 @@ static void ble_task(void *arg)
             }
         }
         if (bits & EVT_STATUS) {
-            if (s_conn != BLE_HS_CONN_HANDLE_NONE) {
-                ble_gatts_chr_updated(s_status_handle);
-            }
             status_t st;
             status_get(&st);
+            if (s_conn != BLE_HS_CONN_HANDLE_NONE) {
+                ble_gatts_chr_updated(s_status_handle);
+                if (st.battery != s_last_battery) {
+                    ble_gatts_chr_updated(s_batt_handle);
+                }
+            }
+            s_last_battery = st.battery;
             if (st.provisioning != s_last_provisioning && s_conn == BLE_HS_CONN_HANDLE_NONE) {
                 ble_gap_adv_stop();
                 start_advertising(); /* switch between fast and slow advertising */

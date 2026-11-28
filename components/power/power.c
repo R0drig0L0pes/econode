@@ -3,8 +3,10 @@
 #include "board.h"
 #include "esp_log.h"
 #include "esp_pm.h"
+#include "esp_timer.h"
 #include "oplog.h"
 #include "sdkconfig.h"
+#include "status.h"
 
 static const char *TAG = "power";
 
@@ -13,6 +15,47 @@ static const char *TAG = "power";
 #else
 #define LIGHT_SLEEP false
 #endif
+
+/* ---- supply level (RF19) ----------------------------------------------------------- */
+
+#define DISCHARGE_STEP_US (10 * 1000 * 1000)
+#define DISCHARGE_LOW_PCT 10
+
+static esp_timer_handle_t s_batt_timer;
+static uint8_t s_level = 100;
+
+static void discharge_step(void *arg)
+{
+    s_level = s_level > DISCHARGE_LOW_PCT ? (uint8_t)(s_level - 1) : 100; /* "recharged" at the bottom */
+    status_set_battery(s_level);
+}
+
+esp_err_t power_battery_simulate(uint8_t value)
+{
+    if (value > 100 && value != POWER_BATTERY_REAL && value != POWER_BATTERY_DISCHARGE) {
+        return ESP_ERR_INVALID_ARG;
+    }
+    if (s_batt_timer == NULL) {
+        const esp_timer_create_args_t args = {.callback = discharge_step, .name = "battery_sim"};
+        esp_err_t err = esp_timer_create(&args, &s_batt_timer);
+        if (err != ESP_OK) {
+            return err;
+        }
+    }
+    esp_timer_stop(s_batt_timer); /* not running is fine */
+    if (value == POWER_BATTERY_DISCHARGE) {
+        s_level = 100;
+        esp_timer_start_periodic(s_batt_timer, DISCHARGE_STEP_US);
+    } else {
+        s_level = value == POWER_BATTERY_REAL ? 100 : value;
+    }
+    status_set_battery(s_level);
+    ESP_LOGI(TAG, "battery level: %s (%u %%)",
+             value == POWER_BATTERY_REAL ? "real" : value == POWER_BATTERY_DISCHARGE ? "simulated discharge"
+                                                                                     : "simulated",
+             s_level);
+    return ESP_OK;
+}
 
 esp_err_t power_init(void)
 {

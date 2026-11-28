@@ -8,6 +8,7 @@
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "nvs.h"
 #include "status.h"
 
 static const char *TAG = "sensor";
@@ -45,12 +46,47 @@ static void start_timer(void)
     esp_timer_start_periodic(s_timer, (uint64_t)config_get_sample_period_s() * 1000000ULL);
 }
 
+/*
+ * seq is monotonic across restarts (RF4'): a block of SEQ_BLOCK numbers is reserved in NVS
+ * ahead of use, so NVS is written once per block, not per sample. A restart skips at most
+ * the rest of the current block.
+ */
+#define SEQ_BLOCK 64
+
+static uint32_t s_seq_limit;
+
+static void seq_reserve(uint32_t limit)
+{
+    nvs_handle_t h;
+    if (nvs_open("sensor", NVS_READWRITE, &h) == ESP_OK) {
+        if (nvs_set_u32(h, "seq", limit) == ESP_OK && nvs_commit(h) == ESP_OK) {
+            s_seq_limit = limit;
+        }
+        nvs_close(h);
+    }
+}
+
+static uint32_t seq_first(void)
+{
+    uint32_t start = 0;
+    nvs_handle_t h;
+    if (nvs_open("sensor", NVS_READONLY, &h) == ESP_OK) {
+        nvs_get_u32(h, "seq", &start); /* the old limit: everything below it may have been used */
+        nvs_close(h);
+    }
+    seq_reserve(start + SEQ_BLOCK);
+    return start;
+}
+
 static void sensor_task(void *arg)
 {
-    uint32_t seq = 0;
+    uint32_t seq = seq_first();
     start_timer();
 
     for (;;) {
+        if (seq >= s_seq_limit) {
+            seq_reserve(seq + SEQ_BLOCK);
+        }
         sample_t s = {
             .seq = seq++,
             .timestamp_us = esp_timer_get_time(),

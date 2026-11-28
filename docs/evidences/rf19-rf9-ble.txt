@@ -1,0 +1,28 @@
+﻿Teste BLE a partir do PC (bleak), sem emparelhamento, 26/11/2026.
+
+## Tabela GATT e Battery Service (RF19)
+servico 00001800-0000-1000-8000-00805f9b34fb
+    00002a00 ['read']
+    00002a01 ['read']
+servico 00001801-0000-1000-8000-00805f9b34fb
+    00002a05 ['indicate']
+    00002b3a ['read']
+    00002b29 ['write', 'read']
+servico 0000181a-0000-1000-8000-00805f9b34fb
+    00002a6e ['notify', 'read']
+    00002a6f ['notify', 'read']
+servico e0c0de00-0000-4000-8000-000000000407
+    e0c0de01 ['write', 'read']
+    e0c0de02 ['write']
+    e0c0de03 ['write']
+    e0c0de04 ['write', 'read']
+    e0c0de05 ['write']
+    e0c0de06 ['notify', 'read']
+servico 0000180f-0000-1000-8000-00805f9b34fb
+    00002a19 ['write', 'notify', 'read']
+battery level: 100 %
+notificacoes: []
+
+## Escrita no Battery Level sem emparelhamento (RF9': escrita exige ligação autenticada)
+escrita RECUSADA: BleakGATTProtocolError (5, 'GATT Protocol Error: Insufficient Authentication')
+battery level depois: 100 %

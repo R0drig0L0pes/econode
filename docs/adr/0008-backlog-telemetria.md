@@ -1,5 +1,7 @@
 # ADR 0008 — Backlog da telemetria no cartão (store-and-forward)
 
+Substituído pelo ADR 0016 (especificação v2.0).
+
 ## Contexto
 RNF2: a perda de Wi-Fi ou do broker não pode interromper a amostragem nem o registo, e o projeto destina-se
 a locais com rede pouco fiável. Sem mais nada, as amostras produzidas durante uma falha não chegariam ao

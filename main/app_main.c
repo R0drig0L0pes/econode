@@ -73,8 +73,9 @@ void app_main(void)
     /* Consumers subscribe before the producer starts, so no sample is missed. */
     check("display", display_start()); /* shows node_id, topics and UUID at boot */
     check("datalog", datalog_start());
-    check("telemetry", telemetry_start());
+    /* BLE first: its radio init must not overlap the Wi-Fi start of the telemetry task. */
     check("ble", ble_start());
+    check("telemetry", telemetry_start());
 
     ESP_ERROR_CHECK(sensor_start());
     check("backlight", backlight_start());

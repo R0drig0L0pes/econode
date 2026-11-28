@@ -15,7 +15,8 @@ static const char *TAG = "status";
 #define TX_PULSE_MS 200     /* long enough to be seen, see RF3 */
 #define LED_LEVEL 24        /* 0-255: the on-board LED is bright, keep it low to save power */
 
-static status_t s_state = {.sensor_ok = true, .sd_ok = true};
+/* USB-powered: the supply reads 100 % unless a simulation is active (RF19, power.h). */
+static status_t s_state = {.sensor_ok = true, .sd_ok = true, .battery = 100};
 static SemaphoreHandle_t s_lock;
 static TaskHandle_t s_led_task;
 static led_strip_handle_t s_strip;
@@ -129,6 +130,7 @@ DEFINE_SETTER(status_set_passkey, uint32_t, passkey)
 DEFINE_SETTER(status_set_brightness, uint8_t, brightness)
 DEFINE_SETTER(status_set_time_synced, bool, time_synced)
 DEFINE_SETTER(status_set_backlog, uint32_t, backlog)
+DEFINE_SETTER(status_set_battery, uint8_t, battery)
 
 void status_get(status_t *out)
 {

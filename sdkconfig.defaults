@@ -13,6 +13,9 @@ CONFIG_BT_ENABLED=y
 CONFIG_BT_NIMBLE_ENABLED=y
 CONFIG_BT_NIMBLE_50_FEATURE_SUPPORT=n
 CONFIG_BT_NIMBLE_NVS_PERSIST=y
+# RF9': LE Secure Connections only, legacy pairing refused
+CONFIG_BT_NIMBLE_SM_LEGACY=n
+CONFIG_BT_NIMBLE_SM_SC_ONLY=1
 
 # Power management (RF11): DFS + automatic light-sleep with tickless idle (lab 7)
 CONFIG_PM_ENABLE=y
@@ -33,3 +36,12 @@ CONFIG_COMPILER_OPTIMIZATION_PERF=y
 # give those stacks some margin
 CONFIG_ESP_SYSTEM_EVENT_TASK_STACK_SIZE=4096
 CONFIG_LWIP_TCPIP_TASK_STACK_SIZE=4096
+
+# CoAP transport (RF12, RF14): client for the readings, server for the observable resource;
+# thread-safe so the telemetry task can send while the CoAP task waits for the network.
+CONFIG_COAP_CLIENT_SUPPORT=y
+CONFIG_COAP_SERVER_SUPPORT=y
+CONFIG_COAP_THREAD_SAFE=y
+CONFIG_COAP_TCP_SUPPORT=n
+# libcoap's Mbed TLS backend needs DTLS (also the base of coaps://, RF15)
+CONFIG_MBEDTLS_SSL_PROTO_DTLS=y

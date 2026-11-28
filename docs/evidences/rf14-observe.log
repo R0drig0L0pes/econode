@@ -1,0 +1,44 @@
+﻿# RF14: recurso observável (RFC 7641) /econode/1031/telemetry na placa, 26/11/2026.
+# Placa em coap://californium.eclipseprojects.io/test; PC na mesma rede (hotspot), cliente aiocoap com
+# GET Observe=0 para coap://<placa>/econode/1031/telemetry durante 60 s.
+# Resultado: resposta 2.05 com a última leitura e o registo do observador, depois uma notificação CON por
+# leitura nova, a cada ~2 s: 31 respostas, seq 2863..2893 seguidos, número Observe a subir de 2 a 32.
+
+## Consola (só as linhas da configuração e do transporte)
+ 198.566 I (519844) config: telemetry uri set (coap://)
+ 198.628 I (519894) config: configuration saved to config.json
+ 198.751 I (520014) coap: client ready, observable resource /econode/1031/telemetry on UDP port 5683
+ 198.751 I (520014) telemetry: transport CoAP (coap://)
+
+## Cliente CoAP no PC (hora local, código, número Observe, tipo de mensagem, payload)
+18:53:34.689 first 2.05 Content obs=2 type=ACK {"format_version":2,"node_id":1031,"seq":2863,"boot":10,"ts":1795719215423,"synced":1,"uptime_ms":607002,"temp_c":19.01,"hum_pct":73.44,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+18:53:36.549 notif 2.05 Content obs=3 type=CON {"format_version":2,"node_id":1031,"seq":2864,"boot":10,"ts":1795719217423,"synced":1,"uptime_ms":609002,"temp_c":18.99,"hum_pct":73.49,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+18:53:38.568 notif 2.05 Content obs=4 type=CON {"format_version":2,"node_id":1031,"seq":2865,"boot":10,"ts":1795719219424,"synced":1,"uptime_ms":611002,"temp_c":19.00,"hum_pct":73.43,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+18:53:40.729 notif 2.05 Content obs=5 type=CON {"format_version":2,"node_id":1031,"seq":2866,"boot":10,"ts":1795719221424,"synced":1,"uptime_ms":613002,"temp_c":19.01,"hum_pct":73.45,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+18:53:42.562 notif 2.05 Content obs=6 type=CON {"format_version":2,"node_id":1031,"seq":2867,"boot":10,"ts":1795719223424,"synced":1,"uptime_ms":615002,"temp_c":19.00,"hum_pct":73.41,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+18:53:44.613 notif 2.05 Content obs=7 type=CON {"format_version":2,"node_id":1031,"seq":2868,"boot":10,"ts":1795719225424,"synced":1,"uptime_ms":617002,"temp_c":18.99,"hum_pct":73.43,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+18:53:46.558 notif 2.05 Content obs=8 type=CON {"format_version":2,"node_id":1031,"seq":2869,"boot":10,"ts":1795719227424,"synced":1,"uptime_ms":619002,"temp_c":19.00,"hum_pct":73.43,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+18:53:48.604 notif 2.05 Content obs=9 type=CON {"format_version":2,"node_id":1031,"seq":2870,"boot":10,"ts":1795719229425,"synced":1,"uptime_ms":621002,"temp_c":18.98,"hum_pct":73.37,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+18:53:50.554 notif 2.05 Content obs=10 type=CON {"format_version":2,"node_id":1031,"seq":2871,"boot":10,"ts":1795719231425,"synced":1,"uptime_ms":623002,"temp_c":19.02,"hum_pct":73.40,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+18:53:52.597 notif 2.05 Content obs=11 type=CON {"format_version":2,"node_id":1031,"seq":2872,"boot":10,"ts":1795719233425,"synced":1,"uptime_ms":625002,"temp_c":19.01,"hum_pct":73.36,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+18:53:54.543 notif 2.05 Content obs=12 type=CON {"format_version":2,"node_id":1031,"seq":2873,"boot":10,"ts":1795719235426,"synced":1,"uptime_ms":627002,"temp_c":18.98,"hum_pct":73.31,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+18:53:56.591 notif 2.05 Content obs=13 type=CON {"format_version":2,"node_id":1031,"seq":2874,"boot":10,"ts":1795719237426,"synced":1,"uptime_ms":629002,"temp_c":19.01,"hum_pct":73.35,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+18:53:58.562 notif 2.05 Content obs=14 type=CON {"format_version":2,"node_id":1031,"seq":2875,"boot":10,"ts":1795719239426,"synced":1,"uptime_ms":631002,"temp_c":19.02,"hum_pct":73.35,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+18:54:00.583 notif 2.05 Content obs=15 type=CON {"format_version":2,"node_id":1031,"seq":2876,"boot":10,"ts":1795719241427,"synced":1,"uptime_ms":633002,"temp_c":19.03,"hum_pct":73.77,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+18:54:02.547 notif 2.05 Content obs=16 type=CON {"format_version":2,"node_id":1031,"seq":2877,"boot":10,"ts":1795719243427,"synced":1,"uptime_ms":635002,"temp_c":19.03,"hum_pct":73.96,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+18:54:04.583 notif 2.05 Content obs=17 type=CON {"format_version":2,"node_id":1031,"seq":2878,"boot":10,"ts":1795719245427,"synced":1,"uptime_ms":637002,"temp_c":19.03,"hum_pct":74.19,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+18:54:06.539 notif 2.05 Content obs=18 type=CON {"format_version":2,"node_id":1031,"seq":2879,"boot":10,"ts":1795719247428,"synced":1,"uptime_ms":639002,"temp_c":19.00,"hum_pct":74.24,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+18:54:08.582 notif 2.05 Content obs=19 type=CON {"format_version":2,"node_id":1031,"seq":2880,"boot":10,"ts":1795719249432,"synced":1,"uptime_ms":641006,"temp_c":19.03,"hum_pct":74.34,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+18:54:10.536 notif 2.05 Content obs=20 type=CON {"format_version":2,"node_id":1031,"seq":2881,"boot":10,"ts":1795719251428,"synced":1,"uptime_ms":643002,"temp_c":19.03,"hum_pct":74.34,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+18:54:12.672 notif 2.05 Content obs=21 type=CON {"format_version":2,"node_id":1031,"seq":2882,"boot":10,"ts":1795719253428,"synced":1,"uptime_ms":645002,"temp_c":19.01,"hum_pct":74.35,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+18:54:14.611 notif 2.05 Content obs=22 type=CON {"format_version":2,"node_id":1031,"seq":2883,"boot":10,"ts":1795719255428,"synced":1,"uptime_ms":647002,"temp_c":19.01,"hum_pct":74.37,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+18:54:16.558 notif 2.05 Content obs=23 type=CON {"format_version":2,"node_id":1031,"seq":2884,"boot":10,"ts":1795719257428,"synced":1,"uptime_ms":649002,"temp_c":19.01,"hum_pct":74.41,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+18:54:18.633 notif 2.05 Content obs=24 type=CON {"format_version":2,"node_id":1031,"seq":2885,"boot":10,"ts":1795719259428,"synced":1,"uptime_ms":651002,"temp_c":19.02,"hum_pct":74.32,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+18:54:20.553 notif 2.05 Content obs=25 type=CON {"format_version":2,"node_id":1031,"seq":2886,"boot":10,"ts":1795719261429,"synced":1,"uptime_ms":653002,"temp_c":19.03,"hum_pct":74.33,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+18:54:22.600 notif 2.05 Content obs=26 type=CON {"format_version":2,"node_id":1031,"seq":2887,"boot":10,"ts":1795719263429,"synced":1,"uptime_ms":655002,"temp_c":19.03,"hum_pct":74.42,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+18:54:24.549 notif 2.05 Content obs=27 type=CON {"format_version":2,"node_id":1031,"seq":2888,"boot":10,"ts":1795719265429,"synced":1,"uptime_ms":657002,"temp_c":19.02,"hum_pct":74.54,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+18:54:26.923 notif 2.05 Content obs=28 type=CON {"format_version":2,"node_id":1031,"seq":2889,"boot":10,"ts":1795719267429,"synced":1,"uptime_ms":659002,"temp_c":19.03,"hum_pct":74.76,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+18:54:29.303 notif 2.05 Content obs=29 type=CON {"format_version":2,"node_id":1031,"seq":2890,"boot":10,"ts":1795719269430,"synced":1,"uptime_ms":661002,"temp_c":19.03,"hum_pct":74.80,"status":0,"dropped":0,"pending":2,"lost":0,"battery":100}
+18:54:30.595 notif 2.05 Content obs=30 type=CON {"format_version":2,"node_id":1031,"seq":2891,"boot":10,"ts":1795719271430,"synced":1,"uptime_ms":663002,"temp_c":19.02,"hum_pct":74.79,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+18:54:32.540 notif 2.05 Content obs=31 type=CON {"format_version":2,"node_id":1031,"seq":2892,"boot":10,"ts":1795719273429,"synced":1,"uptime_ms":665002,"temp_c":19.04,"hum_pct":74.79,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+18:54:34.643 notif 2.05 Content obs=32 type=CON {"format_version":2,"node_id":1031,"seq":2893,"boot":10,"ts":1795719275430,"synced":1,"uptime_ms":667002,"temp_c":19.05,"hum_pct":74.74,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}

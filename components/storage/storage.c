@@ -216,6 +216,32 @@ esp_err_t storage_write_file_atomic(const char *name, const char *data, size_t l
     return ok ? ESP_OK : ESP_FAIL;
 }
 
+esp_err_t storage_recover_atomic(const char *name)
+{
+    esp_err_t err = begin();
+    if (err != ESP_OK) {
+        return err;
+    }
+    char path[PATH_MAX_LEN];
+    char tmp[PATH_MAX_LEN + 4];
+    make_path(path, name);
+    snprintf(tmp, sizeof(tmp), "%s.tmp", path);
+
+    struct stat st;
+    bool has_tmp = stat(tmp, &st) == 0;
+    bool has_file = stat(path, &st) == 0;
+    bool ok = true;
+    if (has_tmp && has_file) {
+        ok = remove(tmp) == 0; /* power lost while writing the temporary file: keep the old one */
+        ESP_LOGW(TAG, "%s: interrupted write discarded", name);
+    } else if (has_tmp) {
+        ok = rename(tmp, path) == 0; /* power lost between remove and rename: finish it */
+        ESP_LOGW(TAG, "%s: interrupted replacement completed", name);
+    }
+    board_spi_unlock();
+    return ok ? ESP_OK : ESP_FAIL;
+}
+
 long storage_file_size(const char *name)
 {
     if (begin() != ESP_OK) {

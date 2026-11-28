@@ -47,6 +47,20 @@ static config_data_t s_cfg = DEFAULTS;
 static SemaphoreHandle_t s_lock;
 static char s_name[32];
 
+/* RF7': network settings known to work, kept while new ones are on trial. */
+typedef struct {
+    char wifi_ssid[CONFIG_SSID_MAX_LEN + 1];
+    char wifi_password[CONFIG_PASSWORD_MAX_LEN + 1];
+    char telemetry_uri[CONFIG_URI_MAX_LEN + 1];
+} net_settings_t;
+
+static bool s_trial;
+static net_settings_t s_good;
+static config_source_t s_trial_src;
+static config_source_t s_last_src;
+static config_result_t s_last_result = CONFIG_RESULT_NONE;
+static char s_last_why[48];
+
 static struct {
     config_listener_t cb;
     void *ctx;
@@ -101,12 +115,13 @@ static bool period_valid(double p)
 
 static bool uri_valid(const char *uri)
 {
-    /* Empty URI = telemetry disabled. Supported schemes: mqtt(s):// and ws(s)://. */
+    /* Empty URI = telemetry disabled. Supported schemes: mqtt(s)://, ws(s):// and coap:// (RF12;
+     * coaps:// is added with DTLS, RF15). */
     if (uri[0] == '\0') {
         return true;
     }
     return strncmp(uri, "mqtt://", 7) == 0 || strncmp(uri, "mqtts://", 8) == 0 ||
-           strncmp(uri, "ws://", 5) == 0 || strncmp(uri, "wss://", 6) == 0;
+           strncmp(uri, "ws://", 5) == 0 || strncmp(uri, "wss://", 6) == 0 || strncmp(uri, "coap://", 7) == 0;
 }
 
 /* Copy a JSON string field into dst if present, a string and short enough. */
@@ -209,6 +224,8 @@ esp_err_t config_init(const char *name)
     }
     strlcpy(s_name, name, sizeof(s_name));
 
+    /* A save interrupted by a power loss is finished or undone before reading (RF7'). */
+    storage_recover_atomic(name);
     char *text = read_file(name);
     if (text == NULL) {
         ESP_LOGE(TAG, "cannot read %s, using built-in defaults", name);
@@ -277,51 +294,233 @@ bool config_has_network(void)
     return v;
 }
 
-esp_err_t config_set_sample_period_s(uint32_t period_s)
+/* ---- changes (RF7') ----------------------------------------------------------------- */
+
+static const char *const SOURCE_NAMES[] = {"gatt", "mqtt", "coap"};
+static const char *const RESULT_NAMES[] = {"none", "applied", "rejected", "trial", "confirmed", "reverted"};
+
+static void set_result(config_source_t src, config_result_t res, const char *why)
+{
+    lock();
+    s_last_src = src;
+    s_last_result = res;
+    strlcpy(s_last_why, why ? why : "", sizeof(s_last_why));
+    unlock();
+    notify(CONFIG_KEY_RESULT);
+}
+
+/* Called with the lock held, before a network setting changes. A trial needs settings to
+ * go back to: with no Wi-Fi or no server configured there is nothing known to work. */
+static bool begin_trial_locked(config_source_t src)
+{
+    if (s_trial) {
+        s_trial_src = src;
+        return true; /* keep the settings from before the first change */
+    }
+    if (s_cfg.wifi_ssid[0] == '\0' || s_cfg.telemetry_uri[0] == '\0') {
+        return false;
+    }
+    strcpy(s_good.wifi_ssid, s_cfg.wifi_ssid);
+    strcpy(s_good.wifi_password, s_cfg.wifi_password);
+    strcpy(s_good.telemetry_uri, s_cfg.telemetry_uri);
+    s_trial = true;
+    s_trial_src = src;
+    return true;
+}
+
+static esp_err_t set_period(uint32_t period_s, config_source_t src)
 {
     if (!period_valid(period_s)) {
+        set_result(src, CONFIG_RESULT_REJECTED, "period_s out of range");
         return ESP_ERR_INVALID_ARG;
     }
     lock();
     s_cfg.sample_period_s = period_s;
     unlock();
-    ESP_LOGI(TAG, "sample period set to %" PRIu32 " s", period_s);
+    ESP_LOGI(TAG, "sample period set to %" PRIu32 " s (%s)", period_s, SOURCE_NAMES[src]);
     notify(CONFIG_KEY_SAMPLE_PERIOD);
+    set_result(src, CONFIG_RESULT_APPLIED, NULL);
     return ESP_OK;
+}
+
+static bool uri_acceptable(const char *uri)
+{
+    return uri != NULL && strlen(uri) <= CONFIG_URI_MAX_LEN && uri_valid(uri);
+}
+
+static esp_err_t set_uri(const char *uri, config_source_t src)
+{
+    if (!uri_acceptable(uri)) {
+        set_result(src, CONFIG_RESULT_REJECTED, "uri scheme not supported");
+        return ESP_ERR_INVALID_ARG;
+    }
+    lock();
+    bool same = strcmp(s_cfg.telemetry_uri, uri) == 0;
+    /* Disabling telemetry has no server to reach: applied without a trial. */
+    bool trial = !same && uri[0] != '\0' && begin_trial_locked(src);
+    strcpy(s_cfg.telemetry_uri, uri);
+    unlock();
+    /* Only the scheme: a URI can carry credentials (user:pass@host), never logged (RNF6'). */
+    const char *sep = strstr(uri, "://");
+    ESP_LOGI(TAG, "telemetry uri set (%.*s, %s)%s", sep ? (int)(sep - uri) + 3 : 0, uri, SOURCE_NAMES[src],
+             trial ? ", on trial" : "");
+    if (!same) {
+        notify(CONFIG_KEY_TELEMETRY_URI);
+    }
+    set_result(src, trial ? CONFIG_RESULT_TRIAL : CONFIG_RESULT_APPLIED, NULL);
+    return ESP_OK;
+}
+
+esp_err_t config_set_sample_period_s(uint32_t period_s)
+{
+    return set_period(period_s, CONFIG_SRC_GATT);
 }
 
 esp_err_t config_set_wifi_credentials(const char *ssid, const char *password)
 {
     if (ssid == NULL || password == NULL || strlen(ssid) == 0 ||
         strlen(ssid) > CONFIG_SSID_MAX_LEN || strlen(password) > CONFIG_PASSWORD_MAX_LEN) {
+        set_result(CONFIG_SRC_GATT, CONFIG_RESULT_REJECTED, "wifi credentials invalid");
         return ESP_ERR_INVALID_ARG;
     }
     lock();
+    bool trial = begin_trial_locked(CONFIG_SRC_GATT);
     strcpy(s_cfg.wifi_ssid, ssid);
     strcpy(s_cfg.wifi_password, password);
     unlock();
-    ESP_LOGI(TAG, "wifi credentials updated"); /* never log the values */
+    ESP_LOGI(TAG, "wifi credentials updated%s", trial ? ", on trial" : ""); /* never log the values */
     notify(CONFIG_KEY_WIFI);
+    set_result(CONFIG_SRC_GATT, trial ? CONFIG_RESULT_TRIAL : CONFIG_RESULT_APPLIED, NULL);
     return ESP_OK;
 }
 
 esp_err_t config_set_telemetry_uri(const char *uri)
 {
-    if (uri == NULL || strlen(uri) > CONFIG_URI_MAX_LEN || !uri_valid(uri)) {
-        return ESP_ERR_INVALID_ARG;
+    return set_uri(uri, CONFIG_SRC_GATT);
+}
+
+static esp_err_t reject(cJSON *root, config_source_t src, const char *why)
+{
+    cJSON_Delete(root);
+    ESP_LOGW(TAG, "change from %s rejected: %s", SOURCE_NAMES[src], why);
+    set_result(src, CONFIG_RESULT_REJECTED, why);
+    return ESP_ERR_INVALID_ARG;
+}
+
+esp_err_t config_apply_json(const char *json, size_t len, config_source_t src)
+{
+    cJSON *root = cJSON_ParseWithLength(json, len);
+    if (!cJSON_IsObject(root)) {
+        return reject(root, src, "not a JSON object");
     }
-    lock();
-    strcpy(s_cfg.telemetry_uri, uri);
-    unlock();
-    ESP_LOGI(TAG, "telemetry uri set to %s", uri);
-    notify(CONFIG_KEY_TELEMETRY_URI);
+    /* Validate everything first: a message is applied whole or not at all. */
+    const cJSON *period = NULL;
+    const cJSON *uri = NULL;
+    for (const cJSON *it = root->child; it != NULL; it = it->next) {
+        if (strcmp(it->string, "period_s") == 0) {
+            if (!cJSON_IsNumber(it) || !period_valid(it->valuedouble)) {
+                return reject(root, src, "period_s out of range");
+            }
+            period = it;
+        } else if (strcmp(it->string, "uri") == 0) {
+            if (!cJSON_IsString(it) || !uri_acceptable(it->valuestring)) {
+                return reject(root, src, "uri scheme not supported");
+            }
+            uri = it;
+        } else {
+            /* Includes the Wi-Fi credentials: only over the authenticated GATT link (RF9'). */
+            return reject(root, src, "field not accepted");
+        }
+    }
+    if (period == NULL && uri == NULL) {
+        return reject(root, src, "no field to change");
+    }
+    if (period) {
+        set_period((uint32_t)period->valuedouble, src);
+    }
+    if (uri) {
+        set_uri(uri->valuestring, src);
+    }
+    cJSON_Delete(root);
     return ESP_OK;
+}
+
+bool config_trial_active(void)
+{
+    lock();
+    bool v = s_trial;
+    unlock();
+    return v;
+}
+
+void config_trial_commit(void)
+{
+    lock();
+    bool was = s_trial;
+    s_trial = false;
+    memset(&s_good, 0, sizeof(s_good));
+    config_source_t src = s_trial_src;
+    unlock();
+    if (was) {
+        ESP_LOGI(TAG, "new network settings confirmed");
+        config_persist();
+        set_result(src, CONFIG_RESULT_CONFIRMED, NULL);
+    }
+}
+
+void config_trial_revert(void)
+{
+    lock();
+    if (!s_trial) {
+        unlock();
+        return;
+    }
+    bool wifi = strcmp(s_cfg.wifi_ssid, s_good.wifi_ssid) != 0 || strcmp(s_cfg.wifi_password, s_good.wifi_password) != 0;
+    bool uri = strcmp(s_cfg.telemetry_uri, s_good.telemetry_uri) != 0;
+    strcpy(s_cfg.wifi_ssid, s_good.wifi_ssid);
+    strcpy(s_cfg.wifi_password, s_good.wifi_password);
+    strcpy(s_cfg.telemetry_uri, s_good.telemetry_uri);
+    memset(&s_good, 0, sizeof(s_good));
+    s_trial = false;
+    config_source_t src = s_trial_src;
+    unlock();
+    ESP_LOGW(TAG, "server not reached in %d s: previous network settings restored", CONFIG_TRIAL_S);
+    if (wifi) {
+        notify(CONFIG_KEY_WIFI);
+    }
+    if (uri) {
+        notify(CONFIG_KEY_TELEMETRY_URI);
+    }
+    set_result(src, CONFIG_RESULT_REVERTED, NULL); /* the file already holds these settings */
+}
+
+esp_err_t config_echo_json(char *buf, size_t len)
+{
+    lock();
+    const char *sep = strstr(s_cfg.telemetry_uri, "://");
+    int scheme = sep ? (int)(sep - s_cfg.telemetry_uri) + 3 : 0;
+    int n = snprintf(buf, len,
+                     "{\"config_version\":%d,\"node_id\":%u,\"period_s\":%" PRIu32 ",\"uri_scheme\":\"%.*s\","
+                     "\"wifi_configured\":%s,\"trial\":%s,\"last_change\":{\"source\":\"%s\",\"result\":\"%s\","
+                     "\"detail\":\"%s\"}}",
+                     s_cfg.config_version, s_cfg.node_id, s_cfg.sample_period_s, scheme, s_cfg.telemetry_uri,
+                     s_cfg.wifi_ssid[0] ? "true" : "false", s_trial ? "true" : "false",
+                     s_last_result == CONFIG_RESULT_NONE ? "" : SOURCE_NAMES[s_last_src], RESULT_NAMES[s_last_result],
+                     s_last_why);
+    unlock();
+    return (n > 0 && (size_t)n < len) ? ESP_OK : ESP_ERR_INVALID_SIZE;
 }
 
 esp_err_t config_persist(void)
 {
     lock();
     config_data_t c = s_cfg;
+    if (s_trial) {
+        /* Network settings on trial are not saved: a reboot returns to the ones known to work. */
+        strcpy(c.wifi_ssid, s_good.wifi_ssid);
+        strcpy(c.wifi_password, s_good.wifi_password);
+        strcpy(c.telemetry_uri, s_good.telemetry_uri);
+    }
     unlock();
 
     cJSON *root = cJSON_CreateObject();
