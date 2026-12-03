@@ -1,0 +1,183 @@
+# RF15, RF12 e RNF6': coaps:// com DTLS 1.2 e chave pré-partilhada (PSK), 03/12/2026
+# Servidor CoAP sobre DTLS no PC (tools/coaps/servidor_coaps.py, python-mbedtls, porto 5684); placa em
+# coaps://172.20.10.3:5684; PSK: identidade econode-1031 e chave aleatória de 16 bytes, escrita por
+# GATT na característica E0C0DE07 (só de escrita) e gravada no config.json. Alterações do URI enviadas
+# pelo broker local (ADR 0019). Os valores da chave não aparecem neste ficheiro.
+# Resultado:
+# 1. coaps:// sem PSK no config.json: o transporte não arranca e a alteração é revertida ao fim de 60 s.
+# 2. Com a PSK: handshake DTLS, ping CoAP dentro da sessão respondido (RST) e alteração confirmada em
+#    ~2 s; cada leitura num POST CON confirmado com 2.04. 128 leituras seguidas (seq 6147 a 6274), sem
+#    falhas nem duplicados, incluindo as 32 retidas durante o teste 4.
+# 3. Recursos da placa só por DTLS (porto 5684): GET observável de /config e /telemetry; PUT aceite
+#    (2.04) com period_s 5 e 2, recusado (4.00, motivo no eco observado) com period_s 0 e com ssid.
+#    Chave errada recusada no handshake; GET sem DTLS nos portos 5683 e 5684 sem resposta. URI mudado
+#    de volta para mqtts:// por PUT sobre coaps:// e confirmado.
+# 4. PSK errada escrita por GATT com coaps:// em uso: período de teste, handshake recusado pelo
+#    servidor (MAC inválido) e PSK anterior reposta ao fim de 60 s; as leituras retidas foram entregues.
+# Falha encontrada durante o teste: com a libcoap 4.3.5 e o Mbed TLS, um handshake de cliente
+# concluído não gera nenhum evento; o firmware passou a verificar o estado da sessão (ESTABLISHED) e a
+# enviar um ping CoAP dentro dela (transport_coap.c). Antes disso a placa revertia sempre (secção 0).
+# Segunda falha, vista na secção 2: um observador que sai (notificações CON sem ACK, 18:09:54) e um
+# handshake com chave errada no porto da placa (18:08:34) eram tratados como perda do servidor da
+# placa, que se desligava e voltava 10 s depois. Corrigido: só as falhas da sessão cliente da placa
+# contam (secção 5).
+
+## 0. Antes da correção: handshake concluído na placa (consola de diagnóstico) sem evento
+18:04:54 I (72644) config: telemetry uri set (coaps://, mqtt), on trial
+18:04:55 DEBG ***0.0.0.0:59191 <-> 172.20.10.3:5684 DTLS: new outgoing session
+18:04:56 DEBG *  0.0.0.0:59191 <-> 172.20.10.3:5684 DTLS: Mbed TLS established
+18:04:56 DEBG ***0.0.0.0:59191 <-> 172.20.10.3:5684 DTLS: session connected
+18:05:36 DEBG ***0.0.0.0:59192 <-> 172.20.10.3:5684 DTLS: new outgoing session
+18:05:37 DEBG *  0.0.0.0:59192 <-> 172.20.10.3:5684 DTLS: Mbed TLS established
+18:05:37 DEBG ***0.0.0.0:59192 <-> 172.20.10.3:5684 DTLS: session connected
+
+## 1. Sem PSK (consola)
+17:52:19 I (35357) config: telemetry uri set (coaps://, mqtt), on trial
+17:52:19 I (35397) config: configuration saved to config.json
+17:52:19 W (35457) coap: coaps:// without a PSK in config.json: telemetry stays in the queue
+17:53:19 W (88637) config: server not reached in 60 s: previous network settings restored
+
+## 2 e 4. Com PSK e com PSK errada (consola)
+18:07:26 I (13227) config: telemetry uri set (coaps://, mqtt), on trial
+18:07:26 I (13267) config: configuration saved to config.json
+18:07:26 I (13327) coap: client ready, observable resource /econode/1031/telemetry on DTLS port 5684
+18:07:26 I (13327) telemetry: transport CoAP (coaps://)
+18:07:28 I (15727) coap: DTLS session established (PSK)
+18:07:28 I (15747) config: new network settings confirmed
+18:07:28 I (15787) config: configuration saved to config.json
+18:07:54 I (38577) config: sample period set to 5 s (coap)
+18:07:54 I (38697) config: configuration saved to config.json
+18:08:01 W (45087) config: change from coap rejected: period_s out of range
+18:08:07 W (50427) config: change from coap rejected: field not accepted
+18:08:13 I (56127) config: sample period set to 2 s (coap)
+18:08:13 I (56197) config: configuration saved to config.json
+18:08:34 W (75527) coap: DTLS session failed: server unreachable, retrying in 10 s
+18:08:46 I (86577) coap: DTLS session established (PSK)
+18:09:54 W (147877) coap: no ACK after the retransmissions: server unreachable, retrying in 10 s
+18:10:06 I (158877) coap: DTLS session established (PSK)
+18:10:55 I (202907) config: psk updated (16 bytes), on trial
+18:10:55 I (202907) ble: PSK received (16 bytes)
+18:10:55 I (202997) config: configuration saved to config.json
+18:10:56 I (203417) coap: client ready, observable resource /econode/1031/telemetry on DTLS port 5684
+18:10:56 I (203417) telemetry: transport CoAP (coaps://)
+18:10:58 W (205867) coap: DTLS session closed: server not reached, retrying in 10 s
+18:11:10 W (216387) coap: DTLS session closed: server not reached, retrying in 10 s
+18:11:22 W (226947) coap: DTLS session closed: server not reached, retrying in 10 s
+18:11:34 W (237507) coap: DTLS session closed: server not reached, retrying in 10 s
+18:11:46 W (247967) coap: DTLS session closed: server not reached, retrying in 10 s
+18:11:55 W (255657) config: server not reached in 60 s: previous network settings restored
+18:11:55 I (256047) coap: client ready, observable resource /econode/1031/telemetry on DTLS port 5684
+18:11:55 I (256047) telemetry: transport CoAP (coaps://)
+18:11:58 I (258447) coap: DTLS session established (PSK)
+18:12:23 I (280097) config: telemetry uri set (mqtts://, coap), on trial
+18:12:23 I (280167) config: configuration saved to config.json
+18:12:24 I (281127) mqtt: client started, topics econode/1031/telemetry / econode/1031/status
+18:12:24 I (281127) telemetry: transport MQTT (mqtts://)
+18:12:25 I (281837) config: new network settings confirmed
+18:12:25 I (281917) config: configuration saved to config.json
+
+## 2 e 4. Servidor coaps no PC
+18:07:28 172.20.10.2:59452 DTLS handshake done
+18:07:28 172.20.10.2 ping -> RST
+18:07:29 172.20.10.2 POST seq=6147 boot=28 pending=1 -> 2.04
+18:07:34 172.20.10.2 POST seq=6148 boot=28 pending=1 -> 2.04
+18:07:39 172.20.10.2 POST seq=6149 boot=28 pending=1 -> 2.04
+18:07:44 172.20.10.2 POST seq=6150 boot=28 pending=1 -> 2.04
+18:08:45 172.20.10.2:59452 DTLS failed: TLSError: TLSError([0x7880] 'SSL - The peer notified us that the connection is going to be closed')
+18:08:46 172.20.10.2:59453 DTLS handshake done
+18:08:46 172.20.10.2 ping -> RST
+18:10:05 172.20.10.2:59453 DTLS failed: TLSError: TLSError([0x7880] 'SSL - The peer notified us that the connection is going to be closed')
+18:10:06 172.20.10.2:59454 DTLS handshake done
+18:10:06 172.20.10.2 ping -> RST
+18:10:56 172.20.10.2:59454 DTLS failed: TLSError: TLSError([0x7880] 'SSL - The peer notified us that the connection is going to be closed')
+18:10:58 172.20.10.2:59455 DTLS failed: TLSError: TLSError([0x7180] 'SSL - Verification of the message MAC failed')
+18:11:10 172.20.10.2:59456 DTLS failed: TLSError: TLSError([0x7180] 'SSL - Verification of the message MAC failed')
+18:11:22 172.20.10.2:59457 DTLS failed: TLSError: TLSError([0x7180] 'SSL - Verification of the message MAC failed')
+18:11:34 172.20.10.2:59458 DTLS failed: TLSError: TLSError([0x7180] 'SSL - Verification of the message MAC failed')
+18:11:46 172.20.10.2:59459 DTLS failed: TLSError: TLSError([0x7180] 'SSL - Verification of the message MAC failed')
+18:11:58 172.20.10.2:59460 DTLS handshake done
+18:11:58 172.20.10.2 ping -> RST
+18:11:58 172.20.10.2 POST seq=6247 boot=28 pending=10 -> 2.04
+18:11:58 172.20.10.2 POST seq=6248 boot=28 pending=11 -> 2.04
+18:11:58 172.20.10.2 POST seq=6249 boot=28 pending=12 -> 2.04
+18:11:58 172.20.10.2 POST seq=6250 boot=28 pending=13 -> 2.04
+18:11:59 172.20.10.2 POST seq=6251 boot=28 pending=14 -> 2.04
+18:11:59 172.20.10.2 POST seq=6252 boot=28 pending=15 -> 2.04
+18:11:59 172.20.10.2 POST seq=6253 boot=28 pending=16 -> 2.04
+18:11:59 172.20.10.2 POST seq=6254 boot=28 pending=17 -> 2.04
+18:11:59 172.20.10.2 POST seq=6255 boot=28 pending=18 -> 2.04
+18:11:59 172.20.10.2 POST seq=6256 boot=28 pending=19 -> 2.04
+18:11:59 172.20.10.2 POST seq=6257 boot=28 pending=20 -> 2.04
+18:11:59 172.20.10.2 POST seq=6258 boot=28 pending=21 -> 2.04
+18:11:59 172.20.10.2 POST seq=6259 boot=28 pending=22 -> 2.04
+18:11:59 172.20.10.2 POST seq=6260 boot=28 pending=23 -> 2.04
+18:11:59 172.20.10.2 POST seq=6261 boot=28 pending=24 -> 2.04
+18:11:59 172.20.10.2 POST seq=6262 boot=28 pending=25 -> 2.04
+18:11:59 172.20.10.2 POST seq=6263 boot=28 pending=26 -> 2.04
+18:11:59 172.20.10.2 POST seq=6264 boot=28 pending=27 -> 2.04
+18:11:59 172.20.10.2 POST seq=6265 boot=28 pending=28 -> 2.04
+18:11:59 172.20.10.2 POST seq=6266 boot=28 pending=29 -> 2.04
+18:11:59 172.20.10.2 POST seq=6267 boot=28 pending=30 -> 2.04
+18:11:59 172.20.10.2 POST seq=6268 boot=28 pending=31 -> 2.04
+18:11:59 172.20.10.2 POST seq=6269 boot=28 pending=32 -> 2.04
+18:11:59 172.20.10.2 POST seq=6270 boot=28 pending=1 -> 2.04
+18:12:01 172.20.10.2 POST seq=6271 boot=28 pending=1 -> 2.04
+18:12:03 172.20.10.2 POST seq=6272 boot=28 pending=1 -> 2.04
+18:12:05 172.20.10.2 POST seq=6273 boot=28 pending=1 -> 2.04
+18:12:07 172.20.10.2 POST seq=6274 boot=28 pending=1 -> 2.04
+18:12:24 172.20.10.2:59460 DTLS failed: TLSError: TLSError([0x7880] 'SSL - The peer notified us that the connection is going to be closed')
+(... POST seq 6147 a 6274: 128 leituras, todas com 2.04, sem falhas nem duplicados)
+
+## 3. Cliente coaps no PC (recursos da placa)
+18:07:47 DTLS handshake done with 172.20.10.2:5684 (T)
+18:07:47 >>> 0.01 econode/1031/config 
+18:07:47 >>> 0.01 econode/1031/telemetry 
+18:07:47 <<< config 2.05 type=2 observe=2 period_s=5 uri_scheme=coaps:// psk_configured=True last_change={'source': 'mqtt', 'result': 'confirmed', 'detail': ''}
+18:07:47 <<< telemetry 2.05 type=2 observe=2 seq=6150 pending=1
+18:07:49 <<< telemetry 2.05 type=0 observe=3 seq=6151 pending=1
+18:07:54 <<< telemetry 2.05 type=0 observe=4 seq=6152 pending=1
+18:07:54 >>> 0.03 econode/1031/config {"period_s": 5}
+18:07:54 <<< PUT 2.04 type=2 observe=- 
+18:07:54 <<< telemetry 2.05 type=0 observe=5 seq=6153 pending=1
+18:07:54 <<< config 2.05 type=0 observe=3 period_s=5 uri_scheme=coaps:// psk_configured=True last_change={'source': 'coap', 'result': 'applied', 'detail': ''}
+18:07:59 <<< telemetry 2.05 type=0 observe=6 seq=6154 pending=1
+18:08:01 >>> 0.03 econode/1031/config {"period_s": 0}
+18:08:01 <<< PUT 4.00 type=2 observe=- 
+18:08:02 <<< config 2.05 type=0 observe=4 period_s=5 uri_scheme=coaps:// psk_configured=True last_change={'source': 'coap', 'result': 'rejected', 'detail': 'period_s out of range'}
+18:08:04 <<< telemetry 2.05 type=0 observe=7 seq=6155 pending=1
+18:08:07 >>> 0.03 econode/1031/config {"ssid": "x"}
+18:08:07 <<< PUT 4.00 type=2 observe=- 
+18:08:08 <<< config 2.05 type=0 observe=5 period_s=5 uri_scheme=coaps:// psk_configured=True last_change={'source': 'coap', 'result': 'rejected', 'detail': 'field not accepted'}
+18:08:09 <<< telemetry 2.05 type=0 observe=8 seq=6156 pending=1
+18:08:13 >>> 0.03 econode/1031/config {"period_s": 2}
+18:08:13 <<< PUT 2.04 type=2 observe=- 
+18:08:13 <<< config 2.05 type=0 observe=7 period_s=2 uri_scheme=coaps:// psk_configured=True last_change={'source': 'coap', 'result': 'applied', 'detail': ''}
+18:08:13 <<< telemetry 2.05 type=0 observe=9 seq=6157 pending=1
+18:08:15 <<< telemetry 2.05 type=0 observe=10 seq=6158 pending=1
+18:08:17 <<< telemetry 2.05 type=0 observe=11 seq=6159 pending=1
+18:08:19 <<< telemetry 2.05 type=0 observe=12 seq=6160 pending=1
+18:08:21 <<< telemetry 2.05 type=0 observe=13 seq=6161 pending=1
+18:08:23 <<< telemetry 2.05 type=0 observe=14 seq=6162 pending=1
+18:08:23 done
+18:08:34 wrong key on 172.20.10.2:5684 -> handshake refused: TLSError: TLSError([0x7780] 'SSL - A fatal alert message was received from our peer')
+18:08:39 plain coap:// GET to port 5683 -> no answer in 5 s (TimeoutError)
+18:08:44 plain coap:// GET to port 5684 -> no answer in 5 s (TimeoutError)
+18:12:23 >>> PUT econode/1031/config {"uri": "mqtts://econode-1031:***@172.20.10.3:8883"}
+18:12:23 <<< 2.04
+
+## 5. Depois da segunda correção: observador que sai e chave errada no porto da placa
+18:14:17 I (15267) coap: DTLS session established (PSK)
+18:14:17 I (15277) config: new network settings confirmed
+18:14:17 I (15317) config: configuration saved to config.json
+18:14:30 I (26907) config: sample period set to 5 s (coap)
+18:14:30 I (26957) config: configuration saved to config.json
+18:14:32 (PC) observador terminado sem cancelar a observação
+18:14:33 (PC) handshake com chave errada no porto 5684 da placa: recusado
+18:16:31 (PC) 110 s sem nenhuma perda do servidor na consola; servidor coaps:
+18:14:17 172.20.10.2:52494 DTLS handshake done
+18:14:17 172.20.10.2 ping -> RST
+18:14:17 172.20.10.2 POST seq=6343 boot=29 pending=1 -> 2.04
+(...)
+18:16:35 172.20.10.2 POST seq=6376 boot=29 pending=1 -> 2.04
+18:16:40 172.20.10.2 POST seq=6377 boot=29 pending=1 -> 2.04
+(seq 6343 a 6377: 35 leituras confirmadas com 2.04, sem falhas nem duplicados)

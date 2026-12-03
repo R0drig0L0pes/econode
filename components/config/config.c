@@ -27,6 +27,9 @@ typedef struct {
     char wifi_password[CONFIG_PASSWORD_MAX_LEN + 1];
     char telemetry_uri[CONFIG_URI_MAX_LEN + 1];
     char topic_base[CONFIG_TOPIC_MAX_LEN + 1];
+    char psk_identity[CONFIG_PSK_ID_MAX_LEN + 1]; /* coaps:// (RF15) */
+    uint8_t psk[CONFIG_PSK_MAX_LEN];              /* SECRET (RNF6') */
+    size_t psk_len;
 } config_data_t;
 
 /* Group values (turma 3, NMEC 113811 + 112822 -> D = 1, node_id = 1031 = 0x0407). */
@@ -52,6 +55,9 @@ typedef struct {
     char wifi_ssid[CONFIG_SSID_MAX_LEN + 1];
     char wifi_password[CONFIG_PASSWORD_MAX_LEN + 1];
     char telemetry_uri[CONFIG_URI_MAX_LEN + 1];
+    char psk_identity[CONFIG_PSK_ID_MAX_LEN + 1];
+    uint8_t psk[CONFIG_PSK_MAX_LEN];
+    size_t psk_len;
 } net_settings_t;
 
 static bool s_trial;
@@ -115,13 +121,46 @@ static bool period_valid(double p)
 
 static bool uri_valid(const char *uri)
 {
-    /* Empty URI = telemetry disabled. Supported schemes: mqtt(s)://, ws(s):// and coap:// (RF12;
-     * coaps:// is added with DTLS, RF15). */
+    /* Empty URI = telemetry disabled. Supported schemes: mqtt(s)://, ws(s)://, coap:// (RF12)
+     * and coaps:// with DTLS and PSK (RF15). */
     if (uri[0] == '\0') {
         return true;
     }
     return strncmp(uri, "mqtt://", 7) == 0 || strncmp(uri, "mqtts://", 8) == 0 ||
-           strncmp(uri, "ws://", 5) == 0 || strncmp(uri, "wss://", 6) == 0 || strncmp(uri, "coap://", 7) == 0;
+           strncmp(uri, "ws://", 5) == 0 || strncmp(uri, "wss://", 6) == 0 || strncmp(uri, "coap://", 7) == 0 ||
+           strncmp(uri, "coaps://", 8) == 0;
+}
+
+static int hex_digit(char c)
+{
+    if (c >= '0' && c <= '9') {
+        return c - '0';
+    }
+    if (c >= 'a' && c <= 'f') {
+        return c - 'a' + 10;
+    }
+    if (c >= 'A' && c <= 'F') {
+        return c - 'A' + 10;
+    }
+    return -1;
+}
+
+/* Hex string -> bytes; returns the byte count, or 0 if the string is not valid hex or too long. */
+static size_t hex_to_bytes(const char *hex, uint8_t *out, size_t max)
+{
+    size_t n = strlen(hex);
+    if (n == 0 || n % 2 != 0 || n / 2 > max) {
+        return 0;
+    }
+    for (size_t i = 0; i < n / 2; i++) {
+        int hi = hex_digit(hex[2 * i]);
+        int lo = hex_digit(hex[2 * i + 1]);
+        if (hi < 0 || lo < 0) {
+            return 0;
+        }
+        out[i] = (uint8_t)(hi << 4 | lo);
+    }
+    return n / 2;
 }
 
 /* Copy a JSON string field into dst if present, a string and short enough. */
@@ -186,6 +225,15 @@ static void parse(const cJSON *root, config_data_t *out)
         ESP_LOGW(TAG, "telemetry uri has an unsupported scheme, telemetry disabled");
     }
     read_string(tel, "topic_base", out->topic_base, sizeof(out->topic_base));
+    /* coaps:// (RF15): PSK identity and key; the key is hex so any bytes can be used. */
+    read_string(tel, "psk_identity", out->psk_identity, sizeof(out->psk_identity));
+    const cJSON *psk = cJSON_GetObjectItemCaseSensitive(tel, "psk");
+    if (cJSON_IsString(psk) && psk->valuestring[0]) {
+        out->psk_len = hex_to_bytes(psk->valuestring, out->psk, sizeof(out->psk));
+        if (out->psk_len == 0) {
+            ESP_LOGW(TAG, "field 'psk' invalid (hex, at most %d bytes)", CONFIG_PSK_MAX_LEN);
+        }
+    }
 }
 
 static char *read_file(const char *name)
@@ -247,11 +295,12 @@ esp_err_t config_init(const char *name)
     s_cfg = tmp;
     unlock();
 
-    /* No secrets here: only whether Wi-Fi is configured. */
-    ESP_LOGI(TAG, "loaded v%d: node_id=%u period=%" PRIu32 "s wifi=%s telemetry=%s",
+    /* No secrets here: only whether Wi-Fi and the PSK are configured. */
+    ESP_LOGI(TAG, "loaded v%d: node_id=%u period=%" PRIu32 "s wifi=%s telemetry=%s psk=%s",
              tmp.config_version, tmp.node_id, tmp.sample_period_s,
              tmp.wifi_ssid[0] ? "configured" : "not configured",
-             tmp.telemetry_uri[0] ? "enabled" : "disabled");
+             tmp.telemetry_uri[0] ? "enabled" : "disabled", tmp.psk_len ? "configured" : "not configured");
+    memset(&tmp, 0, sizeof(tmp));
     return ESP_OK;
 }
 
@@ -285,6 +334,49 @@ esp_err_t config_get_wifi_ssid(char *buf, size_t len) { return copy_out(buf, len
 esp_err_t config_get_wifi_password(char *buf, size_t len) { return copy_out(buf, len, s_cfg.wifi_password); }
 esp_err_t config_get_telemetry_uri(char *buf, size_t len) { return copy_out(buf, len, s_cfg.telemetry_uri); }
 esp_err_t config_get_topic_base(char *buf, size_t len) { return copy_out(buf, len, s_cfg.topic_base); }
+
+esp_err_t config_get_telemetry_uri_public(char *buf, size_t len)
+{
+    char uri[CONFIG_URI_MAX_LEN + 1];
+    esp_err_t err = copy_out(uri, sizeof(uri), s_cfg.telemetry_uri);
+    if (err != ESP_OK) {
+        return err;
+    }
+    /* Userinfo is everything between "://" and the last '@' before the path (RFC 3986 §3.2). */
+    const char *auth = strstr(uri, "://");
+    auth = auth ? auth + 3 : uri;
+    size_t auth_len = strcspn(auth, "/?#");
+    const char *at = NULL;
+    for (const char *p = auth; p < auth + auth_len; p++) {
+        if (*p == '@') {
+            at = p;
+        }
+    }
+    int n = at ? snprintf(buf, len, "%.*s***%s", (int)(auth - uri), uri, at)
+               : snprintf(buf, len, "%s", uri);
+    memset(uri, 0, sizeof(uri));
+    return (n < 0 || (size_t)n >= len) ? ESP_ERR_INVALID_SIZE : ESP_OK;
+}
+
+esp_err_t config_get_psk(char *identity, size_t id_len, uint8_t *key, size_t key_size, size_t *key_len)
+{
+    if (identity == NULL || key == NULL || key_len == NULL) {
+        return ESP_ERR_INVALID_ARG;
+    }
+    lock();
+    esp_err_t err = ESP_OK;
+    if (s_cfg.psk_len == 0) {
+        err = ESP_ERR_NOT_FOUND;
+    } else if (strlen(s_cfg.psk_identity) >= id_len || s_cfg.psk_len > key_size) {
+        err = ESP_ERR_INVALID_SIZE;
+    } else {
+        strcpy(identity, s_cfg.psk_identity);
+        memcpy(key, s_cfg.psk, s_cfg.psk_len);
+        *key_len = s_cfg.psk_len;
+    }
+    unlock();
+    return err;
+}
 
 bool config_has_network(void)
 {
@@ -323,6 +415,9 @@ static bool begin_trial_locked(config_source_t src)
     strcpy(s_good.wifi_ssid, s_cfg.wifi_ssid);
     strcpy(s_good.wifi_password, s_cfg.wifi_password);
     strcpy(s_good.telemetry_uri, s_cfg.telemetry_uri);
+    strcpy(s_good.psk_identity, s_cfg.psk_identity);
+    memcpy(s_good.psk, s_cfg.psk, sizeof(s_good.psk));
+    s_good.psk_len = s_cfg.psk_len;
     s_trial = true;
     s_trial_src = src;
     return true;
@@ -397,6 +492,30 @@ esp_err_t config_set_wifi_credentials(const char *ssid, const char *password)
 esp_err_t config_set_telemetry_uri(const char *uri)
 {
     return set_uri(uri, CONFIG_SRC_GATT);
+}
+
+esp_err_t config_set_psk(const char *identity, const uint8_t *key, size_t key_len)
+{
+    if (identity == NULL || key == NULL || strlen(identity) == 0 || strlen(identity) > CONFIG_PSK_ID_MAX_LEN ||
+        key_len == 0 || key_len > CONFIG_PSK_MAX_LEN) {
+        set_result(CONFIG_SRC_GATT, CONFIG_RESULT_REJECTED, "psk invalid");
+        return ESP_ERR_INVALID_ARG;
+    }
+    lock();
+    /* The PSK is a network setting only while coaps:// is in use: then a wrong key is reverted. */
+    bool in_use = strncmp(s_cfg.telemetry_uri, "coaps://", 8) == 0;
+    bool trial = in_use && begin_trial_locked(CONFIG_SRC_GATT);
+    strcpy(s_cfg.psk_identity, identity);
+    memset(s_cfg.psk, 0, sizeof(s_cfg.psk));
+    memcpy(s_cfg.psk, key, key_len);
+    s_cfg.psk_len = key_len;
+    unlock();
+    ESP_LOGI(TAG, "psk updated (%u bytes)%s", (unsigned)key_len, trial ? ", on trial" : ""); /* never the value */
+    if (in_use) {
+        notify(CONFIG_KEY_TELEMETRY_URI); /* the transport restarts with the new key */
+    }
+    set_result(CONFIG_SRC_GATT, trial ? CONFIG_RESULT_TRIAL : CONFIG_RESULT_APPLIED, NULL);
+    return ESP_OK;
 }
 
 static esp_err_t reject(cJSON *root, config_source_t src, const char *why)
@@ -476,10 +595,15 @@ void config_trial_revert(void)
         return;
     }
     bool wifi = strcmp(s_cfg.wifi_ssid, s_good.wifi_ssid) != 0 || strcmp(s_cfg.wifi_password, s_good.wifi_password) != 0;
-    bool uri = strcmp(s_cfg.telemetry_uri, s_good.telemetry_uri) != 0;
+    bool uri = strcmp(s_cfg.telemetry_uri, s_good.telemetry_uri) != 0 ||
+               strcmp(s_cfg.psk_identity, s_good.psk_identity) != 0 || s_cfg.psk_len != s_good.psk_len ||
+               memcmp(s_cfg.psk, s_good.psk, sizeof(s_cfg.psk)) != 0;
     strcpy(s_cfg.wifi_ssid, s_good.wifi_ssid);
     strcpy(s_cfg.wifi_password, s_good.wifi_password);
     strcpy(s_cfg.telemetry_uri, s_good.telemetry_uri);
+    strcpy(s_cfg.psk_identity, s_good.psk_identity);
+    memcpy(s_cfg.psk, s_good.psk, sizeof(s_cfg.psk));
+    s_cfg.psk_len = s_good.psk_len;
     memset(&s_good, 0, sizeof(s_good));
     s_trial = false;
     config_source_t src = s_trial_src;
@@ -501,10 +625,10 @@ esp_err_t config_echo_json(char *buf, size_t len)
     int scheme = sep ? (int)(sep - s_cfg.telemetry_uri) + 3 : 0;
     int n = snprintf(buf, len,
                      "{\"config_version\":%d,\"node_id\":%u,\"period_s\":%" PRIu32 ",\"uri_scheme\":\"%.*s\","
-                     "\"wifi_configured\":%s,\"trial\":%s,\"last_change\":{\"source\":\"%s\",\"result\":\"%s\","
-                     "\"detail\":\"%s\"}}",
+                     "\"wifi_configured\":%s,\"psk_configured\":%s,\"trial\":%s,\"last_change\":{\"source\":\"%s\","
+                     "\"result\":\"%s\",\"detail\":\"%s\"}}",
                      s_cfg.config_version, s_cfg.node_id, s_cfg.sample_period_s, scheme, s_cfg.telemetry_uri,
-                     s_cfg.wifi_ssid[0] ? "true" : "false", s_trial ? "true" : "false",
+                     s_cfg.wifi_ssid[0] ? "true" : "false", s_cfg.psk_len ? "true" : "false", s_trial ? "true" : "false",
                      s_last_result == CONFIG_RESULT_NONE ? "" : SOURCE_NAMES[s_last_src], RESULT_NAMES[s_last_result],
                      s_last_why);
     unlock();
@@ -520,6 +644,9 @@ esp_err_t config_persist(void)
         strcpy(c.wifi_ssid, s_good.wifi_ssid);
         strcpy(c.wifi_password, s_good.wifi_password);
         strcpy(c.telemetry_uri, s_good.telemetry_uri);
+        strcpy(c.psk_identity, s_good.psk_identity);
+        memcpy(c.psk, s_good.psk, sizeof(c.psk));
+        c.psk_len = s_good.psk_len;
     }
     unlock();
 
@@ -538,6 +665,15 @@ esp_err_t config_persist(void)
     cJSON *tel = cJSON_AddObjectToObject(root, "telemetry");
     cJSON_AddStringToObject(tel, "uri", c.telemetry_uri);
     cJSON_AddStringToObject(tel, "topic_base", c.topic_base);
+    if (c.psk_len) {
+        char hex[2 * CONFIG_PSK_MAX_LEN + 1];
+        for (size_t i = 0; i < c.psk_len; i++) {
+            snprintf(hex + 2 * i, 3, "%02x", c.psk[i]);
+        }
+        cJSON_AddStringToObject(tel, "psk_identity", c.psk_identity);
+        cJSON_AddStringToObject(tel, "psk", hex);
+        memset(hex, 0, sizeof(hex));
+    }
 
     char *text = cJSON_Print(root);
     cJSON_Delete(root);

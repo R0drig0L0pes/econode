@@ -1,0 +1,14 @@
+menu "EcoNode storage"
+
+    config ECONODE_TEST_POWERCUT_STAGE
+        int "TEST ONLY: stop inside the atomic write for a power-cut test (0 = off)"
+        range 0 2
+        default 0
+        help
+            Never set in a delivered build. Stops the first atomic write (e.g. config.json)
+            and waits for the board to be unplugged, to test storage_recover_atomic() with a
+            real power cut (RF7'):
+            1 = half of the temporary file written (the old file is still there);
+            2 = old file removed, temporary file complete but not yet renamed.
+
+endmenu

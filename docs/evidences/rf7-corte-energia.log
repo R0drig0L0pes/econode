@@ -1,0 +1,28 @@
+# RF7' — recuperação do config.json depois de um corte de energia durante a gravação, 03/12/2026
+# Teste: firmware de teste (opção ECONODE_TEST_POWERCUT_STAGE, só para este teste; desligada no
+# firmware normal) que para a gravação atómica do config.json num ponto escolhido; a placa foi então
+# desligada da alimentação (cabo USB retirado) e ligada de novo. Alteração enviada: period_s 9 pelo
+# broker local; configuração anterior: period_s 2. No arranque de teste, a recuperação espera 3 s para
+# a porta série do PC já estar aberta e regista o que encontrou no cartão.
+# Resultado: etapa 1 (ficheiro temporário escrito a meio, antigo ainda presente): temporário
+# descartado, carregado o período antigo (2 s). Etapa 2 (antigo já apagado, temporário completo por
+# mudar de nome): mudança de nome concluída, carregado o período novo (9 s). Em nenhum caso a placa
+# ficou sem configuração.
+
+## Etapa 1
+17:26:37 I (21085) config: sample period set to 9 s (mqtt)
+17:26:37 W (21105) storage: POWER-CUT TEST stage 1: writing config.json stopped, unplug the board now
+17:26:51 --- COM3 gone (board unplugged) ---
+17:27:02 --- COM3 open ---
+17:27:05 W (3645) storage: POWER-CUT TEST: config.json present, config.json.tmp present
+17:27:05 W (3655) storage: config.json: interrupted write discarded
+17:27:05 I (3655) config: loaded v1: node_id=1031 period=2s wifi=configured telemetry=enabled
+
+## Etapa 2
+17:31:12 I (20925) config: sample period set to 9 s (mqtt)
+17:31:12 W (20955) storage: POWER-CUT TEST stage 2: writing config.json stopped, unplug the board now
+17:31:31 --- COM3 gone (board unplugged) ---
+17:31:44 --- COM3 open ---
+17:31:47 W (3645) storage: POWER-CUT TEST: config.json missing, config.json.tmp present
+17:31:47 W (3655) storage: config.json: interrupted replacement completed
+17:31:47 I (3655) config: loaded v1: node_id=1031 period=9s wifi=configured telemetry=enabled

@@ -189,6 +189,20 @@ esp_err_t storage_read_file(const char *name, char *buf, size_t size, size_t *le
     return ESP_OK;
 }
 
+#if CONFIG_ECONODE_TEST_POWERCUT_STAGE
+#include <unistd.h>
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+/* TEST ONLY (Kconfig ECONODE_TEST_POWERCUT_STAGE): park the writer so the board can be unplugged. */
+static void powercut_wait(const char *name, int stage)
+{
+    for (;;) {
+        ESP_LOGW(TAG, "POWER-CUT TEST stage %d: writing %s stopped, unplug the board now", stage, name);
+        vTaskDelay(pdMS_TO_TICKS(2000));
+    }
+}
+#endif
+
 esp_err_t storage_write_file_atomic(const char *name, const char *data, size_t len)
 {
     esp_err_t err = begin();
@@ -203,11 +217,24 @@ esp_err_t storage_write_file_atomic(const char *name, const char *data, size_t l
     FILE *f = fopen(tmp, "w");
     bool ok = f != NULL;
     if (ok) {
+#if CONFIG_ECONODE_TEST_POWERCUT_STAGE == 1
+        if (strcmp(name, "config.json") == 0) {
+            fwrite(data, 1, len / 2, f);
+            fflush(f);
+            fsync(fileno(f));
+            powercut_wait(name, 1);
+        }
+#endif
         ok = fwrite(data, 1, len, f) == len;
         ok = (fclose(f) == 0) && ok;
     }
     if (ok) {
         remove(path); /* FAT rename() does not overwrite */
+#if CONFIG_ECONODE_TEST_POWERCUT_STAGE == 2
+        if (strcmp(name, "config.json") == 0) {
+            powercut_wait(name, 2);
+        }
+#endif
         ok = rename(tmp, path) == 0;
     } else {
         remove(tmp);
@@ -228,8 +255,15 @@ esp_err_t storage_recover_atomic(const char *name)
     snprintf(tmp, sizeof(tmp), "%s.tmp", path);
 
     struct stat st;
+#if CONFIG_ECONODE_TEST_POWERCUT_STAGE
+    vTaskDelay(pdMS_TO_TICKS(3000)); /* TEST ONLY: let the PC reopen the serial port first */
+#endif
     bool has_tmp = stat(tmp, &st) == 0;
     bool has_file = stat(path, &st) == 0;
+#if CONFIG_ECONODE_TEST_POWERCUT_STAGE
+    ESP_LOGW(TAG, "POWER-CUT TEST: %s %s, %s.tmp %s", name, has_file ? "present" : "missing", name,
+             has_tmp ? "present" : "missing");
+#endif
     bool ok = true;
     if (has_tmp && has_file) {
         ok = remove(tmp) == 0; /* power lost while writing the temporary file: keep the old one */

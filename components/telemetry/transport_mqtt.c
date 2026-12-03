@@ -49,6 +49,27 @@ static bool needs_tls(const char *uri)
     return strncmp(uri, "mqtts://", 8) == 0 || strncmp(uri, "wss://", 6) == 0;
 }
 
+/* CA of the local broker, built in (certs/ca_local.pem): used when the card has no ca.pem. */
+extern const char ca_local_pem_start[] asm("_binary_ca_local_pem_start");
+
+/* True if the URI host is an IPv4 private address (RFC 1918), i.e. the local broker. */
+static bool host_is_private(const char *uri)
+{
+    const char *h = strstr(uri, "://");
+    h = h ? h + 3 : uri;
+    size_t auth_len = strcspn(h, "/?#");
+    for (const char *p = h; p < h + auth_len; p++) { /* skip userinfo */
+        if (*p == '@') {
+            h = p + 1;
+        }
+    }
+    unsigned a, b, c, d;
+    if (sscanf(h, "%u.%u.%u.%u", &a, &b, &c, &d) != 4) {
+        return false;
+    }
+    return a == 10 || (a == 172 && b >= 16 && b <= 31) || (a == 192 && b == 168);
+}
+
 static void event_handler(void *arg, esp_event_base_t base, int32_t id, void *data)
 {
     esp_mqtt_event_handle_t ev = data;
@@ -113,8 +134,8 @@ static esp_err_t start(const transport_config_t *cfg, const transport_events_t *
         .outbox.limit = OUTBOX_LIMIT_BYTES,
     };
     if (needs_tls(cfg->uri)) {
-        /* A CA on the card (e.g. the local broker's self-signed certificate) wins;
-         * otherwise the public CA bundle is used. */
+        /* A CA on the card wins; then the built-in local CA for a private address;
+         * otherwise the public CA bundle (ADR 0019). */
         if (s_ca_pem == NULL) {
             s_ca_pem = malloc(CA_MAX_BYTES);
             if (s_ca_pem && storage_read_file(CA_FILE, s_ca_pem, CA_MAX_BYTES, NULL) != ESP_OK) {
@@ -124,6 +145,8 @@ static esp_err_t start(const transport_config_t *cfg, const transport_events_t *
         }
         if (s_ca_pem) {
             mc.broker.verification.certificate = s_ca_pem;
+        } else if (host_is_private(cfg->uri)) {
+            mc.broker.verification.certificate = ca_local_pem_start;
         } else {
             mc.broker.verification.crt_bundle_attach = esp_crt_bundle_attach;
         }

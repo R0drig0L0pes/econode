@@ -29,6 +29,8 @@
 #define CONFIG_TOPIC_MAX_LEN    64
 #define CONFIG_UUID_STR_LEN     36
 #define CONFIG_NAME_MAX_LEN     29  /* fits a BLE advertising packet */
+#define CONFIG_PSK_ID_MAX_LEN   64  /* DTLS PSK identity (RF15), excluding '\0' */
+#define CONFIG_PSK_MAX_LEN      64  /* DTLS PSK key bytes (RF15) */
 
 /** Identifies which group of parameters changed, for listeners. */
 typedef enum {
@@ -82,8 +84,16 @@ esp_err_t config_get_gatt_uuid(char *buf, size_t len);
 esp_err_t config_get_ble_name(char *buf, size_t len);
 esp_err_t config_get_wifi_ssid(char *buf, size_t len);
 esp_err_t config_get_wifi_password(char *buf, size_t len); /**< SECRET: never log or display */
-esp_err_t config_get_telemetry_uri(char *buf, size_t len);
+esp_err_t config_get_telemetry_uri(char *buf, size_t len); /**< SECRET: may hold user:password */
+/** The telemetry URI with any userinfo replaced by "***", safe to show or send (RNF6'). */
+esp_err_t config_get_telemetry_uri_public(char *buf, size_t len);
 esp_err_t config_get_topic_base(char *buf, size_t len);
+
+/**
+ * @brief DTLS PSK for coaps:// (RF15). SECRET: never log, display or send (RNF6').
+ * @return ESP_ERR_NOT_FOUND if no PSK is configured.
+ */
+esp_err_t config_get_psk(char *identity, size_t id_len, uint8_t *key, size_t key_size, size_t *key_len);
 
 /** @return true if an SSID is configured. Used to decide whether to enter provisioning. */
 bool config_has_network(void);
@@ -93,6 +103,8 @@ bool config_has_network(void);
 esp_err_t config_set_sample_period_s(uint32_t period_s);
 esp_err_t config_set_wifi_credentials(const char *ssid, const char *password);
 esp_err_t config_set_telemetry_uri(const char *uri);
+/** Set the DTLS PSK (GATT only). On trial when coaps:// is in use, like the other network settings. */
+esp_err_t config_set_psk(const char *identity, const uint8_t *key, size_t key_len);
 
 /**
  * @brief Apply a change received over the telemetry channel (RF7').

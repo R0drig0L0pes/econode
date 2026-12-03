@@ -1,0 +1,37 @@
+# RNF6' — URI com credenciais ilegível após escrita, 03/12/2026
+# Teste: URI mqtt://rw:readwrite@test.mosquitto.org:1884 (porto com autenticação; credenciais públicas
+# do próprio broker) escrito por GATT a partir do nRF Connect e lido de volta na mesma característica.
+# Resultado (URI): a placa ligou-se ao broker com as credenciais (alteração confirmada) e a leitura devolve
+# o URI com o utilizador e a palavra-passe substituídos por ***. Nenhuma credencial na consola nem no
+# eco da configuração (só o esquema). SSID e palavra-passe Wi-Fi continuam só de escrita (rf8-ble.txt).
+
+## nRF Connect, característica E0C0DE04-0000-4000-8000-000000000407
+Escrita: 01 6D7174743A2F2F72773A72656164777269746540746573742E6D6F7371756974746F2E6F72673A31383834
+         = 01 "mqtt://rw:readwrite@test.mosquitto.org:1884"
+Leitura: 01 6D7174743A2F2F2A2A2A40746573742E6D6F7371756974746F2E6F72673A31383834
+         = 01 "mqtt://***@test.mosquitto.org:1884"
+
+## Consola do nó (COM3); "readwrite" e "rw:" não aparecem em nenhuma linha
+17:00:12 I (109715) config: telemetry uri set (mqtt://, gatt), on trial
+17:00:12 I (109755) config: configuration saved to config.json
+17:00:13 I (109875) mqtt: client started, topics econode/1031/telemetry / econode/1031/status
+17:00:13 I (109875) telemetry: transport MQTT (mqtt://)
+17:00:13 I (110085) config: new network settings confirmed
+17:00:13 I (110125) config: configuration saved to config.json
+
+## Broker (cliente no porto 1884, autenticado)
+econode/1031/status online
+econode/1031/config {"config_version":1,"node_id":1031,"period_s":2,"uri_scheme":"mqtt://",...}
+econode/1031/telemetry seq=4368, 4369, ...
+
+## PSK do coaps:// (RF15), 03/12/2026
+# Característica E0C0DE07 declarada só com escrita (ENC_W, components/ble/ble.c); uma leitura devolve
+# Read Not Permitted (read_cfg, caso por omissão). No nRF Connect, depois de emparelhar de novo, a
+# E0C0DE07 aparece só com "Write" e sem botão de leitura, tal como a SSID (E0C0DE02) e a palavra-passe
+# (E0C0DE03). A PSK também não aparece em nenhuma outra interface:
+Consola, escrita da PSK por GATT (só o tamanho):
+  18:10:55 I (202907) config: psk updated (16 bytes), on trial
+  18:10:55 I (202907) ble: PSK received (16 bytes)
+Eco da configuração por CoAP (só o indicador):
+  18:07:47 <<< config 2.05 type=2 observe=2 period_s=5 uri_scheme=coaps:// psk_configured=True last_change={'source': 'mqtt', 'result': 'confirmed', 'detail': ''}
+Nenhum ficheiro de docs/evidences contém a chave (procura feita a 03/12).

@@ -1,0 +1,158 @@
+# RF12, RF14 e RF7': CoAP com o ping e recurso /econode/1031/config, 03/12/2026
+# Servidor CoAP: coap://californium.eclipseprojects.io/test; cliente no PC (aiocoap) na mesma rede
+# (hotspot); broker local para a telemetria MQTT antes e depois (ADR 0019).
+# Resultado:
+# - Falha encontrada e corrigida: o servidor responde ao ping CoAP (CON vazio) com RST, como prevê o
+#   RFC 7252; a libcoap entrega esse RST ao tratamento de NACK antes do de pong, e o firmware dava o
+#   servidor como inalcançável, revertendo a mudança ao fim de 60 s (secção 1). Corrigido em
+#   transport_coap.c: um RST a uma mensagem vazia conta como resposta ao ping.
+# - Com a correção: servidor alcançado e mudança para coap:// confirmada em ~1 s (secção 2).
+# - /econode/1031/telemetry: GET com Observe, uma notificação CON por leitura nova (RF14).
+#   /econode/1031/config: GET com Observe devolve o eco sem segredos; PUT recusado com 4.03
+#   (alterações só com coaps://, RF15); período alterado por GATT notificado ao observador.
+#   Uma notificação de telemetria (seq 5670) foi substituída pela seguinte (5671), o que o RFC 7641
+#   permite (só o estado mais recente); a leitura foi entregue ao servidor pelo POST (RF17).
+# - Reinício (gravação de firmware) durante o período de teste do coap://: arranque com o mqtts://
+#   anterior e as leituras retidas (5598 a 5626) entregues; 5598 e 5599 duplicadas, identificáveis
+#   pelo seq (ADR 0016). O salto de 5626 para 5632 é a reserva de seq em blocos de 64 (RF4'):
+#   5627 a 5631 nunca foram gerados.
+
+## 1. Antes da correção (consola)
+17:34:47 I (101125) config: telemetry uri set (coap://, mqtt), on trial
+17:34:47 I (101165) config: configuration saved to config.json
+17:34:48 I (101695) coap: client ready, observable resource /econode/1031/telemetry on UDP port 5683
+17:34:48 I (101695) telemetry: transport CoAP (coap://)
+17:34:49 W (102765) coap: message reset by the server: server not reached, retrying in 10 s
+17:35:00 W (111955) coap: message reset by the server: server not reached, retrying in 10 s
+17:35:10 W (121105) coap: message reset by the server: server not reached, retrying in 10 s
+
+## 2. Com a correção (consola)
+17:36:14 I (3885) mqtt: client started, topics econode/1031/telemetry / econode/1031/status
+17:36:14 I (3885) telemetry: transport MQTT (mqtts://)
+17:36:39 I (26325) config: telemetry uri set (coap://, mqtt), on trial
+17:36:39 I (26375) config: configuration saved to config.json
+17:36:39 I (26445) coap: client ready, observable resource /econode/1031/telemetry on UDP port 5683
+17:36:39 I (26445) telemetry: transport CoAP (coap://)
+17:36:41 I (27635) config: new network settings confirmed
+17:36:41 I (27675) config: configuration saved to config.json
+17:36:56 W (40955) coap: configuration change over coap:// refused
+17:37:28 I (68845) config: sample period set to 5 s (gatt)
+17:37:28 I (68885) config: configuration saved to config.json
+17:38:24 I (117185) config: telemetry uri set (mqtts://, gatt), on trial
+17:38:24 I (117225) config: configuration saved to config.json
+17:38:24 I (117665) mqtt: client started, topics econode/1031/telemetry / econode/1031/status
+17:38:24 I (117665) telemetry: transport MQTT (mqtts://)
+17:38:25 I (118345) config: new network settings confirmed
+17:38:25 I (118385) config: configuration saved to config.json
+
+## 3. Cliente CoAP no PC
+17:36:51 econode/1031/telemetry 2.05 Content observe=2 seq=5651 pending=1
+17:36:51 econode/1031/config 2.05 Content observe=2 period_s=2 uri_scheme=coap:// last_change={'source': 'mqtt', 'result': 'confirmed', 'detail': ''}
+17:36:52 econode/1031/telemetry 2.05 Content observe=3 mtype=CON seq=5652 pending=1
+17:36:54 econode/1031/telemetry 2.05 Content observe=4 mtype=CON seq=5653 pending=1
+17:36:56 PUT econode/1031/config {"period_s":5} -> 4.03 Forbidden configuration changes need coaps://
+17:36:56 econode/1031/telemetry 2.05 Content observe=5 mtype=CON seq=5654 pending=1
+17:36:58 econode/1031/telemetry 2.05 Content observe=6 mtype=CON seq=5655 pending=1
+17:37:00 econode/1031/telemetry 2.05 Content observe=7 mtype=CON seq=5656 pending=1
+17:37:02 econode/1031/telemetry 2.05 Content observe=8 mtype=CON seq=5657 pending=1
+17:37:04 econode/1031/telemetry 2.05 Content observe=9 mtype=CON seq=5658 pending=1
+17:37:06 econode/1031/telemetry 2.05 Content observe=10 mtype=CON seq=5659 pending=1
+17:37:08 econode/1031/telemetry 2.05 Content observe=11 mtype=CON seq=5660 pending=1
+17:37:10 econode/1031/telemetry 2.05 Content observe=12 mtype=CON seq=5661 pending=1
+17:37:12 econode/1031/telemetry 2.05 Content observe=13 mtype=CON seq=5662 pending=1
+17:37:14 econode/1031/telemetry 2.05 Content observe=14 mtype=CON seq=5663 pending=1
+17:37:16 econode/1031/telemetry 2.05 Content observe=15 mtype=CON seq=5664 pending=1
+17:37:18 econode/1031/telemetry 2.05 Content observe=16 mtype=CON seq=5665 pending=1
+17:37:20 econode/1031/telemetry 2.05 Content observe=17 mtype=CON seq=5666 pending=1
+17:37:22 econode/1031/telemetry 2.05 Content observe=18 mtype=CON seq=5667 pending=1
+17:37:24 econode/1031/telemetry 2.05 Content observe=19 mtype=CON seq=5668 pending=1
+17:37:26 econode/1031/telemetry 2.05 Content observe=20 mtype=CON seq=5669 pending=1
+17:37:28 econode/1031/telemetry 2.05 Content observe=22 mtype=CON seq=5671 pending=2
+17:37:28 econode/1031/config 2.05 Content observe=3 mtype=CON period_s=5 uri_scheme=coap:// last_change={'source': 'gatt', 'result': 'applied', 'detail': ''}
+17:37:33 econode/1031/telemetry 2.05 Content observe=23 mtype=CON seq=5672 pending=1
+17:37:38 econode/1031/telemetry 2.05 Content observe=24 mtype=CON seq=5673 pending=1
+17:37:43 econode/1031/telemetry 2.05 Content observe=25 mtype=CON seq=5674 pending=1
+17:37:48 econode/1031/telemetry 2.05 Content observe=26 mtype=CON seq=5675 pending=1
+17:37:53 econode/1031/telemetry 2.05 Content observe=27 mtype=CON seq=5676 pending=1
+17:37:58 econode/1031/telemetry 2.05 Content observe=28 mtype=CON seq=5677 pending=1
+17:38:03 econode/1031/telemetry 2.05 Content observe=29 mtype=CON seq=5678 pending=1
+17:38:08 econode/1031/telemetry 2.05 Content observe=30 mtype=CON seq=5679 pending=1
+17:38:13 econode/1031/telemetry 2.05 Content observe=31 mtype=CON seq=5680 pending=1
+17:38:18 econode/1031/telemetry 2.05 Content observe=32 mtype=CON seq=5681 pending=1
+17:38:23 econode/1031/telemetry 2.05 Content observe=33 mtype=CON seq=5682 pending=1
+17:38:24 econode/1031/telemetry 4.04 Not Found observe=None mtype=NON 
+17:38:24 econode/1031/config 4.04 Not Found observe=None mtype=NON 
+17:38:36 done
+
+## 4. Broker local (telemetria resumida)
+17:34:38 econode/1031/status online
+17:34:38 econode/1031/config period_s=2 uri_scheme=mqtts:// result=applied
+17:34:40 econode/1031/telemetry seq=5596 boot=23 pending=1
+17:34:42 econode/1031/telemetry seq=5597 boot=23 pending=1
+17:34:44 econode/1031/telemetry seq=5598 boot=23 pending=1
+17:34:46 econode/1031/telemetry seq=5599 boot=23 pending=1
+17:34:47 econode/1031/config/set {"uri": "coap://californium.eclipseprojects.io/test"}
+17:36:15 econode/1031/status online
+17:36:15 econode/1031/telemetry seq=5598 boot=23 pending=1
+17:36:15 econode/1031/telemetry seq=5599 boot=23 pending=1
+17:36:15 econode/1031/telemetry seq=5600 boot=23 pending=1
+17:36:15 econode/1031/telemetry seq=5601 boot=23 pending=2
+17:36:15 econode/1031/telemetry seq=5602 boot=23 pending=3
+17:36:16 econode/1031/telemetry seq=5603 boot=23 pending=4
+17:36:16 econode/1031/telemetry seq=5604 boot=23 pending=5
+17:36:16 econode/1031/telemetry seq=5605 boot=23 pending=6
+17:36:16 econode/1031/config period_s=2 uri_scheme=mqtts:// result=none
+17:36:16 econode/1031/config period_s=2 uri_scheme=mqtts:// result=none
+17:36:16 econode/1031/telemetry seq=5606 boot=23 pending=7
+17:36:16 econode/1031/telemetry seq=5607 boot=23 pending=8
+17:36:16 econode/1031/telemetry seq=5608 boot=23 pending=9
+17:36:16 econode/1031/telemetry seq=5609 boot=23 pending=10
+17:36:16 econode/1031/telemetry seq=5610 boot=23 pending=11
+17:36:16 econode/1031/telemetry seq=5611 boot=23 pending=12
+17:36:16 econode/1031/telemetry seq=5612 boot=23 pending=13
+17:36:16 econode/1031/telemetry seq=5613 boot=23 pending=14
+17:36:16 econode/1031/telemetry seq=5614 boot=23 pending=15
+17:36:16 econode/1031/telemetry seq=5615 boot=23 pending=16
+17:36:16 econode/1031/telemetry seq=5616 boot=23 pending=17
+17:36:16 econode/1031/telemetry seq=5617 boot=23 pending=18
+17:36:16 econode/1031/telemetry seq=5618 boot=23 pending=19
+17:36:16 econode/1031/telemetry seq=5619 boot=23 pending=20
+17:36:16 econode/1031/telemetry seq=5620 boot=23 pending=21
+17:36:16 econode/1031/telemetry seq=5621 boot=23 pending=22
+17:36:16 econode/1031/telemetry seq=5622 boot=23 pending=23
+17:36:16 econode/1031/telemetry seq=5623 boot=23 pending=24
+17:36:16 econode/1031/telemetry seq=5624 boot=23 pending=25
+17:36:16 econode/1031/telemetry seq=5625 boot=23 pending=26
+17:36:16 econode/1031/telemetry seq=5626 boot=23 pending=27
+17:36:16 econode/1031/telemetry seq=5632 boot=24 pending=30
+17:36:16 econode/1031/telemetry seq=5633 boot=24 pending=31
+17:36:16 econode/1031/telemetry seq=5634 boot=24 pending=19
+17:36:18 econode/1031/telemetry seq=5635 boot=24 pending=1
+17:36:20 econode/1031/telemetry seq=5636 boot=24 pending=1
+17:36:22 econode/1031/telemetry seq=5637 boot=24 pending=1
+17:36:24 econode/1031/telemetry seq=5638 boot=24 pending=1
+17:36:26 econode/1031/telemetry seq=5639 boot=24 pending=1
+17:36:28 econode/1031/telemetry seq=5640 boot=24 pending=1
+17:36:30 econode/1031/telemetry seq=5641 boot=24 pending=1
+17:36:32 econode/1031/telemetry seq=5642 boot=24 pending=1
+17:36:34 econode/1031/telemetry seq=5643 boot=24 pending=1
+17:36:36 econode/1031/telemetry seq=5644 boot=24 pending=1
+17:36:38 econode/1031/telemetry seq=5645 boot=24 pending=1
+17:36:39 econode/1031/config/set {"uri": "coap://californium.eclipseprojects.io/test"}
+17:38:25 econode/1031/status online
+17:38:25 econode/1031/config period_s=5 uri_scheme=mqtts:// result=trial
+17:38:25 econode/1031/config period_s=5 uri_scheme=mqtts:// result=trial
+17:38:25 econode/1031/config period_s=5 uri_scheme=mqtts:// result=confirmed
+17:38:25 econode/1031/config period_s=5 uri_scheme=mqtts:// result=confirmed
+17:38:28 econode/1031/telemetry seq=5683 boot=24 pending=1
+17:38:33 econode/1031/telemetry seq=5684 boot=24 pending=1
+17:38:38 econode/1031/telemetry seq=5685 boot=24 pending=1
+17:38:43 econode/1031/telemetry seq=5686 boot=24 pending=1
+17:38:48 econode/1031/telemetry seq=5687 boot=24 pending=1
+17:38:53 econode/1031/telemetry seq=5688 boot=24 pending=1
+17:38:58 econode/1031/telemetry seq=5689 boot=24 pending=1
+17:39:03 econode/1031/telemetry seq=5690 boot=24 pending=1
+17:39:08 econode/1031/telemetry seq=5691 boot=24 pending=1
+17:39:13 econode/1031/telemetry seq=5692 boot=24 pending=1
+17:39:18 econode/1031/telemetry seq=5693 boot=24 pending=1
+17:39:23 econode/1031/telemetry seq=5694 boot=24 pending=1

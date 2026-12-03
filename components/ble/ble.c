@@ -46,7 +46,8 @@ static const char *TAG = "ble";
 #define EVT_STATUS (1u << 2)
 #define EVT_ADV (1u << 3)
 
-enum { CHR_TEMP = 1, CHR_HUM, CFG_PERIOD, CFG_SSID, CFG_PASS, CFG_URI, CFG_CMD, CFG_STATUS, CHR_BATTERY };
+enum { CHR_TEMP = 1, CHR_HUM, CFG_PERIOD, CFG_SSID, CFG_PASS, CFG_URI, CFG_CMD, CFG_STATUS, CHR_BATTERY, CFG_PSK };
+#define CFG_CHRS 7
 
 static QueueHandle_t s_queue;
 static TaskHandle_t s_task;
@@ -78,7 +79,7 @@ static const ble_uuid16_t BATT_LEVEL_UUID = BLE_UUID16_INIT(0x2A19);
 
 /* Filled at start-up from the UUID in config.json. */
 static ble_uuid128_t s_cfg_svc_uuid;
-static ble_uuid128_t s_cfg_chr_uuid[6];
+static ble_uuid128_t s_cfg_chr_uuid[CFG_CHRS];
 
 #define ENC_W (BLE_GATT_CHR_F_WRITE | BLE_GATT_CHR_F_WRITE_ENC | BLE_GATT_CHR_F_WRITE_AUTHEN)
 
@@ -100,6 +101,8 @@ static struct ble_gatt_chr_def s_cfg_chrs[] = {
     {.uuid = &s_cfg_chr_uuid[4].u, .access_cb = cfg_access, .arg = (void *)CFG_CMD, .flags = ENC_W},
     {.uuid = &s_cfg_chr_uuid[5].u, .access_cb = cfg_access, .arg = (void *)CFG_STATUS,
      .flags = BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_NOTIFY, .val_handle = &s_status_handle},
+    /* DTLS PSK for coaps:// (RF15): write-only, like the Wi-Fi credentials (RNF6'). */
+    {.uuid = &s_cfg_chr_uuid[6].u, .access_cb = cfg_access, .arg = (void *)CFG_PSK, .flags = ENC_W},
     {0},
 };
 
@@ -158,7 +161,7 @@ static esp_err_t build_uuids(void)
     }
     /* Characteristics replace the first group E0C0DE00 by E0C0DE01, 02, ...: in the
      * little-endian layout that byte is value[12]. */
-    for (int i = 0; i < 6; i++) {
+    for (int i = 0; i < CFG_CHRS; i++) {
         s_cfg_chr_uuid[i] = s_cfg_svc_uuid;
         s_cfg_chr_uuid[i].value[12] = (uint8_t)(i + 1);
     }
@@ -226,7 +229,7 @@ static int read_cfg(int id, struct ble_gatt_access_ctxt *ctxt)
         return append(ctxt, buf, 3);
     }
     case CFG_URI:
-        config_get_telemetry_uri((char *)buf + 1, sizeof(buf) - 1);
+        config_get_telemetry_uri_public((char *)buf + 1, sizeof(buf) - 1); /* RNF6': no credentials */
         return append(ctxt, buf, 1 + strlen((char *)buf + 1));
     case CFG_STATUS: {
         status_t st;
@@ -237,7 +240,7 @@ static int read_cfg(int id, struct ble_gatt_access_ctxt *ctxt)
         return append(ctxt, v, sizeof(v));
     }
     default:
-        return BLE_ATT_ERR_READ_NOT_PERMITTED; /* SSID, password and command are write-only */
+        return BLE_ATT_ERR_READ_NOT_PERMITTED; /* SSID, password, PSK and command are write-only */
     }
 }
 
@@ -285,6 +288,29 @@ static int write_cfg(int id, struct ble_gatt_access_ctxt *ctxt)
         }
         xTaskNotify(s_task, EVT_SAVE, eSetBits);
         return 0;
+    case CFG_PSK: {
+        /* [01][identity length n][identity, n bytes][key, 1-64 bytes] */
+        if ((rc = take_write(ctxt, buf, 4, 2 + CONFIG_PSK_ID_MAX_LEN + CONFIG_PSK_MAX_LEN, &len)) != 0) {
+            return rc;
+        }
+        size_t id_len = buf[1];
+        if (id_len == 0 || id_len > CONFIG_PSK_ID_MAX_LEN || len < 2 + id_len + 1 ||
+            len - 2 - id_len > CONFIG_PSK_MAX_LEN) {
+            memset(buf, 0, sizeof(buf));
+            return BLE_ATT_ERR_INVALID_ATTR_VALUE_LEN;
+        }
+        char identity[CONFIG_PSK_ID_MAX_LEN + 1];
+        memcpy(identity, buf + 2, id_len);
+        identity[id_len] = '\0';
+        esp_err_t err = config_set_psk(identity, buf + 2 + id_len, len - 2 - id_len);
+        memset(buf, 0, sizeof(buf));
+        if (err != ESP_OK) {
+            return BLE_ATT_ERR_VALUE_NOT_ALLOWED;
+        }
+        ESP_LOGI(TAG, "PSK received (%u bytes)", (unsigned)(len - 2 - id_len)); /* never the value */
+        xTaskNotify(s_task, EVT_SAVE, eSetBits);
+        return 0;
+    }
     case CFG_CMD:
         if ((rc = take_write(ctxt, buf, 2, 2, &len)) != 0) {
             return rc;

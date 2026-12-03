@@ -16,3 +16,6 @@ docs/demo.md
 docs/energia.md
 docs/testes.md
 tools/
+
+# Test builds (power-cut test etc.)
+build-*/

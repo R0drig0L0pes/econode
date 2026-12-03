@@ -1,0 +1,92 @@
+# RF7' — configuração remota por MQTT (econode/1031/config/set), 03/12/2026
+# broker test.mosquitto.org:1883; mensagens de telemetria omitidas (intervalos medidos: 5 s após 16:46:01, 2 s após 16:46:42)
+# Resultado: 9/9 casos corretos. Aceites: period_s 5 e 2 (telemetria passou a 5 s e depois a 2 s), uri ws:// e mqtt:// (confirmadas). Rejeitados com motivo no eco: period_s 0, ssid/password, texto não JSON, esquema http://. uri coap:// inalcançável revertida para mqtt:// ao fim de 60 s. Eco em econode/1031/config confirmado como retido.
+# Também: escrita da URI por GATT sem Wi-Fi (16:43) revertida ao fim de 60 s.
+
+## Lado do broker (cliente de teste)
+16:40:58 waiting for the board's echo (board on MQTT)
+16:45:48 econode/1031/status retain=False online
+16:45:48 econode/1031/config retain=False {"config_version":1,"node_id":1031,"period_s":2,"uri_scheme":"mqtt://","wifi_configured":true,"trial":true,"last_change":{"source":"gatt","result":"trial","detail":""}}
+16:45:48 econode/1031/config retain=False {"config_version":1,"node_id":1031,"period_s":2,"uri_scheme":"mqtt://","wifi_configured":true,"trial":false,"last_change":{"source":"gatt","result":"confirmed","detail":""}}
+16:45:48 econode/1031/config retain=False {"config_version":1,"node_id":1031,"period_s":2,"uri_scheme":"mqtt://","wifi_configured":true,"trial":false,"last_change":{"source":"gatt","result":"confirmed","detail":""}}
+16:45:56 >>> config/set {"period_s": 5}
+16:45:56 econode/1031/config/set retain=False {"period_s": 5}
+16:45:56 econode/1031/config retain=False {"config_version":1,"node_id":1031,"period_s":5,"uri_scheme":"mqtt://","wifi_configured":true,"trial":false,"last_change":{"source":"mqtt","result":"applied","detail":""}}
+16:46:18 >>> config/set {"period_s": 0}
+16:46:18 econode/1031/config/set retain=False {"period_s": 0}
+16:46:19 econode/1031/config retain=False {"config_version":1,"node_id":1031,"period_s":5,"uri_scheme":"mqtt://","wifi_configured":true,"trial":false,"last_change":{"source":"mqtt","result":"rejected","detail":"period_s out of range"}}
+16:46:24 >>> config/set {"ssid": "x", "password": "y"}
+16:46:24 econode/1031/config/set retain=False {"ssid": "x", "password": "y"}
+16:46:25 econode/1031/config retain=False {"config_version":1,"node_id":1031,"period_s":5,"uri_scheme":"mqtt://","wifi_configured":true,"trial":false,"last_change":{"source":"mqtt","result":"rejected","detail":"field not accepted"}}
+16:46:30 >>> config/set not json
+16:46:30 econode/1031/config/set retain=False not json
+16:46:31 econode/1031/config retain=False {"config_version":1,"node_id":1031,"period_s":5,"uri_scheme":"mqtt://","wifi_configured":true,"trial":false,"last_change":{"source":"mqtt","result":"rejected","detail":"not a JSON object"}}
+16:46:36 >>> config/set {"period_s": 2, "uri": "http://x"}
+16:46:36 econode/1031/config/set retain=False {"period_s": 2, "uri": "http://x"}
+16:46:36 econode/1031/config retain=False {"config_version":1,"node_id":1031,"period_s":5,"uri_scheme":"mqtt://","wifi_configured":true,"trial":false,"last_change":{"source":"mqtt","result":"rejected","detail":"uri scheme not supported"}}
+16:46:42 >>> config/set {"period_s": 2}
+16:46:42 econode/1031/config/set retain=False {"period_s": 2}
+16:46:43 econode/1031/config retain=False {"config_version":1,"node_id":1031,"period_s":2,"uri_scheme":"mqtt://","wifi_configured":true,"trial":false,"last_change":{"source":"mqtt","result":"applied","detail":""}}
+16:46:52 >>> config/set {"uri": "ws://test.mosquitto.org:8080"}
+16:46:52 econode/1031/config/set retain=False {"uri": "ws://test.mosquitto.org:8080"}
+16:46:54 econode/1031/status retain=False online
+16:46:54 econode/1031/config retain=False {"config_version":1,"node_id":1031,"period_s":2,"uri_scheme":"ws://","wifi_configured":true,"trial":true,"last_change":{"source":"mqtt","result":"trial","detail":""}}
+16:46:54 econode/1031/config retain=False {"config_version":1,"node_id":1031,"period_s":2,"uri_scheme":"ws://","wifi_configured":true,"trial":true,"last_change":{"source":"mqtt","result":"trial","detail":""}}
+16:46:54 econode/1031/config retain=False {"config_version":1,"node_id":1031,"period_s":2,"uri_scheme":"ws://","wifi_configured":true,"trial":false,"last_change":{"source":"mqtt","result":"confirmed","detail":""}}
+16:46:55 econode/1031/config retain=False {"config_version":1,"node_id":1031,"period_s":2,"uri_scheme":"ws://","wifi_configured":true,"trial":false,"last_change":{"source":"mqtt","result":"confirmed","detail":""}}
+16:47:22 >>> config/set {"uri": "mqtt://test.mosquitto.org:1883"}
+16:47:22 econode/1031/config/set retain=False {"uri": "mqtt://test.mosquitto.org:1883"}
+16:47:23 econode/1031/status retain=False online
+16:47:23 econode/1031/config retain=False {"config_version":1,"node_id":1031,"period_s":2,"uri_scheme":"mqtt://","wifi_configured":true,"trial":true,"last_change":{"source":"mqtt","result":"trial","detail":""}}
+16:47:23 econode/1031/config retain=False {"config_version":1,"node_id":1031,"period_s":2,"uri_scheme":"mqtt://","wifi_configured":true,"trial":true,"last_change":{"source":"mqtt","result":"trial","detail":""}}
+16:47:23 econode/1031/config retain=False {"config_version":1,"node_id":1031,"period_s":2,"uri_scheme":"mqtt://","wifi_configured":true,"trial":false,"last_change":{"source":"mqtt","result":"confirmed","detail":""}}
+16:47:23 econode/1031/config retain=False {"config_version":1,"node_id":1031,"period_s":2,"uri_scheme":"mqtt://","wifi_configured":true,"trial":false,"last_change":{"source":"mqtt","result":"confirmed","detail":""}}
+16:47:52 >>> config/set {"uri": "coap://192.0.2.1/test"}
+16:47:52 econode/1031/config/set retain=False {"uri": "coap://192.0.2.1/test"}
+16:48:53 econode/1031/status retain=False online
+16:48:53 econode/1031/config retain=False {"config_version":1,"node_id":1031,"period_s":2,"uri_scheme":"mqtt://","wifi_configured":true,"trial":false,"last_change":{"source":"mqtt","result":"reverted","detail":""}}
+16:48:53 econode/1031/config retain=False {"config_version":1,"node_id":1031,"period_s":2,"uri_scheme":"mqtt://","wifi_configured":true,"trial":false,"last_change":{"source":"mqtt","result":"reverted","detail":""}}
+16:49:32 done
+
+## Consola do nó (COM3)
+16:41:30 W (272405) telemetry: wifi disconnected (reason 201), retry in 60 s
+16:42:34 W (326945) telemetry: wifi disconnected (reason 201), retry in 60 s
+16:43:04 I (351395) config: telemetry uri set (mqtt://, gatt), on trial
+16:43:04 I (351435) config: configuration saved to config.json
+16:43:39 W (380915) telemetry: wifi disconnected (reason 201), retry in 60 s
+16:44:04 W (401345) config: server not reached in 60 s: previous network settings restored
+16:44:44 W (434975) telemetry: wifi disconnected (reason 201), retry in 60 s
+16:45:20 I (464315) config: telemetry uri set (mqtt://, gatt), on trial
+16:45:20 I (464355) config: configuration saved to config.json
+16:45:47 I (487235) telemetry: got IP 172.20.10.2
+16:45:47 I (487235) mqtt: client started, topics econode/1031/telemetry / econode/1031/status
+16:45:47 I (487235) telemetry: transport MQTT (mqtt://)
+16:45:48 I (487905) config: new network settings confirmed
+16:45:48 I (487955) config: configuration saved to config.json
+16:45:56 I (495965) config: sample period set to 5 s (mqtt)
+16:45:56 I (496015) config: configuration saved to config.json
+16:46:18 W (515625) config: change from mqtt rejected: period_s out of range
+16:46:24 W (520975) config: change from mqtt rejected: field not accepted
+16:46:30 W (526445) config: change from mqtt rejected: not a JSON object
+16:46:36 W (531615) config: change from mqtt rejected: uri scheme not supported
+16:46:42 I (537015) config: sample period set to 2 s (mqtt)
+16:46:42 I (537055) config: configuration saved to config.json
+16:46:52 I (545935) config: telemetry uri set (ws://, mqtt), on trial
+16:46:52 I (545975) config: configuration saved to config.json
+16:46:52 I (546135) mqtt: client started, topics econode/1031/telemetry / econode/1031/status
+16:46:52 I (546135) telemetry: transport MQTT (ws://)
+16:46:54 I (547645) config: new network settings confirmed
+16:46:54 I (547685) config: configuration saved to config.json
+16:47:22 I (572875) config: telemetry uri set (mqtt://, mqtt), on trial
+16:47:22 I (572915) config: configuration saved to config.json
+16:47:22 I (573055) mqtt: client started, topics econode/1031/telemetry / econode/1031/status
+16:47:22 I (573055) telemetry: transport MQTT (mqtt://)
+16:47:22 I (573285) config: new network settings confirmed
+16:47:22 I (573325) config: configuration saved to config.json
+16:47:52 I (599685) config: telemetry uri set (coap://, mqtt), on trial
+16:47:52 I (599735) config: configuration saved to config.json
+16:47:52 I (599875) coap: client ready, observable resource /econode/1031/telemetry on UDP port 5683
+16:47:52 I (599885) telemetry: transport CoAP (coap://)
+16:48:52 W (651675) config: server not reached in 60 s: previous network settings restored
+16:48:53 I (652295) mqtt: client started, topics econode/1031/telemetry / econode/1031/status
+16:48:53 I (652295) telemetry: transport MQTT (mqtt://)

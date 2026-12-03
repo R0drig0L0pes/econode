@@ -1,0 +1,100 @@
+# RF7' — configuração remota pelo broker Mosquitto local (TLS, autenticação, permissões por tópico), 03/12/2026
+# Broker no PC (172.20.10.3:8883, TLS 1.2, CA própria, ADR 0019); placa ligada como econode-1031 por
+# mqtts://, com a CA local compilada no firmware; alterações enviadas pelo utilizador operador.
+# Resultado: permissões corretas (anónimo e palavra-passe errada recusados; a placa não pode publicar
+# em config/set; o operador não pode publicar telemetria). Na placa: period_s 5 e 2 aplicados;
+# period_s 0, ssid/password, texto não JSON e esquema http:// recusados com o motivo no eco; URI com
+# palavra-passe errada recusado pelo broker (código 5, não autorizado) e revertido ao fim de 60 s,
+# com a placa de volta ao broker com as credenciais certas. Telemetria omitida.
+
+## Permissões, verificadas do PC (cliente de teste)
+  anonymous: Not authorized
+  wrong password: Not authorized
+  operador: Success
+  econode-1031: Success
+  operador received: ['econode/1031/status', 'econode/1031/config', 'econode/1031/telemetry', 'econode/1031/config/set', 'econode/1031/telemetry', 'econode/1031/config', 'econode/1031/telemetry']
+  node received: ['econode/1031/config/set']
+  (operador recebeu a telemetria da placa e o seu próprio config/set; não recebeu o config/set da placa nem a telemetria falsa do operador)
+
+## Lado do broker (cliente operador)
+17:10:11 waiting for the board's echo (board on MQTT)
+17:11:22 econode/1031/status retain=False online
+17:11:22 econode/1031/config retain=False {"config_version":1,"node_id":1031,"period_s":2,"uri_scheme":"mqtts://","wifi_configured":true,"trial":true,"last_change":{"source":"gatt","result":"trial","detail":""}}
+17:11:22 econode/1031/config retain=False {"config_version":1,"node_id":1031,"period_s":2,"uri_scheme":"mqtts://","wifi_configured":true,"trial":true,"last_change":{"source":"gatt","result":"trial","detail":""}}
+17:11:22 econode/1031/config retain=False {"config_version":1,"node_id":1031,"period_s":2,"uri_scheme":"mqtts://","wifi_configured":true,"trial":false,"last_change":{"source":"gatt","result":"confirmed","detail":""}}
+17:11:22 econode/1031/config retain=False {"config_version":1,"node_id":1031,"period_s":2,"uri_scheme":"mqtts://","wifi_configured":true,"trial":false,"last_change":{"source":"gatt","result":"confirmed","detail":""}}
+17:11:30 >>> config/set {"period_s": 5}
+17:11:30 econode/1031/config/set retain=False {"period_s": 5}
+17:11:30 econode/1031/config retain=False {"config_version":1,"node_id":1031,"period_s":5,"uri_scheme":"mqtts://","wifi_configured":true,"trial":false,"last_change":{"source":"mqtt","result":"applied","detail":""}}
+17:11:52 >>> config/set {"period_s": 0}
+17:11:52 econode/1031/config/set retain=False {"period_s": 0}
+17:11:53 econode/1031/config retain=False {"config_version":1,"node_id":1031,"period_s":5,"uri_scheme":"mqtts://","wifi_configured":true,"trial":false,"last_change":{"source":"mqtt","result":"rejected","detail":"period_s out of range"}}
+17:11:58 >>> config/set {"ssid": "x", "password": "y"}
+17:11:58 econode/1031/config/set retain=False {"ssid": "x", "password": "y"}
+17:11:59 econode/1031/config retain=False {"config_version":1,"node_id":1031,"period_s":5,"uri_scheme":"mqtts://","wifi_configured":true,"trial":false,"last_change":{"source":"mqtt","result":"rejected","detail":"field not accepted"}}
+17:12:04 >>> config/set not json
+17:12:04 econode/1031/config/set retain=False not json
+17:12:05 econode/1031/config retain=False {"config_version":1,"node_id":1031,"period_s":5,"uri_scheme":"mqtts://","wifi_configured":true,"trial":false,"last_change":{"source":"mqtt","result":"rejected","detail":"not a JSON object"}}
+17:12:10 >>> config/set {"period_s": 2, "uri": "http://x"}
+17:12:10 econode/1031/config/set retain=False {"period_s": 2, "uri": "http://x"}
+17:12:10 econode/1031/config retain=False {"config_version":1,"node_id":1031,"period_s":5,"uri_scheme":"mqtts://","wifi_configured":true,"trial":false,"last_change":{"source":"mqtt","result":"rejected","detail":"uri scheme not supported"}}
+17:12:16 >>> config/set {"period_s": 2}
+17:12:16 econode/1031/config/set retain=False {"period_s": 2}
+17:12:16 econode/1031/config retain=False {"config_version":1,"node_id":1031,"period_s":2,"uri_scheme":"mqtts://","wifi_configured":true,"trial":false,"last_change":{"source":"mqtt","result":"applied","detail":""}}
+17:12:26 >>> config/set {"uri": "mqtts://econode-1031:errada@172.20.10.3:8883"}
+17:12:26 econode/1031/config/set retain=False {"uri": "mqtts://econode-1031:errada@172.20.10.3:8883"}
+17:13:30 econode/1031/status retain=False online
+17:13:30 econode/1031/config retain=False {"config_version":1,"node_id":1031,"period_s":2,"uri_scheme":"mqtts://","wifi_configured":true,"trial":false,"last_change":{"source":"mqtt","result":"reverted","detail":""}}
+17:13:30 econode/1031/config retain=False {"config_version":1,"node_id":1031,"period_s":2,"uri_scheme":"mqtts://","wifi_configured":true,"trial":false,"last_change":{"source":"mqtt","result":"reverted","detail":""}}
+17:14:06 done
+
+## Consola do nó (COM3)
+17:11:21 I (76595) config: telemetry uri set (mqtts://, gatt), on trial
+17:11:21 I (76645) config: configuration saved to config.json
+17:11:21 I (76705) mqtt: client started, topics econode/1031/telemetry / econode/1031/status
+17:11:21 I (76705) telemetry: transport MQTT (mqtts://)
+17:11:22 I (77445) config: new network settings confirmed
+17:11:22 I (77495) config: configuration saved to config.json
+17:11:30 I (84575) config: sample period set to 5 s (mqtt)
+17:11:30 I (84625) config: configuration saved to config.json
+17:11:52 W (103935) config: change from mqtt rejected: period_s out of range
+17:11:58 W (109365) config: change from mqtt rejected: field not accepted
+17:12:04 W (114315) config: change from mqtt rejected: not a JSON object
+17:12:10 W (119775) config: change from mqtt rejected: uri scheme not supported
+17:12:16 I (124905) config: sample period set to 2 s (mqtt)
+17:12:16 I (124945) config: configuration saved to config.json
+17:12:26 I (133845) config: telemetry uri set (mqtts://, mqtt), on trial
+17:12:26 I (133885) config: configuration saved to config.json
+17:12:26 I (133965) mqtt: client started, topics econode/1031/telemetry / econode/1031/status
+17:12:26 I (133965) telemetry: transport MQTT (mqtts://)
+17:12:27 W (134715) mqtt: connection refused: 0x5
+17:12:33 W (140495) mqtt: connection refused: 0x5
+17:12:40 W (146315) mqtt: connection refused: 0x5
+17:12:47 W (152155) mqtt: connection refused: 0x5
+17:12:53 W (157935) mqtt: connection refused: 0x5
+17:13:00 W (163685) mqtt: connection refused: 0x5
+17:13:06 W (169415) mqtt: connection refused: 0x5
+17:13:13 W (175165) mqtt: connection refused: 0x5
+17:13:19 W (180815) mqtt: connection refused: 0x5
+17:13:26 W (186485) config: server not reached in 60 s: previous network settings restored
+17:13:26 W (186535) mqtt: connection refused: 0x5
+17:13:29 I (189035) mqtt: client started, topics econode/1031/telemetry / econode/1031/status
+17:13:29 I (189035) telemetry: transport MQTT (mqtts://)
+17:14:31 W (243895) config: change from mqtt rejected: no field to change
+
+## Log do broker: ligações da placa
+New client connected from 127.0.0.1:51178 as auto-24D6430E-80C7-764F-9D4B-DA1CDECA68C1 (p4, c1, k10, u'econode-1031').
+New client connected from 172.20.10.3:53402 as auto-20D0F7E2-3BDE-D247-2E04-88D7E823EC19 (p4, c1, k10, u'econode-1031').
+New client connected from 172.20.10.2:62835 as econode-1031 (p4, c1, k30, u'econode-1031').
+Client econode-1031 [172.20.10.2:62836] disconnected: not authorised.
+Client econode-1031 [172.20.10.2:62837] disconnected: not authorised.
+Client econode-1031 [172.20.10.2:62838] disconnected: not authorised.
+Client econode-1031 [172.20.10.2:62839] disconnected: not authorised.
+Client econode-1031 [172.20.10.2:62840] disconnected: not authorised.
+Client econode-1031 [172.20.10.2:62841] disconnected: not authorised.
+Client econode-1031 [172.20.10.2:62842] disconnected: not authorised.
+Client econode-1031 [172.20.10.2:62843] disconnected: not authorised.
+Client econode-1031 [172.20.10.2:62844] disconnected: not authorised.
+Client econode-1031 [172.20.10.2:62845] disconnected: not authorised.
+New client connected from 172.20.10.2:62846 as econode-1031 (p4, c1, k30, u'econode-1031').
+New client connected from 172.20.10.3:53901 as auto-8BBED221-AC4E-561C-9FC5-5C2E8BA0B813 (p4, c1, k10, u'econode-1031').

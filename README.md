@@ -103,19 +103,19 @@ requisitos alterados substituem os correspondentes da v1.0):
 
 | Req. | Descrição abreviada | Estado | Evidência de validação |
 |---|---|---|---|
-| RF12 | Telemetria sobre CoAP (coap://, coaps://) | em curso (coap:// validado; coaps:// com o RF15) | rf12-rf5-coap.log, rf12-rf17-coap-falha.log |
+| RF12 | Telemetria sobre CoAP (coap://, coaps://) | validado | rf12-rf5-coap.log, rf12-rf17-coap-falha.log, rf12-rf14-coap-ping.log, rf15-coaps-psk.log |
 | RF13 | Transporte escolhido pelo URI, mudança em execução sem perdas | validado | rf13-rf5-transporte.log |
-| RF14 | CoAP confirmável e recurso observável (RFC 7641) | validado | rf12-rf5-coap.log, rf12-rf17-coap-falha.log, rf14-observe.log |
-| RF15 | coaps:// com DTLS e PSK | não iniciado |  |
+| RF14 | CoAP confirmável e recurso observável (RFC 7641) | validado | rf12-rf5-coap.log, rf12-rf17-coap-falha.log, rf14-observe.log, rf12-rf14-coap-ping.log |
+| RF15 | coaps:// com DTLS e PSK | validado | rf15-coaps-psk.log |
 | RF16 | Comparação medida entre transportes | não iniciado |  |
 | RF17 | Nenhuma leitura perdida, entrega por ordem | validado | rf17-rf5-rf4-fila.log |
 | RF18 | Leituras pendentes no TFT e na telemetria | em curso (telemetria validada; falta o ecrã) | rf12-rf17-coap-falha.log |
 | RF19 | Battery Service BLE e nível na telemetria | validado | rf19-rf9-ble.txt, rf19-bateria-mqtt.log |
 | RF4' | Registos com hora UTC e seq; cartão como fila persistente | validado | rf17-rf5-rf4-fila.log |
 | RF5' | Entrega só após confirmação (PUBACK, ACK CoAP) | validado | rf17-rf5-rf4-fila.log, rf13-rf5-transporte.log, rf12-rf5-coap.log |
-| RF7' | Configuração em execução por GATT e telemetria, com reversão | em curso (implementado; por testar no hardware) |  |
+| RF7' | Configuração em execução por GATT e telemetria, com reversão | validado | rf7-config-mqtt.log, rf7-mosquitto-local.log, rf7-corte-energia.log, rf12-rf14-coap-ping.log |
 | RF9' | LE Secure Connections com passkey; bonds persistentes | validado | rf19-rf9-ble.txt, rf9-bond-consola.log |
-| RNF6' | PSK e credenciais ilegíveis após escrita | não iniciado |  |
+| RNF6' | PSK e credenciais ilegíveis após escrita | validado | rnf6-uri-mascarado.txt, rf15-coaps-psk.log |
 | RNF8 | Corrente média ≤ 30 % da v1.0 (período ≥ 60 s) | não iniciado |  |
 
 ## Registo de progresso
@@ -365,3 +365,114 @@ na configuração em execução e na documentação.
 local, e repetir os testes do CoAP com o ping, o que fecha o âmbito mínimo da v2.0. Seguir com o
 coaps:// com DTLS e PSK (RF15, que fecha o RF12). Medição de consumo com o PPK2 sobre a tag v1.0
 (RF11; referência do RNF8). Testar as cores do LED (RF3) e os tempos de resposta (RNF3).
+
+### Semana 6 (30/11 a 06/12)
+
+**Requisitos trabalhados:** v2.0: RF7', RF12, RF14, RF15, RNF6'
+
+**Trabalho realizado.**
+- Teste do RF7' no hardware (03/12) pelo canal de telemetria em MQTT, no broker público
+  test.mosquitto.org: nove alterações enviadas para econode/1031/config/set, das quais quatro
+  válidas (aplicadas) e cinco inválidas (recusadas com o motivo no eco), e reversão automática de
+  um URI sem servidor.
+- Teste da reversão de uma alteração feita por GATT: URI escrito com a placa sem Wi-Fi, reposta a
+  configuração anterior ao fim de 60 s.
+- Primeiro teste no hardware do ping CoAP, no caso de falha: com um URI coap:// para um endereço
+  sem servidor, o servidor não foi dado como alcançado e a alteração foi revertida.
+- RNF6' (components/config, components/ble): a leitura do URI por GATT devolve o utilizador e a
+  palavra-passe substituídos por *** (config_get_telemetry_uri_public); o URI completo só é usado
+  pelo transporte. O eco da configuração e os logs já só mostravam o esquema.
+- Broker Mosquitto local no PC (ADR 0019): só MQTT sobre TLS 1.2 na porta 8883, CA própria,
+  utilizadores econode-1031 (a placa) e operador (painel e testes) e permissões por tópico. CA local
+  compilada no firmware (components/telemetry), usada para endereços privados quando o cartão não
+  tem ca.pem. Teste do RF7' repetido no broker local.
+- Teste da recuperação do config.json depois de um corte de energia (RF7'): opção de compilação só
+  para teste (ECONODE_TEST_POWERCUT_STAGE, components/storage) que para a gravação atómica num ponto
+  escolhido, para desligar a placa nesse momento.
+- Correção do ping CoAP (transport_coap.c): o servidor responde ao ping com RST (RFC 7252), que a
+  biblioteca CoAP entrega primeiro como NACK; o servidor era dado como inalcançável e a mudança para
+  coap:// era sempre revertida. Um RST a uma mensagem vazia passa a contar como resposta ao ping.
+- Testes do CoAP repetidos com o ping, no servidor Californium: recurso observável da telemetria e
+  recurso /econode/1031/config (GET observável, PUT recusado).
+- RF15 (components/telemetry, components/config, components/ble, ADR 0020): coaps:// com DTLS 1.2 e
+  PSK lida do config.json (telemetry.psk_identity e telemetry.psk); escrita da PSK por GATT numa
+  característica só de escrita (E0C0DE07), gravada no config.json; PSK tratada como definição de
+  rede, com período de teste; recursos da placa só por DTLS na porta 5684, com PUT em
+  /econode/1031/config aceite por DTLS. Conjuntos PSK ativados no Mbed TLS (sdkconfig.defaults).
+- Servidor e cliente CoAP sobre DTLS com PSK para os testes, no PC (tools/coaps, python-mbedtls).
+
+**Decisões tomadas.** O primeiro teste do RF7' foi feito no broker público, onde qualquer cliente
+pode publicar em config/set; o canal de configuração passa a usar o broker local, onde só o
+utilizador operador o pode fazer (ADR 0019). A CA do broker local foi compilada no firmware em vez de
+ir só no cartão, porque o cartão não era legível no PC; não é um segredo, e um ca.pem no cartão
+continua a ter prioridade. A CA local só é usada para endereços privados, para os brokers públicos
+com mqtts:// continuarem a funcionar com as CA públicas. A palavra-passe da placa fica dentro do URI
+no config.json do cartão: não é legível por nenhuma interface (RNF6'), mas é legível com o cartão
+na mão. A PSK do coaps:// é escrita por GATT e gravada no config.json, de onde é lida (RF15), porque
+o cartão não é legível no PC; com coaps:// os recursos da placa deixam de ser servidos em claro e as
+alterações por CoAP passam a ser aceites, só por quem tem a PSK (ADR 0020).
+
+**Estado dos requisitos no fim da semana.** Validados: RF1, RF5, RF6, RF7, RF8, RF9, RF10 e RNF2.
+Funcionais: RF2, RF4, RNF5, RNF6 e RNF7. Em curso: RF3, RF11, RNF1, RNF3 e RNF4. v2.0: validados
+RF4', RF5', RF7', RF12, RF13, RF14, RF15, RF17, RF9', RF19 e RNF6'; em curso RF18 (falta a evidência
+no ecrã); não iniciados RF16 e RNF8 (tabelas acima).
+
+**Dificuldades.**
+- Primeira tentativa do teste sem Wi-Fi (hotspot desligado, erro 201 de rede não encontrada): a
+  escrita do URI por GATT ficou em período de teste e foi revertida. Serviu de evidência da
+  reversão; o teste foi repetido com o hotspot ligado.
+- O eco da configuração é por vezes publicado duas a quatro vezes seguidas. Não afeta o
+  funcionamento (é o mesmo conteúdo, retido). Por investigar.
+- Ping CoAP sempre dado como sem resposta com um servidor real (ver acima); não tinha sido
+  apanhado porque o ping só tinha sido testado sem servidor. Resolvido.
+- O PC voltou sozinho à rede de casa durante os testes, deixando a placa sem broker;
+  ligação ao hotspot refeita à mão.
+- O cartão não foi lido no PC, o que impediu copiar o ca.pem; resolvido com a CA compilada.
+- Os primeiros cortes de energia não ficaram na consola: a placa arranca antes de o PC voltar a
+  abrir a porta série. O firmware de teste espera 3 s antes da recuperação.
+- coaps:// sempre revertido: com a libcoap 4.3.5 e o Mbed TLS, um handshake de cliente concluído
+  não gera nenhum evento. Encontrado com uma compilação de diagnóstico com os logs da libcoap;
+  resolvido verificando o estado da sessão e enviando um ping CoAP dentro dela.
+- Um observador que sai sem cancelar e um handshake falhado na porta da placa eram tratados como
+  perda do servidor da placa. Resolvido: só contam as falhas da sessão cliente da placa.
+- O servidor DTLS de teste no PC não funcionava em Windows com sockets (segundo socket na mesma
+  porta); reescrito com uma só socket e os buffers do python-mbedtls.
+- O telemóvel emparelhado não mostrava a nova característica E0C0DE07 (lista de serviços guardada);
+  resolvido esquecendo o dispositivo e emparelhando de novo.
+
+**Verificações efetuadas.** Pelo MQTT: period_s 5 e depois 2 aplicados, com a telemetria a passar a
+5 s e a 2 s; period_s 0, ssid e password, texto que não é JSON e um URI http:// (junto com
+period_s 2, que não foi aplicado) recusados, com o motivo no eco; mudança do URI para ws:// e de
+volta para mqtt://, confirmadas pelo servidor em menos de 2 s; URI coap:// sem servidor revertido
+para mqtt:// ao fim de 60 s. Eco em econode/1031/config retido no broker (recebido por um cliente
+ligado depois). Pelo GATT: URI escrito sem Wi-Fi revertido ao fim de 60 s e, com Wi-Fi, confirmado
+(rf7-config-mqtt.log). URI com credenciais (porto 1884 do test.mosquitto.org) escrito por GATT:
+ligação ao broker confirmada e leitura devolvida como mqtt://***@test.mosquitto.org:1884, sem as
+credenciais na consola nem no eco (rnf6-uri-mascarado.txt). Broker local: cliente anónimo e
+palavra-passe errada recusados, a placa não pode publicar em config/set e o operador não pode
+publicar telemetria; placa ligada por mqtts:// com a CA compilada, as mesmas alterações válidas e
+inválidas com o mesmo resultado, e um URI com palavra-passe errada recusado pelo broker e revertido
+ao fim de 60 s (rf7-mosquitto-local.log). Corte de energia com o ficheiro temporário escrito a
+meio: temporário descartado e configuração anterior carregada; corte depois de apagado o antigo e
+antes da mudança de nome: mudança concluída e configuração nova carregada (rf7-corte-energia.log).
+CoAP com o ping corrigido: mudança para coap:// confirmada em ~1 s; notificações CON da telemetria
+a cada leitura; GET observável em /econode/1031/config, PUT recusado com 4.03 e período alterado por
+GATT notificado ao observador; reinício durante o período de teste do coap:// com regresso ao
+mqtts:// e as leituras retidas entregues (rf12-rf14-coap-ping.log). coaps://: sem PSK, alteração
+revertida ao fim de 60 s; com a PSK, handshake e ping confirmados em ~2 s e 128 leituras seguidas
+confirmadas com 2.04, sem falhas nem duplicados; recursos da placa por DTLS com GET observável e PUT
+aceite (2.04) ou recusado (4.00) com o motivo no eco; chave errada recusada no handshake e sem
+resposta a CoAP em claro; PSK errada escrita por GATT revertida ao fim de 60 s, com as leituras
+retidas entregues depois; URI mudado de volta para mqtts:// por PUT sobre coaps:// (rf15-coaps-psk.log).
+A PSK só aparece como escrita no nRF Connect, sem leitura, e na consola e no eco só o tamanho e o
+indicador psk_configured (rnf6-uri-mascarado.txt).
+
+**Divisão de trabalho.** Trabalho repartido em partes iguais.
+
+**Utilização de ferramentas de geração assistida.** Assistente de IA generativa utilizada no apoio
+aos testes no hardware e na documentação.
+
+**Trabalho previsto para a semana seguinte.** Evidência do número de leituras pendentes no ecrã
+(RF18). Medição de consumo com o PPK2 sobre a tag v1.0 (RF11; referência do RNF8 e do RF16), seguida
+do orçamento energético (RNF8) e da comparação medida entre transportes (RF16). Testar as cores do
+LED (RF3) e os tempos de resposta (RNF3).
