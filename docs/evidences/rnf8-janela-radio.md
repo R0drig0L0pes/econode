@@ -20,7 +20,7 @@ anterior, sem procurar redes.
 
 Montagem igual à da referência da v1.0: PPK2 em *Source meter* a 5000 mV na entrada de 5 V da placa,
 jumper J5, sem USB, cartão inserido. Hotspot do telemóvel; placa 172.20.10.2, PC 172.20.10.3. Broker
-`mosquitto -c tools/mosquitto/mosquitto-medicao.conf -v`. Gravações de 300 s a 100 kS/s.
+`mosquitto -c mosquitto-medicao.conf -v`, com a configuração transcrita em `docs/energia.md`. Gravações de 300 s a 100 kS/s.
 
 ## Resultados
 

@@ -1,4 +1,4 @@
-# Excerto do registo do broker de medição (mosquitto -c tools/mosquitto/mosquitto-medicao.conf -v), 05/12/2026.
+# Excerto do registo do broker de medição (mosquitto -c mosquitto-medicao.conf -v; configuração em docs/energia.md), 05/12/2026.
 # Primeira coluna: hora Unix (s). Gravação 1: ppk2-20261205T163912 (início 1796488444.1). Gravação 2: ppk2-20261205T164815 (início 1796488992.7).
 # == gravação 1, FAST_RECONNECT 0 ==
 1796488496: New client connected from 172.20.10.2:56169 as ESP32_3bCD48 (p4, c1, k120).

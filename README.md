@@ -72,11 +72,12 @@ Outras pastas
 - docs/analise-impacto.md: análise de impacto da especificação v2.0
 - docs/energia.md: estratégia de consumo, interfaces de gestão de energia usadas e medições com o PPK2
 - docs/evidences: evidências dos testes
+- tools/energia: análise das gravações do PPK2 e programa de teste do deep-sleep e da janela de rádio (RNF8)
 - sdcard: config.json de exemplo
 
 ## Estado dos requisitos
 
-Testes no hardware a 15/11, 21/11 e 26/11; as evidências estão em docs/evidences/.
+Testes no hardware a 15/11, 21/11, 26/11, 03/12, 04/12 e 05/12; as evidências estão em docs/evidences/.
 
 | Req. | Descrição abreviada | Estado | Evidência de validação |
 |---|---|---|---|
@@ -117,7 +118,7 @@ requisitos alterados substituem os correspondentes da v1.0):
 | RF7' | Configuração em execução por GATT e telemetria, com reversão | validado | rf7-config-mqtt.log, rf7-mosquitto-local.log, rf7-corte-energia.log, rf12-rf14-coap-ping.log |
 | RF9' | LE Secure Connections com passkey; bonds persistentes | validado | rf19-rf9-ble.txt, rf9-bond-consola.log |
 | RNF6' | PSK e credenciais ilegíveis após escrita | validado | rnf6-uri-mascarado.txt, rf15-coaps-psk.log |
-| RNF8 | Corrente média ≤ 30 % da v1.0 (período ≥ 60 s) | não iniciado |  |
+| RNF8 | Corrente média ≤ 30 % da v1.0 (período ≥ 60 s) | em curso | preparação, com o programa de teste: referência rf11-v1.0-placa-5v.md (limite 6,03 mA), rnf8-degrau-led.md, rnf8-janela-radio.md (4,97 mA); falta medir o firmware v2 |
 
 ## Registo de progresso
 
@@ -369,7 +370,8 @@ coaps:// com DTLS e PSK (RF15, que fecha o RF12). Medição de consumo com o PPK
 
 ### Semana 6 (30/11 a 06/12)
 
-**Requisitos trabalhados:** v2.0: RF7', RF12, RF14, RF15, RNF6'
+**Requisitos trabalhados:** RF2, RF3, RF4, RF11, RNF1, RNF3, RNF4, RNF5, RNF6, RNF7; v2.0: RF7', RF12,
+RF14, RF15, RF18, RNF6', RNF8
 
 **Trabalho realizado.**
 - Teste do RF7' no hardware (03/12) pelo canal de telemetria em MQTT, no broker público
@@ -401,6 +403,21 @@ coaps:// com DTLS e PSK (RF15, que fecha o RF12). Medição de consumo com o PPK
   rede, com período de teste; recursos da placa só por DTLS na porta 5684, com PUT em
   /econode/1031/config aceite por DTLS. Conjuntos PSK ativados no Mbed TLS (sdkconfig.defaults).
 - Servidor e cliente CoAP sobre DTLS com PSK para os testes, no PC (tools/coaps, python-mbedtls).
+- Medição de referência da v1.0 com o PPK2 (04/12, RF11 e referência do RNF8): placa inteira na entrada
+  de 5 V, período 60 s, BLE a anunciar sem ligação: 20,10 mA de média; limite do RNF8 0,30 × 20,10 =
+  6,03 mA (docs/energia.md, tools/energia).
+- Evidências do RF18 (leituras pendentes no ecrã), do RF3 (vídeo do LED), do RNF3 (tempos de resposta)
+  e do RNF7 (dependências entre módulos); RF2, RF11, RNF1, RNF5 e RNF6 validados com as evidências já
+  existentes (05/12).
+- RF3 (components/status): o provisionamento (azul) passa à frente do erro de rede (vermelho) (ADR 0022).
+- RF4: readings.csv e ops.log copiados do cartão e cruzados com os registos MQTT pelo seq e com o teste
+  de provisionamento; o ops.log não tem credenciais (rf4-cartao.txt).
+- RNF4: descrição da interface (ecrã, LED, potenciómetro, BLE) com o código e as gravações; faltam as
+  fotografias dos ecrãs de arranque e de provisionamento e um teste com um utilizador.
+- RNF8, com um programa de teste separado do firmware (tools/energia/teste_deep_sleep): patamar da placa
+  em deep-sleep de 3,5 mA, depois de corrigida a causa de um degrau de ~5 mA (rnf8-degrau-led.md), e uma
+  janela de rádio por minuto (Wi-Fi, uma mensagem MQTT QoS 1, deep-sleep) com 4,97 mA de média
+  (rnf8-janela-radio.md).
 
 **Decisões tomadas.** O primeiro teste do RF7' foi feito no broker público, onde qualquer cliente
 pode publicar em config/set; o canal de configuração passa a usar o broker local, onde só o
@@ -411,12 +428,16 @@ com mqtts:// continuarem a funcionar com as CA públicas. A palavra-passe da pla
 no config.json do cartão: não é legível por nenhuma interface (RNF6'), mas é legível com o cartão
 na mão. A PSK do coaps:// é escrita por GATT e gravada no config.json, de onde é lida (RF15), porque
 o cartão não é legível no PC; com coaps:// os recursos da placa deixam de ser servidos em claro e as
-alterações por CoAP passam a ser aceites, só por quem tem a PSK (ADR 0020).
+alterações por CoAP passam a ser aceites, só por quem tem a PSK (ADR 0020). O Message Buffer e o seu
+dimensionamento mantêm-se na v2.0 (ADR 0021). A cor de provisionamento passa à frente da de erro de rede,
+porque a falha de rede é consequência das credenciais em falta e o azul é o que indica ao operador que
+deve ligar por BLE (ADR 0022). Para o RNF8: a linha de dados do LED fica em baixo 1 ms antes da primeira
+mensagem depois de cada acordar, e a placa religa ao ponto de acesso e ao canal guardados, sem procurar
+redes; em deep-sleep o BLE não anuncia, diferença de cenário em relação à referência da v1.0.
 
-**Estado dos requisitos no fim da semana.** Validados: RF1, RF5, RF6, RF7, RF8, RF9, RF10 e RNF2.
-Funcionais: RF2, RF4, RNF5, RNF6 e RNF7. Em curso: RF3, RF11, RNF1, RNF3 e RNF4. v2.0: validados
-RF4', RF5', RF7', RF12, RF13, RF14, RF15, RF17, RF9', RF19 e RNF6'; em curso RF18 (falta a evidência
-no ecrã); não iniciados RF16 e RNF8 (tabelas acima).
+**Estado dos requisitos no fim da semana.** Validados: RF1 a RF11 e RNF1, RNF2, RNF3, RNF5, RNF6 e
+RNF7. Em curso: RNF4. v2.0: validados RF4', RF5', RF7', RF9', RF12, RF13, RF14, RF15, RF17, RF18, RF19 e
+RNF6'; em curso RNF8; não iniciado RF16 (tabelas acima).
 
 **Dificuldades.**
 - Primeira tentativa do teste sem Wi-Fi (hotspot desligado, erro 201 de rede não encontrada): a
@@ -440,6 +461,14 @@ no ecrã); não iniciados RF16 e RNF8 (tabelas acima).
   porta); reescrito com uma só socket e os buffers do python-mbedtls.
 - O telemóvel emparelhado não mostrava a nova característica E0C0DE07 (lista de serviços guardada);
   resolvido esquecendo o dispositivo e emparelhando de novo.
+- As duas primeiras medições de referência foram feitas com o telemóvel ligado por BLE sem o saber
+  (ligação de 30 ms); repetidas sem ligação.
+- Depois do primeiro deep-sleep, a placa consumia mais ~5 mA, a dormir e acordada. Medições sem cartão
+  e com variantes do programa de teste excluíram o cartão e a linha do LED a flutuar; um teste com uma
+  cor conhecida mostrou que o LED lia um bit a mais na primeira mensagem depois de acordar e ficava
+  verde. Resolvido com a linha em baixo 1 ms antes dessa mensagem.
+- Um URI escrito por GATT com mais de 20 bytes chegou cortado sem pedir um MTU maior no telemóvel; a
+  alteração foi revertida ao fim de 60 s e repetida depois de pedir o MTU.
 
 **Verificações efetuadas.** Pelo MQTT: period_s 5 e depois 2 aplicados, com a telemetria a passar a
 5 s e a 2 s; period_s 0, ssid e password, texto que não é JSON e um URI http:// (junto com
@@ -467,13 +496,17 @@ resposta a CoAP em claro; PSK errada escrita por GATT revertida ao fim de 60 s, 
 retidas entregues depois; URI mudado de volta para mqtts:// por PUT sobre coaps:// (rf15-coaps-psk.log).
 A PSK só aparece como escrita no nRF Connect, sem leitura, e na consola e no eco só o tamanho e o
 indicador psk_configured (rnf6-uri-mascarado.txt).
+Medições de consumo com SHA-256 de cada gravação e com cada mensagem confirmada no registo do broker
+(rf11-v1.0-placa-5v.md, rnf8-janela-radio.md). Deep-sleep: 3,49 → ~8,5 mA a partir do segundo ciclo
+antes da correção, 3,5 mA em todos os ciclos depois (rnf8-degrau-led.md). Janela de rádio por minuto:
+6,115 mA sem e 4,965 mA com o religar ao ponto de acesso guardado (limite 6,03 mA).
 
 **Divisão de trabalho.** Trabalho repartido em partes iguais.
 
 **Utilização de ferramentas de geração assistida.** Assistente de IA generativa utilizada no apoio
 aos testes no hardware e na documentação.
 
-**Trabalho previsto para a semana seguinte.** Evidência do número de leituras pendentes no ecrã
-(RF18). Medição de consumo com o PPK2 sobre a tag v1.0 (RF11; referência do RNF8 e do RF16), seguida
-do orçamento energético (RNF8) e da comparação medida entre transportes (RF16). Testar as cores do
-LED (RF3) e os tempos de resposta (RNF3).
+**Trabalho previsto para a semana seguinte.** RNF8 no firmware v2 (deep-sleep, correção do LED,
+religar ao ponto de acesso guardado, leitura do sensor e escrita no cartão em cada janela) e medição de
+300 s no cenário da referência, com o ADR da diferença no BLE. Comparação medida entre transportes com
+a janela de rádio (RF16). Fotografias dos ecrãs e teste com um utilizador (RNF4).

@@ -34,7 +34,7 @@ ligada por USB.
 
 Com `RADIO_WINDOW 1`, as credenciais do Wi-Fi são lidas do `config.json` do cartão no primeiro arranque
 (o cartão tem de estar inserido) e o broker é o de medição, `BROKER_URI` em `main.c`. Correr antes o
-broker: `mosquitto -c tools/mosquitto/mosquitto-medicao.conf -v`.
+broker: `mosquitto -c mosquitto-medicao.conf -v`, com a configuração de [docs/energia.md](../../../docs/energia.md).
 
 ## Compilar e gravar
 
