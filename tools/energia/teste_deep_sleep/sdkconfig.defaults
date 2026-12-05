@@ -3,3 +3,5 @@ CONFIG_IDF_TARGET="esp32c6"
 CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
 # Quiet console: only the per-cycle line (warning level)
 CONFIG_LOG_DEFAULT_LEVEL_WARN=y
+# Wi-Fi + MQTT do not fit in the 1 MB single-app table; same NVS offset (0x9000) as the EcoNode table
+CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE=y

@@ -1,3 +1,5 @@
 dependencies:
   idf: ">=6.1.0"
   espressif/led_strip: "^3.1.1"  # to switch the WS2812 off (GPIO8)
+  espressif/cjson: "^1.7.19"     # Wi-Fi credentials from config.json on the card (radio.c)
+  espressif/mqtt: "^1.1.0"       # one QoS 1 message per radio window (radio.c)

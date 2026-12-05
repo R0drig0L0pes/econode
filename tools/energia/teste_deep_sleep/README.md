@@ -23,6 +23,19 @@ Por omissão (`LIT_ALTERNATE 0` em `main.c`) o LIT fica a 0 em todos os ciclos. 
 O número do ciclo fica na memória RTC e aparece na consola (nível *Warning*) quando a placa está
 ligada por USB.
 
+## Interruptores em `main/main.c`
+
+| Interruptor | Efeito | Resultado |
+|---|---|---|
+| `LED_PRELOW 1` | GPIO8 em baixo 1 ms antes do primeiro envio ao LED | corrige o degrau de ~5 mA ([rnf8-degrau-led.md](../../../docs/evidences/rnf8-degrau-led.md)) |
+| `SD_CS_DRIVEN`, `LED_HOLD`, `RED_PROBE` | variantes usadas para encontrar essa causa | ficam a 0 |
+| `RADIO_WINDOW 1` | em vez de 3 s acordado sem rádio, cada acordar liga ao Wi-Fi, publica uma mensagem MQTT QoS 1 em `econode/1031/janela` e dorme até completar `PERIOD_S` (60 s) | [rnf8-janela-radio.md](../../../docs/evidences/rnf8-janela-radio.md) |
+| `FAST_RECONNECT 1` | a partir da segunda janela, liga ao BSSID e ao canal guardados, sem procurar redes | |
+
+Com `RADIO_WINDOW 1`, as credenciais do Wi-Fi são lidas do `config.json` do cartão no primeiro arranque
+(o cartão tem de estar inserido) e o broker é o de medição, `BROKER_URI` em `main.c`. Correr antes o
+broker: `mosquitto -c tools/mosquitto/mosquitto-medicao.conf -v`.
+
 ## Compilar e gravar
 
 ```

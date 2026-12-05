@@ -1,0 +1,44 @@
+# Excerto do registo do broker de medição (mosquitto -c tools/mosquitto/mosquitto-medicao.conf -v), 05/12/2026.
+# Primeira coluna: hora Unix (s). Gravação 1: ppk2-20261205T163912 (início 1796488444.1). Gravação 2: ppk2-20261205T164815 (início 1796488992.7).
+# == gravação 1, FAST_RECONNECT 0 ==
+1796488496: New client connected from 172.20.10.2:56169 as ESP32_3bCD48 (p4, c1, k120).
+1796488497: Received PUBLISH from ESP32_3bCD48 (d0, q1, r0, m7243, 'econode/1031/janela', ... (52 bytes))
+1796488497: Received DISCONNECT from ESP32_3bCD48
+1796488497: Client ESP32_3bCD48 [172.20.10.2:56169] disconnected.
+1796488559: New client connected from 172.20.10.2:50188 as ESP32_3bCD48 (p4, c1, k120).
+1796488559: Received PUBLISH from ESP32_3bCD48 (d0, q1, r0, m20386, 'econode/1031/janela', ... (52 bytes))
+1796488559: Received DISCONNECT from ESP32_3bCD48
+1796488559: Client ESP32_3bCD48 [172.20.10.2:50188] disconnected.
+1796488617: New client connected from 172.20.10.2:58537 as ESP32_3bCD48 (p4, c1, k120).
+1796488617: Received PUBLISH from ESP32_3bCD48 (d0, q1, r0, m1713, 'econode/1031/janela', ... (52 bytes))
+1796488617: Received DISCONNECT from ESP32_3bCD48
+1796488617: Client ESP32_3bCD48 [172.20.10.2:58537] disconnected.
+1796488678: New client connected from 172.20.10.2:63385 as ESP32_3bCD48 (p4, c1, k120).
+1796488678: Received PUBLISH from ESP32_3bCD48 (d0, q1, r0, m36144, 'econode/1031/janela', ... (52 bytes))
+1796488678: Received DISCONNECT from ESP32_3bCD48
+1796488678: Client ESP32_3bCD48 [172.20.10.2:63385] disconnected.
+1796488738: New client connected from 172.20.10.2:59520 as ESP32_3bCD48 (p4, c1, k120).
+1796488738: Received PUBLISH from ESP32_3bCD48 (d0, q1, r0, m23829, 'econode/1031/janela', ... (52 bytes))
+1796488738: Received DISCONNECT from ESP32_3bCD48
+1796488738: Client ESP32_3bCD48 [172.20.10.2:59520] disconnected.
+# == gravação 2, FAST_RECONNECT 1 ==
+1796488994: New client connected from 172.20.10.2:59449 as ESP32_3bCD48 (p4, c1, k120).
+1796488994: Received PUBLISH from ESP32_3bCD48 (d0, q1, r0, m57603, 'econode/1031/janela', ... (52 bytes))
+1796488994: Received DISCONNECT from ESP32_3bCD48
+1796488994: Client ESP32_3bCD48 [172.20.10.2:59449] disconnected.
+1796489053: New client connected from 172.20.10.2:53183 as ESP32_3bCD48 (p4, c1, k120).
+1796489053: Received PUBLISH from ESP32_3bCD48 (d0, q1, r0, m18272, 'econode/1031/janela', ... (52 bytes))
+1796489053: Received DISCONNECT from ESP32_3bCD48
+1796489053: Client ESP32_3bCD48 [172.20.10.2:53183] disconnected.
+1796489113: New client connected from 172.20.10.2:52901 as ESP32_3bCD48 (p4, c1, k120).
+1796489113: Received PUBLISH from ESP32_3bCD48 (d0, q1, r0, m35413, 'econode/1031/janela', ... (52 bytes))
+1796489113: Received DISCONNECT from ESP32_3bCD48
+1796489113: Client ESP32_3bCD48 [172.20.10.2:52901] disconnected.
+1796489174: New client connected from 172.20.10.2:52229 as ESP32_3bCD48 (p4, c1, k120).
+1796489174: Received PUBLISH from ESP32_3bCD48 (d0, q1, r0, m3356, 'econode/1031/janela', ... (52 bytes))
+1796489174: Received DISCONNECT from ESP32_3bCD48
+1796489174: Client ESP32_3bCD48 [172.20.10.2:52229] disconnected.
+1796489234: New client connected from 172.20.10.2:56886 as ESP32_3bCD48 (p4, c1, k120).
+1796489234: Received PUBLISH from ESP32_3bCD48 (d0, q1, r0, m64011, 'econode/1031/janela', ... (52 bytes))
+1796489234: Received DISCONNECT from ESP32_3bCD48
+1796489234: Client ESP32_3bCD48 [172.20.10.2:56886] disconnected.

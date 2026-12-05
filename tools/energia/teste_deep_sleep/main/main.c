@@ -23,7 +23,9 @@
 #include "esp_sleep.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "esp_timer.h"
 #include "led_strip.h"
+#include "radio.h"
 
 #define PIN_SPI_SCLK 21
 #define PIN_SPI_MOSI 19
@@ -50,6 +52,15 @@
 /* LED_PRELOW 1: drive the data line low for 1 ms before the first frame. After a deep-sleep wake the
  * WS2812 otherwise reads the initial edge as an extra bit, and the frame lands shifted (G = 0x80). */
 #define LED_PRELOW 1
+
+/* RADIO_WINDOW 1: instead of staying awake AWAKE_MS without radio, each wake-up connects to Wi-Fi and
+ * publishes one MQTT message (radio.c), then sleeps so that a cycle lasts PERIOD_S (RNF8 scenario).
+ * The credentials come from config.json on the card, read on the first boot only.
+ * FAST_RECONNECT 1: from the second window on, connect to the remembered BSSID and channel (no scan). */
+#define RADIO_WINDOW 1
+#define FAST_RECONNECT 1
+#define PERIOD_S 60
+#define BROKER_URI "mqtt://172.20.10.3:1884" /* measurement broker, docs/energia.md */
 
 /* ST7735 commands */
 #define ST7735_DISPOFF 0x28
@@ -175,11 +186,30 @@ void app_main(void)
     gpio_set_level(PIN_TFT_LIT, 0);
 
     led_off();
+#if RADIO_WINDOW
+    if (!radio_have_credentials()) {
+        radio_load_credentials(); /* uses SPI2 and frees it, before the TFT is addressed */
+    }
+#endif
     tft_sleep();
 
+#if RADIO_WINDOW
+    ESP_LOGW(TAG, "cycle %" PRIu32 ": radio window, period %d s, FAST_RECONNECT %d", s_cycle, PERIOD_S,
+             FAST_RECONNECT);
+    if (radio_have_credentials()) {
+        radio_window(s_cycle, BROKER_URI, FAST_RECONNECT);
+    }
+    int64_t awake_ms = esp_timer_get_time() / 1000;
+    int64_t sleep_ms = (int64_t)PERIOD_S * 1000 - awake_ms;
+    if (sleep_ms < 1000) {
+        sleep_ms = 1000;
+    }
+#else
     ESP_LOGW(TAG, "cycle %" PRIu32 ": awake %d ms, then deep-sleep %d s, LIT %s, SD_CS_DRIVEN %d, LED_HOLD %d, RED_PROBE %d, LED_PRELOW %d",
              s_cycle, AWAKE_MS, SLEEP_S, hold_lit ? "held low" : "released", SD_CS_DRIVEN, LED_HOLD, RED_PROBE, LED_PRELOW);
     vTaskDelay(pdMS_TO_TICKS(AWAKE_MS));
+    int64_t sleep_ms = (int64_t)SLEEP_S * 1000;
+#endif
 
     /* Same state for the other control lines in every cycle: only LIT changes. */
     hold_level(PIN_TFT_CS, 1);  /* display deselected */
@@ -199,6 +229,6 @@ void app_main(void)
         gpio_config(&in); /* no pulls: the module's own pull-up decides */
     }
 
-    esp_sleep_enable_timer_wakeup((uint64_t)SLEEP_S * 1000000ULL);
+    esp_sleep_enable_timer_wakeup((uint64_t)sleep_ms * 1000ULL);
     esp_deep_sleep_start();
 }
