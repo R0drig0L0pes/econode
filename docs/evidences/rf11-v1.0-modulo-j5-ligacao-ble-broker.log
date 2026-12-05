@@ -1,0 +1,80 @@
+﻿1796405405: Received PUBLISH from econode-1031 (d0, q1, r0, m35694, 'econode/1031/telemetry', ... (135 bytes))
+1796405405: Sending PUBACK to econode-1031 (m35694, rc0)
+1796405413: Received PINGREQ from econode-1031
+1796405413: Sending PINGRESP to econode-1031
+1796405428: Received PINGREQ from econode-1031
+1796405428: Sending PINGRESP to econode-1031
+1796405444: Received PINGREQ from econode-1031
+1796405444: Sending PINGRESP to econode-1031
+1796405459: Received PINGREQ from econode-1031
+1796405459: Sending PINGRESP to econode-1031
+1796405465: Received PUBLISH from econode-1031 (d0, q1, r0, m26570, 'econode/1031/telemetry', ... (135 bytes))
+1796405465: Sending PUBACK to econode-1031 (m26570, rc0)
+1796405475: Received PINGREQ from econode-1031
+1796405475: Sending PINGRESP to econode-1031
+1796405491: Received PINGREQ from econode-1031
+1796405491: Sending PINGRESP to econode-1031
+1796405506: Received PINGREQ from econode-1031
+1796405506: Sending PINGRESP to econode-1031
+1796405522: Received PINGREQ from econode-1031
+1796405522: Sending PINGRESP to econode-1031
+1796405525: Received PUBLISH from econode-1031 (d0, q1, r0, m23640, 'econode/1031/telemetry', ... (135 bytes))
+1796405525: Sending PUBACK to econode-1031 (m23640, rc0)
+1796405538: Received PINGREQ from econode-1031
+1796405538: Sending PINGRESP to econode-1031
+1796405553: Received PINGREQ from econode-1031
+1796405553: Sending PINGRESP to econode-1031
+1796405569: Received PINGREQ from econode-1031
+1796405569: Sending PINGRESP to econode-1031
+1796405584: Received PINGREQ from econode-1031
+1796405584: Sending PINGRESP to econode-1031
+1796405585: Received PUBLISH from econode-1031 (d0, q1, r0, m19673, 'econode/1031/telemetry', ... (135 bytes))
+1796405585: Sending PUBACK to econode-1031 (m19673, rc0)
+1796405600: Received PINGREQ from econode-1031
+1796405600: Sending PINGRESP to econode-1031
+1796405616: Received PINGREQ from econode-1031
+1796405616: Sending PINGRESP to econode-1031
+1796405631: Received PINGREQ from econode-1031
+1796405631: Sending PINGRESP to econode-1031
+1796405645: Received PUBLISH from econode-1031 (d0, q1, r0, m45680, 'econode/1031/telemetry', ... (135 bytes))
+1796405645: Sending PUBACK to econode-1031 (m45680, rc0)
+1796405647: Received PINGREQ from econode-1031
+1796405647: Sending PINGRESP to econode-1031
+1796405662: Received PINGREQ from econode-1031
+1796405662: Sending PINGRESP to econode-1031
+1796405678: Received PINGREQ from econode-1031
+1796405678: Sending PINGRESP to econode-1031
+1796405693: Received PINGREQ from econode-1031
+1796405693: Sending PINGRESP to econode-1031
+1796405705: Received PUBLISH from econode-1031 (d0, q1, r0, m37535, 'econode/1031/telemetry', ... (135 bytes))
+1796405705: Sending PUBACK to econode-1031 (m37535, rc0)
+1796405709: Received PINGREQ from econode-1031
+1796405709: Sending PINGRESP to econode-1031
+1796405725: Received PINGREQ from econode-1031
+1796405725: Sending PINGRESP to econode-1031
+1796405741: Received PINGREQ from econode-1031
+1796405741: Sending PINGRESP to econode-1031
+1796405756: Received PINGREQ from econode-1031
+1796405756: Sending PINGRESP to econode-1031
+1796405765: Received PUBLISH from econode-1031 (d0, q1, r0, m9768, 'econode/1031/telemetry', ... (135 bytes))
+1796405765: Sending PUBACK to econode-1031 (m9768, rc0)
+1796405772: Received PINGREQ from econode-1031
+1796405772: Sending PINGRESP to econode-1031
+1796405787: Received PINGREQ from econode-1031
+1796405787: Sending PINGRESP to econode-1031
+1796405803: Received PINGREQ from econode-1031
+1796405803: Sending PINGRESP to econode-1031
+1796405818: Received PINGREQ from econode-1031
+1796405818: Sending PINGRESP to econode-1031
+1796405825: Received PUBLISH from econode-1031 (d0, q1, r0, m64088, 'econode/1031/telemetry', ... (135 bytes))
+1796405825: Sending PUBACK to econode-1031 (m64088, rc0)
+1796405834: Received PINGREQ from econode-1031
+1796405834: Sending PINGRESP to econode-1031
+1796405850: Received PINGREQ from econode-1031
+1796405850: Sending PINGRESP to econode-1031
+1796405865: Received PINGREQ from econode-1031
+1796405865: Sending PINGRESP to econode-1031
+1796405881: Received PINGREQ from econode-1031
+1796405881: Sending PINGRESP to econode-1031
+1796405885: Received PUBLISH from econode-1031 (d0, q1, r0, m25646, 'econode/1031/telemetry', ... (136 bytes))
+1796405885: Sending PUBACK to econode-1031 (m25646, rc0)

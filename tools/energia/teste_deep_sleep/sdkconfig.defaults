@@ -1,0 +1,5 @@
+CONFIG_IDF_TARGET="esp32c6"
+# Same flash size as the EcoNode firmware
+CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+# Quiet console: only the per-cycle line (warning level)
+CONFIG_LOG_DEFAULT_LEVEL_WARN=y

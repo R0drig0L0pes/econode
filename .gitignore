@@ -13,9 +13,12 @@ docs/origem.md
 docs/arquitetura/
 docs/ble.md
 docs/demo.md
-docs/energia.md
 docs/testes.md
-tools/
+tools/*
+# Energy analysis tools are delivered: they reproduce the RF11/RNF8 evidence from the .ppk2 recordings.
+!tools/energia/
+
+__pycache__/
 
 # Test builds (power-cut test etc.)
 build-*/
