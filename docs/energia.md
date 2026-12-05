@@ -25,6 +25,44 @@ Decisão e alternativas: [ADR 0011](adr/0011-estrategia-energia.md).
 Verificado no código do ESP-IDF 6.1: nenhum driver usado segura um *PM lock* fora das transações
 (SPI, I²C, ADC; o `led_strip` ativa o RMT só durante cada atualização), por isso nada impede o sono.
 
+## Interfaces de gestão de energia usadas (ESP-IDF 6.1)
+
+A especificação v2.0 (secção 5) pede que se identifiquem as interfaces efetivamente usadas, porque o
+ESP-IDF 6.0 reviu as de baixo consumo. Lista verificada no código e nos cabeçalhos do ESP-IDF 6.1
+instalado (`esp_sleep.h`, `driver/gpio.h`).
+
+**Firmware do EcoNode.** O sono é todo automático; o firmware não chama nenhuma função `esp_sleep_*`.
+
+| Interface | Onde | Para quê |
+|---|---|---|
+| `esp_pm_configure()` com `esp_pm_config_t` (`max_freq_mhz`, `min_freq_mhz`, `light_sleep_enable`) | `power.c` | DFS e light-sleep automático |
+| `CONFIG_PM_ENABLE`, `CONFIG_FREERTOS_USE_TICKLESS_IDLE`, `CONFIG_PM_POWER_DOWN_CPU_IN_LIGHT_SLEEP`, `CONFIG_PM_SLP_IRAM_OPT`, `CONFIG_PM_RTOS_IDLE_OPT` | `sdkconfig.defaults` | ativam e afinam o light-sleep automático |
+| `CONFIG_BT_LE_SLEEP_ENABLE`, `CONFIG_ESP_PHY_MAC_BB_PD` | `sdkconfig.defaults` | o rádio BLE dorme entre eventos |
+| `esp_wifi_set_ps(WIFI_PS_MAX_MODEM)` e `wifi_config_t.sta.listen_interval` | `telemetry.c` | modem sleep do Wi-Fi |
+| `gpio_sleep_sel_dis()` | `board.c` | mantém a configuração dos pinos do ecrã, do cartão e do LED durante o light-sleep |
+| `ledc_channel_config_t.sleep_mode = LEDC_SLEEP_MODE_KEEP_ALIVE` (recurso: `LEDC_SLEEP_MODE_NO_ALIVE_NO_PD`) | `backlight.c` | PWM da retroiluminação a funcionar durante o light-sleep |
+
+**Programa de teste de deep-sleep** (`tools/energia/teste_deep_sleep`):
+
+| Interface | Para quê |
+|---|---|
+| `esp_sleep_enable_timer_wakeup()` | despertar por temporizador |
+| `esp_deep_sleep_start()` | entrar em deep-sleep |
+| `gpio_hold_en()` / `gpio_hold_dis()` | manter o nível dos pinos do ecrã e do cartão durante o deep-sleep |
+
+**O que mudou no ESP-IDF 6.0** (guia de migração `release-6.x/6.0/system`) e não é usado:
+- `esp_sleep_get_wakeup_cause()`, que devolvia uma só causa, está marcada como obsoleta. A
+  substituta é `esp_sleep_get_wakeup_causes()`, que devolve um mapa de bits com todas as causas
+  simultâneas (testar com `causes & BIT(ESP_SLEEP_WAKEUP_TIMER)`, por exemplo).
+- `esp_deep_sleep_enable_gpio_wakeup()` e `gpio_deep_sleep_wakeup_enable()` foram removidas. As
+  substitutas, `esp_sleep_enable_gpio_wakeup_on_hp_periph_powerdown()` e
+  `gpio_wakeup_enable_on_hp_periph_powerdown_sleep()`, servem tanto o deep-sleep como o light-sleep
+  com o domínio de periféricos desligado. Só aceitam pinos com função RTC.
+
+Muitos exemplos e tutoriais anteriores ao 6.0 usam as interfaces
+antigas. Se o firmware da v2.0 passar a usar deep-sleep (RNF8), esta tabela é atualizada com as
+interfaces escolhidas no ADR correspondente.
+
 ## Porque não deep-sleep
 
 Valores de referência do lab 7 (Tabela 3): Q_ls = 95,81 µC por wake-up de light-sleep,

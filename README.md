@@ -68,8 +68,9 @@ Consumidores
 
 Outras pastas
 - main: ordem de arranque
-- docs/adr: registos de decisão de arquitetura (0001 a 0018)
+- docs/adr: registos de decisão de arquitetura (0001 a 0021)
 - docs/analise-impacto.md: análise de impacto da especificação v2.0
+- docs/energia.md: estratégia de consumo, interfaces de gestão de energia usadas e medições com o PPK2
 - docs/evidences: evidências dos testes
 - sdcard: config.json de exemplo
 
@@ -109,7 +110,7 @@ requisitos alterados substituem os correspondentes da v1.0):
 | RF15 | coaps:// com DTLS e PSK | validado | rf15-coaps-psk.log |
 | RF16 | Comparação medida entre transportes | não iniciado |  |
 | RF17 | Nenhuma leitura perdida, entrega por ordem | validado | rf17-rf5-rf4-fila.log |
-| RF18 | Leituras pendentes no TFT e na telemetria | em curso (telemetria validada; falta o ecrã) | rf12-rf17-coap-falha.log |
+| RF18 | Leituras pendentes no TFT e na telemetria | validado | rf18-ecra-pendentes.mp4, rf18-ecra-pendentes.log, rf12-rf17-coap-falha.log |
 | RF19 | Battery Service BLE e nível na telemetria | validado | rf19-rf9-ble.txt, rf19-bateria-mqtt.log |
 | RF4' | Registos com hora UTC e seq; cartão como fila persistente | validado | rf17-rf5-rf4-fila.log |
 | RF5' | Entrega só após confirmação (PUBACK, ACK CoAP) | validado | rf17-rf5-rf4-fila.log, rf13-rf5-transporte.log, rf12-rf5-coap.log |

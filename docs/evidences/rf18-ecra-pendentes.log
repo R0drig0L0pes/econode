@@ -1,0 +1,46 @@
+# RF18: número de leituras por confirmar no ecrã TFT e na telemetria, 05/12/2026.
+# Vídeo: rf18-ecra-pendentes.mp4 (57 s, começa ~14:46:59). Firmware semana-6-1-gc756a03 (código atual).
+# Teste: broker MQTT de medição (mqtt://172.20.10.3:1884) parado durante ~46 s, com período de 5 s (config/set).
+# Resultado no ecrã: "f:N" a amarelo no cabeçalho, a subir de f:1 (t=5 s) a f:9 (t=45 s); desaparece com a
+# entrega (t=50 s) e a barra volta a NET:OK.
+# Resultado no broker: seq 9508..9516 (9 leituras) adquiridas sem broker e entregues por ordem às 14:47:46, sem
+# falhas nem duplicados; o campo "pending" de cada uma (1..9) é o número por confirmar no momento da aquisição,
+# incluindo a própria; f:9 no ecrã = 9 pendentes. Depois: pending 1 (só a leitura em envio).
+# Horas: relógio do PC. No fim o período foi reposto a 60 s.
+
+## Telemetria recebida (cliente MQTT no PC, econode/1031/#)
+14:46:41.842 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":9504,"boot":44,"ts":1796482001914,"synced":1,"uptime_ms":555414,"temp_c":17.26,"hum_pct":59.60,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+14:46:46.856 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":9505,"boot":44,"ts":1796482006914,"synced":1,"uptime_ms":560413,"temp_c":17.27,"hum_pct":59.59,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+14:46:51.872 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":9506,"boot":44,"ts":1796482011914,"synced":1,"uptime_ms":565413,"temp_c":17.29,"hum_pct":59.63,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+14:46:56.888 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":9507,"boot":44,"ts":1796482016914,"synced":1,"uptime_ms":570413,"temp_c":17.29,"hum_pct":59.61,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+14:47:00.731 # subscriber disconnected rc=Unspecified error
+14:47:46.111 # subscriber connected rc=Success
+14:47:46.257 econode/1031/status retain=False online
+14:47:46.272 econode/1031/config retain=False {"config_version":1,"node_id":1031,"period_s":5,"uri_scheme":"mqtt://","wifi_configured":true,"psk_configured":false,"trial":false,"last_change":{"source":"mqtt","result":"applied","detail":""}}
+14:47:46.343 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":9508,"boot":44,"ts":1796482021914,"synced":1,"uptime_ms":575413,"temp_c":17.28,"hum_pct":59.66,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+14:47:46.343 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":9509,"boot":44,"ts":1796482026914,"synced":1,"uptime_ms":580413,"temp_c":17.28,"hum_pct":59.62,"status":0,"dropped":0,"pending":2,"lost":0,"battery":100}
+14:47:46.343 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":9510,"boot":44,"ts":1796482031914,"synced":1,"uptime_ms":585413,"temp_c":17.26,"hum_pct":59.53,"status":0,"dropped":0,"pending":3,"lost":0,"battery":100}
+14:47:46.343 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":9511,"boot":44,"ts":1796482036914,"synced":1,"uptime_ms":590413,"temp_c":17.27,"hum_pct":59.52,"status":0,"dropped":0,"pending":4,"lost":0,"battery":100}
+14:47:46.343 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":9512,"boot":44,"ts":1796482041915,"synced":1,"uptime_ms":595413,"temp_c":17.25,"hum_pct":59.52,"status":0,"dropped":0,"pending":5,"lost":0,"battery":100}
+14:47:46.343 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":9513,"boot":44,"ts":1796482046915,"synced":1,"uptime_ms":600413,"temp_c":17.24,"hum_pct":59.53,"status":0,"dropped":0,"pending":6,"lost":0,"battery":100}
+14:47:46.352 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":9514,"boot":44,"ts":1796482051915,"synced":1,"uptime_ms":605413,"temp_c":17.25,"hum_pct":59.49,"status":0,"dropped":0,"pending":7,"lost":0,"battery":100}
+14:47:46.352 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":9515,"boot":44,"ts":1796482056916,"synced":1,"uptime_ms":610413,"temp_c":17.25,"hum_pct":59.47,"status":0,"dropped":0,"pending":8,"lost":0,"battery":100}
+14:47:46.368 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":9516,"boot":44,"ts":1796482061915,"synced":1,"uptime_ms":615413,"temp_c":17.24,"hum_pct":59.46,"status":0,"dropped":0,"pending":9,"lost":0,"battery":100}
+14:47:46.855 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":9517,"boot":44,"ts":1796482066915,"synced":1,"uptime_ms":620413,"temp_c":17.25,"hum_pct":59.43,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+14:47:51.873 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":9518,"boot":44,"ts":1796482071915,"synced":1,"uptime_ms":625413,"temp_c":17.25,"hum_pct":59.49,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+14:47:56.830 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":9519,"boot":44,"ts":1796482076915,"synced":1,"uptime_ms":630413,"temp_c":17.23,"hum_pct":59.39,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+14:48:01.844 econode/1031/telemetry retain=False {"format_version":2,"node_id":1031,"seq":9520,"boot":44,"ts":1796482081915,"synced":1,"uptime_ms":635413,"temp_c":17.23,"hum_pct":59.43,"status":0,"dropped":0,"pending":1,"lost":0,"battery":100}
+
+## Consola da placa durante a falha
+14:47:01.652 E (513268) transport_base: tcp_read error, errno=Connection reset by peer
+14:47:01.652 E (513268) mqtt_client: esp_mqtt_handle_transport_read_error: transport_read() error: errno=5
+14:47:01.652 W (513278) mqtt: transport error: esp-tls 0x0, errno 5
+14:47:01.652 E (513278) mqtt_client: mqtt_process_receive: mqtt_message_receive() returned -2
+14:47:17.736 E (528298) esp-tls: [sock=54] select() timeout
+14:47:17.736 E (528298) transport_base: Failed to open a new connection: 32774
+14:47:17.736 E (528298) mqtt_client: Error transport connect
+14:47:17.736 W (528298) mqtt: transport error: esp-tls 0x8006, errno 0
+14:47:34.848 E (543308) esp-tls: [sock=54] select() timeout
+14:47:34.848 E (543308) transport_base: Failed to open a new connection: 32774
+14:47:34.848 E (543308) mqtt_client: Error transport connect
+14:47:34.848 W (543308) mqtt: transport error: esp-tls 0x8006, errno 0
