@@ -118,6 +118,9 @@ allow_anonymous true
 persistence false
 log_type all
 connection_messages true
+# ws:// para o RF16 (comparação entre transportes)
+listener 8084 0.0.0.0
+protocol websockets
 ```
 
 ### Resultado
