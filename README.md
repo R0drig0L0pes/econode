@@ -145,7 +145,7 @@ As entradas anteriores não se alteram.
   correções no firmware a partir dos testes (components/storage, components/display,
   components/datalog, components/board, components/ble, components/sensor).
 
-**Decisões tomadas.** ADR 0001 a 0015 em docs/adr/, em particular: dimensionamento do Message
+**Decisões tomadas.** ADR 0001 a 0022 em docs/adr/, em particular: dimensionamento do Message
 Buffer (0002), dispatcher com uma fila por consumidor (0003), um único cliente MQTT para mqtt:// e
 ws:// (0007), backlog no cartão (0008), segurança BLE com Passkey Entry (0009), light-sleep
 automático sem deep-sleep (0011) e tarefas acordadas só por eventos (0015). Decisões tiradas dos
