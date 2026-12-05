@@ -95,7 +95,7 @@ Testes no hardware a 15/11, 21/11, 26/11, 03/12, 04/12 e 05/12; as evidências e
 | RNF1 | Distribuição por tarefas, sem bloqueio mútuo | validado | rf4-rnf1-consola.log, rf18-ecra-pendentes.log, rnf7-dependencias.md |
 | RNF2 | Tolerância a falhas de rede | validado | rf5-rnf2-mqtt.log |
 | RNF3 | Tempo de resposta adequado | validado | rnf3-tempos-resposta.md |
-| RNF4 | Interface simples e intuitiva | em curso |  |
+| RNF4 | Interface simples e intuitiva | validado | rnf4-interface.md (teste com um utilizador), rnf4-ecra-arranque.jpg, rnf4-ecra-provisionamento.jpg |
 | RNF5 | Parâmetros alteráveis sem recompilação | validado | rf7-config-mqtt.log, rf13-rf5-transporte.log |
 | RNF6 | Práticas de segurança | validado | rf8-ble.txt, rf9-rf10-consola.log, rnf6-uri-mascarado.txt, rf4-cartao.txt (ops.log sem credenciais) |
 | RNF7 | Interfaces públicas e independência entre módulos | validado | rnf7-dependencias.md |
@@ -412,8 +412,9 @@ RF14, RF15, RF18, RNF6', RNF8
 - RF3 (components/status): o provisionamento (azul) passa à frente do erro de rede (vermelho) (ADR 0022).
 - RF4: readings.csv e ops.log copiados do cartão e cruzados com os registos MQTT pelo seq e com o teste
   de provisionamento; o ops.log não tem credenciais (rf4-cartao.txt).
-- RNF4: descrição da interface (ecrã, LED, potenciómetro, BLE) com o código e as gravações; faltam as
-  fotografias dos ecrãs de arranque e de provisionamento e um teste com um utilizador.
+- RNF4: descrição da interface (ecrã, LED, potenciómetro, BLE) com o código e as gravações,
+  fotografias dos ecrãs de arranque e de provisionamento e teste com um colega que não conhecia o nó
+  (cinco tarefas, feitas sem ajuda).
 - RNF8, com um programa de teste separado do firmware (tools/energia/teste_deep_sleep): patamar da placa
   em deep-sleep de 3,5 mA, depois de corrigida a causa de um degrau de ~5 mA (rnf8-degrau-led.md), e uma
   janela de rádio por minuto (Wi-Fi, uma mensagem MQTT QoS 1, deep-sleep) com 4,97 mA de média
@@ -435,8 +436,7 @@ deve ligar por BLE (ADR 0022). Para o RNF8: a linha de dados do LED fica em baix
 mensagem depois de cada acordar, e a placa religa ao ponto de acesso e ao canal guardados, sem procurar
 redes; em deep-sleep o BLE não anuncia, diferença de cenário em relação à referência da v1.0.
 
-**Estado dos requisitos no fim da semana.** Validados: RF1 a RF11 e RNF1, RNF2, RNF3, RNF5, RNF6 e
-RNF7. Em curso: RNF4. v2.0: validados RF4', RF5', RF7', RF9', RF12, RF13, RF14, RF15, RF17, RF18, RF19 e
+**Estado dos requisitos no fim da semana.** Validados: RF1 a RF11 e RNF1 a RNF7. v2.0: validados RF4', RF5', RF7', RF9', RF12, RF13, RF14, RF15, RF17, RF18, RF19 e
 RNF6'; em curso RNF8; não iniciado RF16 (tabelas acima).
 
 **Dificuldades.**
@@ -509,4 +509,4 @@ aos testes no hardware e na documentação.
 **Trabalho previsto para a semana seguinte.** RNF8 no firmware v2 (deep-sleep, correção do LED,
 religar ao ponto de acesso guardado, leitura do sensor e escrita no cartão em cada janela) e medição de
 300 s no cenário da referência, com o ADR da diferença no BLE. Comparação medida entre transportes com
-a janela de rádio (RF16). Fotografias dos ecrãs e teste com um utilizador (RNF4).
+a janela de rádio (RF16).
