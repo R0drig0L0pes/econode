@@ -1,0 +1,65 @@
+RF4 - registo de leituras e log de operações no cartão microSD, 05/12/2026
+
+Recolha: placa desligada da alimentação, cartão lido num PC. Na raiz estavam readings.csv, ops.log,
+backlog.txt, backlog.idx e config.json. Copiados sem alterações só readings.csv e ops.log (o config.json
+tem a palavra-passe do Wi-Fi e não foi copiado). Os ficheiros completos não estão no repositório; ficam
+aqui as somas SHA-256 das cópias:
+
+  0362070f12e25a338329bfe34d78dbbfcf16bafb3968f55fb7c235dfe925153e  readings.csv  (10629 linhas, 437424 bytes)
+  688ead92db08b596025bf4bf2dcb919e0c691b8a13c4d719cc52e030baf8f268  ops.log       (937 linhas, 50426 bytes)
+
+Formatos (components/datalog/datalog.c e components/oplog/):
+  readings.csv  format_version,seq,epoch_ms,uptime_ms,temp_c,hum_pct,status,dropped
+  ops.log       format_version;epoch_ms;uptime_ms;level;module;message
+
+== 1. Leituras: cruzamento com as mensagens MQTT pelo seq ==
+
+Mesmas três leituras, recebidas pelo broker (docs/evidences/rf18-ecra-pendentes.log) e gravadas no
+cartão (readings.csv). seq, uptime_ms, temperatura e humidade coincidem; o ts difere no máximo 1 ms
+(arredondamento de us para ms):
+
+  MQTT    {"seq":9504,...,"ts":1796482001914,"uptime_ms":555414,"temp_c":17.26,"hum_pct":59.60,...}
+  cartão  1,9504,1796482001915,555414,17.26,59.60,0,0
+
+  MQTT    {"seq":9510,...,"ts":1796482031914,"uptime_ms":585413,"temp_c":17.26,"hum_pct":59.53,...}
+  cartão  1,9510,1796482031914,585413,17.26,59.53,0,0
+
+  MQTT    {"seq":9520,...,"ts":1796482081915,"uptime_ms":635413,"temp_c":17.23,"hum_pct":59.43,...}
+  cartão  1,9520,1796482081915,635413,17.23,59.43,0,0
+
+Últimas linhas antes de desligar a placa (15:29:45 e 15:30:45) e primeira depois de voltar a ligar:
+
+  1,9790,1796484585803,1454022,17.13,58.76,0,0
+  1,9791,1796484645808,1514022,17.14,58.65,0,0
+  1,9856,0,992,17.08,58.78,0,0
+
+O seq salta de 9791 para 9856 no arranque: o seq é reservado na NVS em blocos de 64
+(components/sensor/sensor.c, SEQ_BLOCK) e um reinício salta o resto do bloco, sem repetir números.
+epoch_ms = 0 na primeira leitura porque o relógio ainda não está sincronizado (status 0, leitura válida).
+
+== 2. Log de operações: cruzamento com o teste de provisionamento do RF3 ==
+
+O teste 2 de docs/evidences/rf3-led-estado.log regista a entrada em provisionamento às 15:09:24 e a saída
+às 15:11:03. No ops.log (epoch_ms convertido para hora local):
+
+  1;1796483314088;182249;W;telemetry;server disconnected                                            15:08:34
+  1;1796483364515;232750;W;telemetry;wifi authentication keeps failing (reason 2): provisioning     15:09:24
+  1;1796483463109;331394;I;telemetry;wifi connected, IP 172.20.10.2                                 15:11:03
+  1;1796483465006;333291;I;telemetry;server connected (MQTT)                                        15:11:05
+
+== 3. Sem credenciais no ops.log (RNF6) ==
+
+  grep -niE 'pass|psk|ssid|pwd|secret|://[^ ]*@|token|key' ops.log   -> 0 linhas
+
+Nenhuma palavra-passe, SSID, PSK nem URI com utilizador aparece no log de operações.
+
+== Observações ==
+
+- readings.csv não tem a linha de cabeçalho: a primeira linha já é uma leitura (seq 15). O cabeçalho só
+  é escrito quando o ficheiro é criado (storage_append_line); este ficheiro foi criado por uma versão
+  anterior do firmware. ops.log tem o cabeçalho.
+- Nas linhas antigas, gravadas antes de o seq passar a ser contínuo entre arranques, o seq volta a 0 em
+  cada arranque. Há também dois saltos de 16 seq sem reinício (166 -> 182 e 154 -> 170), com relógio
+  por sincronizar; a causa não foi determinada.
+- 7 linhas com status 1 (sensor em erro) e campos de temperatura e humidade vazios, seguidas (linhas
+  10155 a 10161, de 04/12 15:47:48 em diante, uma por minuto): a falha do sensor também fica registada.

@@ -83,7 +83,7 @@ Testes no hardware a 15/11, 21/11 e 26/11; as evidências estão em docs/evidenc
 | RF1 | Aquisição periódica DHT20 | validado | rf1-periodo-mqtt.log |
 | RF2 | Visualização no TFT | validado | rf18-ecra-pendentes.mp4 |
 | RF3 | Indicação de estado no LED RGB | validado | rf3-led-estado.mp4, rf3-led-estado.log (azul: registo da consola; demonstrado na defesa) |
-| RF4 | Registo de leituras e log no microSD | funcional |  |
+| RF4 | Registo de leituras e log no microSD | validado | rf4-cartao.txt (cruzado com rf18-ecra-pendentes.log e rf3-led-estado.log) |
 | RF5 | Publicação para servidor de telemetria | validado | rf5-rnf2-mqtt.log, rf5-last-will.log, rf13-rf5-transporte.log |
 | RF6 | Brilho do ecrã por potenciómetro | validado | rf6-potenciometro.mp4 |
 | RF7 | Configuração a partir de JSON | validado | arranque-consola.log |
@@ -96,7 +96,7 @@ Testes no hardware a 15/11, 21/11 e 26/11; as evidências estão em docs/evidenc
 | RNF3 | Tempo de resposta adequado | validado | rnf3-tempos-resposta.md |
 | RNF4 | Interface simples e intuitiva | em curso |  |
 | RNF5 | Parâmetros alteráveis sem recompilação | validado | rf7-config-mqtt.log, rf13-rf5-transporte.log |
-| RNF6 | Práticas de segurança | validado | rf8-ble.txt, rf9-rf10-consola.log, rnf6-uri-mascarado.txt |
+| RNF6 | Práticas de segurança | validado | rf8-ble.txt, rf9-rf10-consola.log, rnf6-uri-mascarado.txt, rf4-cartao.txt (ops.log sem credenciais) |
 | RNF7 | Interfaces públicas e independência entre módulos | validado | rnf7-dependencias.md |
 
 Requisitos da especificação v2.0 (a tabela acima regista o estado da v1.0, tag v1.0; os
