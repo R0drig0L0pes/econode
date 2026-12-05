@@ -34,12 +34,16 @@ typedef enum { LED_GREEN, LED_YELLOW, LED_BLUE, LED_RED } led_colour_t;
 
 static led_colour_t pick_colour(const status_t *st, bool tx)
 {
-    bool error = !st->sensor_ok || !st->sd_ok || st->net_fault;
-    if (error) {
+    /* Provisioning outranks a network fault: the fault is the consequence of the missing or
+     * wrong credentials, and blue is what tells the operator to connect over BLE (RF3, RF10). */
+    if (!st->sensor_ok || !st->sd_ok) {
         return LED_RED;
     }
     if (st->provisioning) {
         return LED_BLUE;
+    }
+    if (st->net_fault) {
+        return LED_RED;
     }
     return tx ? LED_YELLOW : LED_GREEN;
 }

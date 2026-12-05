@@ -68,7 +68,7 @@ Consumidores
 
 Outras pastas
 - main: ordem de arranque
-- docs/adr: registos de decisão de arquitetura (0001 a 0021)
+- docs/adr: registos de decisão de arquitetura (0001 a 0022)
 - docs/analise-impacto.md: análise de impacto da especificação v2.0
 - docs/energia.md: estratégia de consumo, interfaces de gestão de energia usadas e medições com o PPK2
 - docs/evidences: evidências dos testes
@@ -81,8 +81,8 @@ Testes no hardware a 15/11, 21/11 e 26/11; as evidências estão em docs/evidenc
 | Req. | Descrição abreviada | Estado | Evidência de validação |
 |---|---|---|---|
 | RF1 | Aquisição periódica DHT20 | validado | rf1-periodo-mqtt.log |
-| RF2 | Visualização no TFT | funcional |  |
-| RF3 | Indicação de estado no LED RGB | em curso |  |
+| RF2 | Visualização no TFT | validado | rf18-ecra-pendentes.mp4 |
+| RF3 | Indicação de estado no LED RGB | validado | rf3-led-estado.mp4, rf3-led-estado.log (azul: registo da consola; demonstrado na defesa) |
 | RF4 | Registo de leituras e log no microSD | funcional |  |
 | RF5 | Publicação para servidor de telemetria | validado | rf5-rnf2-mqtt.log, rf5-last-will.log, rf13-rf5-transporte.log |
 | RF6 | Brilho do ecrã por potenciómetro | validado | rf6-potenciometro.mp4 |
@@ -90,14 +90,14 @@ Testes no hardware a 15/11, 21/11 e 26/11; as evidências estão em docs/evidenc
 | RF8 | GATT Environmental Sensing Service | validado | rf8-ble.txt |
 | RF9 | Serviço GATT proprietário de configuração | validado | rf8-ble.txt, rf9-rf10-consola.log |
 | RF10 | Provisionamento em campo por BLE | validado | rf9-rf10-consola.log, rf1-rf10-mqtt.log |
-| RF11 | Estratégia de redução de consumo | em curso |  |
-| RNF1 | Distribuição por tarefas, sem bloqueio mútuo | em curso |  |
+| RF11 | Estratégia de redução de consumo | validado | rf11-v1.0-placa-5v.md (estratégia em docs/energia.md e ADR 0011) |
+| RNF1 | Distribuição por tarefas, sem bloqueio mútuo | validado | rf4-rnf1-consola.log, rf18-ecra-pendentes.log, rnf7-dependencias.md |
 | RNF2 | Tolerância a falhas de rede | validado | rf5-rnf2-mqtt.log |
-| RNF3 | Tempo de resposta adequado | em curso |  |
+| RNF3 | Tempo de resposta adequado | validado | rnf3-tempos-resposta.md |
 | RNF4 | Interface simples e intuitiva | em curso |  |
-| RNF5 | Parâmetros alteráveis sem recompilação | funcional |  |
-| RNF6 | Práticas de segurança | funcional |  |
-| RNF7 | Interfaces públicas e independência entre módulos | funcional |  |
+| RNF5 | Parâmetros alteráveis sem recompilação | validado | rf7-config-mqtt.log, rf13-rf5-transporte.log |
+| RNF6 | Práticas de segurança | validado | rf8-ble.txt, rf9-rf10-consola.log, rnf6-uri-mascarado.txt |
+| RNF7 | Interfaces públicas e independência entre módulos | validado | rnf7-dependencias.md |
 
 Requisitos da especificação v2.0 (a tabela acima regista o estado da v1.0, tag v1.0; os
 requisitos alterados substituem os correspondentes da v1.0):

@@ -1,0 +1,56 @@
+# RF3: cores do LED RGB da placa (GPIO 8), 05/12/2026. Período de 5 s durante os testes.
+# Vídeo: rf3-led-estado.mp4 (teste 1). Prioridade das cores: ADR 0022 (substitui a do ADR 0010).
+#
+# Teste 1, broker MQTT parado e arrancado de novo (firmware semana-6-1-gc756a03):
+#   até 15:01:15 verde, com um piscar amarelo de 0,2 s a cada leitura enviada (5 s);
+#   15:01:15 broker parado; 15:01:49 3.ª falha seguida de ligação -> vermelho;
+#   15:02:04 broker de volta, fila de 10 leituras enviada -> verde, com o amarelo a cada envio.
+#   Observado no vídeo e confirmado pelo grupo.
+#
+# Teste 2, provisionamento (firmware com a prioridade do ADR 0022): palavra-passe do hotspot mudada no
+# telemóvel e reposta depois.
+#   15:08:34 Wi-Fi perdido; 15:08:36..15:09:24 cinco falhas de autenticação (motivo 2) -> azul a partir de
+#   15:09:24 (a entrada em provisionamento é registada no ops.log, não na consola);
+#   15:11:03 palavra-passe reposta, IP obtido -> sai do provisionamento -> verde.
+#   Azul observado pelo grupo; sem vídeo (será demonstrado na defesa).
+
+## Teste 1: consola da placa
+15:01:15.713 E (1280798) transport_base: tcp_read error, errno=Connection reset by peer
+15:01:15.713 E (1280798) mqtt_client: esp_mqtt_handle_transport_read_error: transport_read() error: errno=5
+15:01:15.713 W (1280808) mqtt: transport error: esp-tls 0x0, errno 5
+15:01:15.713 E (1280808) mqtt_client: mqtt_process_receive: mqtt_message_receive() returned -2
+15:01:31.893 E (1295828) esp-tls: [sock=54] select() timeout
+15:01:31.893 E (1295828) transport_base: Failed to open a new connection: 32774
+15:01:31.895 E (1295828) mqtt_client: Error transport connect
+15:01:31.895 W (1295828) mqtt: transport error: esp-tls 0x8006, errno 0
+15:01:49.045 E (1310838) esp-tls: [sock=54] select() timeout
+15:01:49.045 E (1310838) transport_base: Failed to open a new connection: 32774
+15:01:49.045 E (1310838) mqtt_client: Error transport connect
+15:01:49.045 W (1310838) mqtt: transport error: esp-tls 0x8006, errno 0
+
+## Teste 1: broker (mosquitto -v)
+15:02:04 mosquitto version 2.1.4 starting
+15:02:04 New client connected from 172.20.10.2:62345 as econode-1031 (p4, c1, k30).
+15:02:04 Received PUBLISH from econode-1031 (d0, q1, r1, m44513, 'econode/1031/status', ... (6 bytes))
+15:02:04 Received PUBLISH from econode-1031 (d0, q1, r1, m26247, 'econode/1031/config', ... (194 bytes))
+15:02:04 Received PUBLISH from econode-1031 (d0, q1, r0, m62727, 'econode/1031/telemetry', ... (195 bytes))
+15:02:04 Received PUBLISH from econode-1031 (d0, q1, r0, m43464, 'econode/1031/telemetry', ... (195 bytes))
+15:02:04 Received PUBLISH from econode-1031 (d0, q1, r0, m47856, 'econode/1031/telemetry', ... (195 bytes))
+15:02:04 Received PUBLISH from econode-1031 (d0, q1, r0, m3848, 'econode/1031/telemetry', ... (195 bytes))
+15:02:04 Received PUBLISH from econode-1031 (d0, q1, r0, m10662, 'econode/1031/telemetry', ... (195 bytes))
+15:02:04 Received PUBLISH from econode-1031 (d0, q1, r0, m44775, 'econode/1031/telemetry', ... (195 bytes))
+15:02:04 Received PUBLISH from econode-1031 (d0, q1, r0, m56562, 'econode/1031/telemetry', ... (195 bytes))
+15:02:04 Received PUBLISH from econode-1031 (d0, q1, r0, m44448, 'econode/1031/telemetry', ... (195 bytes))
+15:02:05 Received PUBLISH from econode-1031 (d0, q1, r0, m10596, 'econode/1031/telemetry', ... (195 bytes))
+15:02:05 Received PUBLISH from econode-1031 (d0, q1, r0, m20408, 'econode/1031/telemetry', ... (196 bytes))
+
+## Teste 2: consola da placa
+15:08:34.429 W (164008) telemetry: wifi disconnected (reason 200), retry in 1 s
+15:08:36.445 W (165858) telemetry: wifi disconnected (reason 2), retry in 2 s
+15:08:43.489 W (172478) telemetry: wifi disconnected (reason 2), retry in 4 s
+15:08:51.565 W (181058) telemetry: wifi disconnected (reason 2), retry in 8 s
+15:09:04.658 W (193478) telemetry: wifi disconnected (reason 2), retry in 16 s
+15:09:24.862 W (213708) telemetry: wifi disconnected (reason 2), retry in 32 s
+15:10:01.218 W (248778) telemetry: wifi disconnected (reason 2), retry in 60 s
+15:11:03.802 I (307638) esp_netif_handlers: sta ip: 172.20.10.2, mask: 255.255.255.240, gw: 172.20.10.1
+15:11:03.802 I (307638) telemetry: got IP 172.20.10.2
