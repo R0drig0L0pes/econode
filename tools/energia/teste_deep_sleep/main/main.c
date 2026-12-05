@@ -19,6 +19,7 @@
 #include "driver/spi_master.h"
 #include "esp_attr.h"
 #include "esp_log.h"
+#include "esp_rom_sys.h"
 #include "esp_sleep.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -37,6 +38,18 @@
 #define SLEEP_S 20
 /* 1: odd cycles hold LIT low, even cycles release it. 0: LIT held low in every cycle. */
 #define LIT_ALTERNATE 0
+/* Variants to find the extra ~5-6 mA seen from the second cycle on (0 = as measured on 04/12):
+ * SD_CS_DRIVEN 1: SD CS driven high from boot, so the card never sees the TFT traffic.
+ * LED_HOLD 1:     WS2812 data line (GPIO8) driven low right after the LED is cleared and held low
+ *                 during deep-sleep, instead of floating.
+ * RED_PROBE 1:    before clearing, show red for 1 s: tells whether the data still reaches the LED
+ *                 after a deep-sleep wake (red, then off) or not (the LED keeps its colour). */
+#define SD_CS_DRIVEN 0
+#define LED_HOLD 0
+#define RED_PROBE 0
+/* LED_PRELOW 1: drive the data line low for 1 ms before the first frame. After a deep-sleep wake the
+ * WS2812 otherwise reads the initial edge as an extra bit, and the frame lands shifted (G = 0x80). */
+#define LED_PRELOW 1
 
 /* ST7735 commands */
 #define ST7735_DISPOFF 0x28
@@ -50,10 +63,37 @@ static void led_off(void)
     led_strip_handle_t strip;
     led_strip_config_t cfg = {.strip_gpio_num = PIN_LED, .max_leds = 1};
     led_strip_rmt_config_t rmt = {.resolution_hz = 10 * 1000 * 1000};
-    if (led_strip_new_rmt_device(&cfg, &rmt, &strip) == ESP_OK) {
-        led_strip_clear(strip); /* sends black: the WS2812 keeps only its idle current */
-        led_strip_del(strip);
+#if LED_PRELOW
+    gpio_config_t low = {.pin_bit_mask = 1ULL << PIN_LED, .mode = GPIO_MODE_OUTPUT};
+    gpio_config(&low);
+    gpio_set_level(PIN_LED, 0);
+    esp_rom_delay_us(1000); /* WS2812 reset: >= 280 us low before a frame */
+#endif
+    esp_err_t err = led_strip_new_rmt_device(&cfg, &rmt, &strip);
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "led_off: led_strip_new_rmt_device failed: %s", esp_err_to_name(err));
+        return;
     }
+#if RED_PROBE
+    err = led_strip_set_pixel(strip, 0, 32, 0, 0);
+    if (err == ESP_OK) {
+        err = led_strip_refresh(strip);
+    }
+    ESP_LOGW(TAG, "led_off: red sent (%s), clearing in 1 s", esp_err_to_name(err));
+    vTaskDelay(pdMS_TO_TICKS(1000));
+#endif
+    err = led_strip_clear(strip); /* sends black: the WS2812 keeps only its idle current */
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "led_off: led_strip_clear failed: %s", esp_err_to_name(err));
+    }
+    led_strip_del(strip);
+#if LED_HOLD
+    /* Deleting the RMT channel only disables the output: the data line would float and the WS2812
+     * would clock noise in as a colour. Drive it to its idle level (low) at once. */
+    gpio_config_t out = {.pin_bit_mask = 1ULL << PIN_LED, .mode = GPIO_MODE_OUTPUT};
+    gpio_config(&out);
+    gpio_set_level(PIN_LED, 0);
+#endif
 }
 
 static void tft_cmd(spi_device_handle_t dev, uint8_t cmd)
@@ -117,8 +157,14 @@ void app_main(void)
     bool hold_lit = LIT_ALTERNATE ? (s_cycle % 2) == 1 : true;
 
     /* Holds from the previous cycle would block reconfiguring the pins. */
+#if SD_CS_DRIVEN
+    /* Drive CS high before releasing its hold: no floating gap while the TFT is addressed. */
+    gpio_config_t sd_cs = {.pin_bit_mask = 1ULL << PIN_SD_CS, .mode = GPIO_MODE_OUTPUT};
+    gpio_config(&sd_cs);
+    gpio_set_level(PIN_SD_CS, 1);
+#endif
     const int held[] = {PIN_TFT_LIT, PIN_TFT_CS, PIN_TFT_RST, PIN_SD_CS,
-                        PIN_SPI_SCLK, PIN_SPI_MOSI, PIN_TFT_DC};
+                        PIN_SPI_SCLK, PIN_SPI_MOSI, PIN_TFT_DC, PIN_LED};
     for (size_t i = 0; i < sizeof(held) / sizeof(held[0]); i++) {
         gpio_hold_dis(held[i]);
     }
@@ -131,8 +177,8 @@ void app_main(void)
     led_off();
     tft_sleep();
 
-    ESP_LOGW(TAG, "cycle %" PRIu32 ": awake %d ms, then deep-sleep %d s, LIT %s", s_cycle, AWAKE_MS,
-             SLEEP_S, hold_lit ? "held low" : "released");
+    ESP_LOGW(TAG, "cycle %" PRIu32 ": awake %d ms, then deep-sleep %d s, LIT %s, SD_CS_DRIVEN %d, LED_HOLD %d, RED_PROBE %d, LED_PRELOW %d",
+             s_cycle, AWAKE_MS, SLEEP_S, hold_lit ? "held low" : "released", SD_CS_DRIVEN, LED_HOLD, RED_PROBE, LED_PRELOW);
     vTaskDelay(pdMS_TO_TICKS(AWAKE_MS));
 
     /* Same state for the other control lines in every cycle: only LIT changes. */
@@ -143,6 +189,9 @@ void app_main(void)
     hold_level(PIN_SPI_SCLK, 0); /* SPI mode 0 idle level */
     hold_level(PIN_SPI_MOSI, 0);
     hold_level(PIN_TFT_DC, 0);
+#if LED_HOLD
+    hold_level(PIN_LED, 0); /* WS2812 idle level: no noise clocked into the LED */
+#endif
     if (hold_lit) {
         hold_level(PIN_TFT_LIT, 0);
     } else {
