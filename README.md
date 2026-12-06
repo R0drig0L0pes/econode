@@ -418,7 +418,7 @@ coaps:// com DTLS e PSK (RF15, que fecha o RF12). Medição de consumo com o PPK
 ### Semana 6 (30/11 a 06/12)
 
 **Requisitos trabalhados:** RF2, RF3, RF4, RF11, RNF1, RNF3, RNF4, RNF5, RNF6, RNF7; v2.0: RF7', RF12,
-RF14, RF15, RF18, RNF6', RNF8
+RF14, RF15, RF16, RF18, RNF6', RNF8
 
 **Trabalho realizado.**
 - Teste do RF7' no hardware (03/12) pelo canal de telemetria em MQTT, no broker público
@@ -466,6 +466,13 @@ RF14, RF15, RF18, RNF6', RNF8
   em deep-sleep de 3,5 mA, depois de corrigida a causa de um degrau de ~5 mA (rnf8-degrau-led.md), e uma
   janela de rádio por minuto (Wi-Fi, uma mensagem MQTT QoS 1, deep-sleep) com 4,97 mA de média
   (rnf8-janela-radio.md).
+- RF16 (06/12): mqtt://, ws://, coap:// e coaps:// medidos com o firmware v2 e os servidores no PC:
+  bytes por leitura em capturas no PC, restabelecimento depois de parar o servidor 30 s e energia por
+  leitura com o PPK2 (rf16-transportes.md, tools/energia/energia_por_envio.py e dtls_handshake.py).
+- Painel Node-RED para a demonstração (tools/painel): gráficos, estado, eco da configuração, botões
+  que publicam em config/set (RF7'), verificação do seq (RF17) e tempo desde a última leitura;
+  testado com a placa.
+- Relatório final (docs/relatorio), data em todos os ADR e estado final do RNF8 no README.
 
 **Decisões tomadas.** O primeiro teste do RF7' foi feito no broker público, onde qualquer cliente
 pode publicar em config/set; o canal de configuração passa a usar o broker local, onde só o
@@ -481,10 +488,13 @@ dimensionamento mantêm-se na v2.0 (ADR 0021). A cor de provisionamento passa à
 porque a falha de rede é consequência das credenciais em falta e o azul é o que indica ao operador que
 deve ligar por BLE (ADR 0022). Para o RNF8: a linha de dados do LED fica em baixo 1 ms antes da primeira
 mensagem depois de cada acordar, e a placa religa ao ponto de acesso e ao canal guardados, sem procurar
-redes; em deep-sleep o BLE não anuncia, diferença de cenário em relação à referência da v1.0.
+redes; em deep-sleep o BLE não anuncia, diferença de cenário em relação à referência da v1.0. O RNF8
+fica em curso, sem passar estas técnicas para o firmware v2 (estado descrito acima). No coaps://, as
+cifras ficam como estão: a placa oferece várias e o servidor escolheu
+TLS_ECDHE_PSK_WITH_AES_256_CBC_SHA384, medido no RF16; limitar a CCM_8 obrigaria a repetir o RF15.
 
-**Estado dos requisitos no fim da semana.** Validados: RF1 a RF11 e RNF1 a RNF7. v2.0: validados RF4', RF5', RF7', RF9', RF12, RF13, RF14, RF15, RF17, RF18, RF19 e
-RNF6'; em curso RNF8; não iniciado RF16 (tabelas acima).
+**Estado dos requisitos no fim da semana.** Validados: RF1 a RF11 e RNF1 a RNF7. v2.0: validados RF4', RF5', RF7', RF9', RF12, RF13, RF14, RF15, RF16, RF17, RF18, RF19 e
+RNF6'; em curso RNF8 (tabelas acima).
 
 **Dificuldades.**
 - Primeira tentativa do teste sem Wi-Fi (hotspot desligado, erro 201 de rede não encontrada): a
@@ -516,6 +526,12 @@ RNF6'; em curso RNF8; não iniciado RF16 (tabelas acima).
   verde. Resolvido com a linha em baixo 1 ms antes dessa mensagem.
 - Um URI escrito por GATT com mais de 20 bytes chegou cortado sem pedir um MTU maior no telemóvel; a
   alteração foi revertida ao fim de 60 s e repetida depois de pedir o MTU.
+- RF16: a primeira captura no PC, sem filtro, encheu 512 MB e ficou inutilizável; refeita com filtro
+  pelo IP da placa. A captura regista cada pacote várias vezes; as cópias são descontadas no script.
+- RF16: a corrente de repouso variou com a rede (34,0 e 42,4 mA em duas gravações do mesmo mqtt://),
+  mais do que entre transportes; resolvido repetindo a gravação do mqtt:// no fim.
+- RF16: o coaps:// demora 74 a 105 s a recuperar de um reinício do servidor, porque a placa só deteta a
+  sessão DTLS perdida quando as retransmissões se esgotam. Registado, não corrigido.
 
 **Verificações efetuadas.** Pelo MQTT: period_s 5 e depois 2 aplicados, com a telemetria a passar a
 5 s e a 2 s; period_s 0, ssid e password, texto que não é JSON e um URI http:// (junto com
@@ -547,13 +563,18 @@ Medições de consumo com SHA-256 de cada gravação e com cada mensagem confirm
 (rf11-v1.0-placa-5v.md, rnf8-janela-radio.md). Deep-sleep: 3,49 → ~8,5 mA a partir do segundo ciclo
 antes da correção, 3,5 mA em todos os ciclos depois (rnf8-degrau-led.md). Janela de rádio por minuto:
 6,115 mA sem e 4,965 mA com o religar ao ponto de acesso guardado (limite 6,03 mA).
+RF16: bytes ↑/↓ por leitura 681/237 (mqtt://), 851/415 (ws://), 263/41 (coap://) e 345/121
+(coaps://, mais 1046/905 de handshake por sessão), conferidos com os tamanhos calculados a partir do
+código; restabelecimento em 0 a 8 s (mqtt://, ws://, coap://) e 74 a 105 s (coaps://), sem leituras
+perdidas; média de 40,7 a 42,6 mA nos quatro transportes, sem diferença mensurável entre eles. Painel
+com a placa no test.mosquitto.org: gráficos, alteração do período pelos botões e contagem do seq sem
+falhas depois de desligar o hotspot. Compilação limpa a partir do sdkconfig.defaults sem erros nem
+avisos (41 % da partição livre).
 
-**Divisão de trabalho.** Trabalho repartido em partes iguais.
+**Divisão de trabalho.** Trabalho repartido em partes iguais entre 113811 e 112822.
 
 **Utilização de ferramentas de geração assistida.** Assistente de IA generativa utilizada no apoio
 aos testes no hardware e na documentação.
 
-**Trabalho previsto para a semana seguinte.** RNF8 no firmware v2 (deep-sleep, correção do LED,
-religar ao ponto de acesso guardado, leitura do sensor e escrita no cartão em cada janela) e medição de
-300 s no cenário da referência, com o ADR da diferença no BLE. Comparação medida entre transportes com
-a janela de rádio (RF16).
+**Trabalho previsto para a semana seguinte.** Entrega da versão final (tag v2.0) e demonstração. O
+RNF8 fica em curso.
