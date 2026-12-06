@@ -101,10 +101,12 @@ Consumidores
 
 Outras pastas
 - main: ordem de arranque
+- arquitetura.pdf: modelo de arquitetura
 - docs/adr: registos de decisão de arquitetura (0001 a 0022)
 - docs/analise-impacto.md: análise de impacto da especificação v2.0
 - docs/energia.md: estratégia de consumo, interfaces de gestão de energia usadas e medições com o PPK2
 - docs/evidences: evidências dos testes
+- docs/relatorio: relatório final (LaTeX e PDF)
 - tools/energia: análise das gravações do PPK2 e programa de teste do deep-sleep e da janela de rádio (RNF8)
 - tools/painel: painel Node-RED para ver as leituras em tempo real na demonstração
 - sdcard: config.json de exemplo
@@ -152,7 +154,7 @@ requisitos alterados substituem os correspondentes da v1.0):
 | RF7' | Configuração em execução por GATT e telemetria, com reversão | validado | rf7-config-mqtt.log, rf7-mosquitto-local.log, rf7-corte-energia.log, rf12-rf14-coap-ping.log |
 | RF9' | LE Secure Connections com passkey; bonds persistentes | validado | rf19-rf9-ble.txt, rf9-bond-consola.log |
 | RNF6' | PSK e credenciais ilegíveis após escrita | validado | rnf6-uri-mascarado.txt, rf15-coaps-psk.log |
-| RNF8 | Corrente média ≤ 30 % da v1.0 (período ≥ 60 s) | em curso | limite 6,03 mA (rf11-v1.0-placa-5v.md); programa de teste com 4,97 mA (rnf8-janela-radio.md, rnf8-degrau-led.md); falta o firmware v2 |
+| RNF8 | Corrente média ≤ 30 % da v1.0 (período ≥ 60 s) | em curso | limite 6,03 mA (rf11-v1.0-placa-5v.md); programa de teste: deep-sleep 3,5 mA (rnf8-patamar-deep-sleep.md, rnf8-degrau-led.md), janela de rádio 4,97 mA (rnf8-janela-radio.md); falta o firmware v2 |
 
 ## Registo de progresso
 
