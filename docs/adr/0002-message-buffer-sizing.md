@@ -1,5 +1,7 @@
 # ADR 0002 — Message Buffer da tarefa de aquisição: dimensionamento e comportamento quando cheio
 
+Data: 15/11/2026
+
 ## Contexto
 O mecanismo sorteado para entregar as amostras da tarefa de aquisição é o **Message Buffer** (opção B). Um message buffer do FreeRTOS:
 - guarda mensagens de tamanho variável, cada uma precedida de um cabeçalho de `sizeof(size_t)` bytes

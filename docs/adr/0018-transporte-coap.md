@@ -1,5 +1,7 @@
 # ADR 0018 — Transporte CoAP: POST confirmável e recurso observável
 
+Data: 28/11/2026
+
 Complementa os ADR 0016 e 0017.
 
 ## Contexto

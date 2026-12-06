@@ -1,5 +1,7 @@
 # ADR 0006 — Mutex de alto nível no barramento SPI partilhado
 
+Data: 15/11/2026
+
 ## Contexto
 O cartão microSD e o TFT partilham o GP-SPI2. O driver `spi_master` serializa transações individuais, mas uma operação de ficheiro (abrir, escrever, atualizar a FAT, fechar) e o envio de um ecrã completo (janela + comando + 25,6 kB de pixels) são sequências de várias transações.
 

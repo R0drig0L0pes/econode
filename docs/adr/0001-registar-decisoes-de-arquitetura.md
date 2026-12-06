@@ -1,5 +1,7 @@
 # ADR 0001 — Registar decisões de arquitetura
 
+Data: 15/11/2026
+
 ## Contexto
 O enunciado exige que todas as decisões estruturais fiquem documentadas em `docs/adr/`, com as
 alternativas consideradas. O cliente pode rever a especificação durante o desenvolvimento, pelo que é

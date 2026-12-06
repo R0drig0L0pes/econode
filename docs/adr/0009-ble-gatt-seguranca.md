@@ -1,5 +1,7 @@
 # ADR 0009 — Interface BLE: NimBLE, tabela GATT e segurança
 
+Data: 15/11/2026
+
 ## Contexto
 RF8–RF10 e RNF6: ESS legível sem emparelhamento; serviço proprietário para consultar e alterar
 parâmetros e credenciais; as características que recebem credenciais não podem ser legíveis; todos os valores proprietários têm um campo de versão.

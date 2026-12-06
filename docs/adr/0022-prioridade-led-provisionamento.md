@@ -1,5 +1,7 @@
 # ADR 0022 — LED: o provisionamento passa à frente do erro de rede
 
+Data: 05/12/2026
+
 Substitui a prioridade das cores definida no ADR 0010. O resto do ADR 0010 (componente `status`,
 setters, listeners, tarefa `led`) mantém-se.
 

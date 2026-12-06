@@ -1,5 +1,7 @@
 # ADR 0020 — coaps:// com DTLS 1.2 e chave pré-partilhada (PSK)
 
+Data: 03/12/2026
+
 Complementa os ADR 0018 e 0019. Relaciona-se com o RF15, o RF12, o RF7' e o RNF6'.
 
 ## Contexto

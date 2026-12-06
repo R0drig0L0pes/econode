@@ -1,5 +1,7 @@
 # ADR 0008 — Backlog da telemetria no cartão (store-and-forward)
 
+Data: 15/11/2026
+
 Substituído pelo ADR 0016 (especificação v2.0).
 
 ## Contexto

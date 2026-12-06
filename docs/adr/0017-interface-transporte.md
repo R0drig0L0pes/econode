@@ -1,5 +1,7 @@
 # ADR 0017 — Interface de transporte escolhida pelo URI, com troca ordenada em execução
 
+Data: 28/11/2026
+
 Substitui o ADR 0007. Complementa o ADR 0016.
 
 ## Contexto

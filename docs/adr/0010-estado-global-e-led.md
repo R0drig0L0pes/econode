@@ -1,5 +1,7 @@
 # ADR 0010 — Estado global do sistema e prioridade das cores do LED
 
+Data: 15/11/2026
+
 ## Contexto
 O ecrã tem de mostrar o estado da rede e do BLE sem incluir os cabeçalhos desses módulos (RNF7), e o
 LED tem de refletir quatro estados (RF3) que podem coexistir (ex.: erro de cartão durante uma

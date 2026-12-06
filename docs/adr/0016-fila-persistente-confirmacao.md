@@ -1,5 +1,7 @@
 # ADR 0016 — Fila persistente no cartão com confirmação de entrega
 
+Data: 28/11/2026
+
 Substitui o ADR 0008. Revê o ADR 0015 (reenvio sem espera periódica).
 
 ## Contexto

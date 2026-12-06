@@ -1,5 +1,7 @@
 # ADR 0015 — Tarefas acordadas só por eventos, escritas no cartão por lotes e rádios em modo económico
 
+Data: 15/11/2026
+
 Revisto pelo ADR 0016: a telemetria já não acorda a cada 100 ms durante o reenvio; é acordada só por notificações.
 
 ## Contexto

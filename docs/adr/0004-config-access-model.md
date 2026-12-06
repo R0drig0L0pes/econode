@@ -1,5 +1,7 @@
 # ADR 0004 — Modelo de acesso à configuração
 
+Data: 15/11/2026
+
 ## Contexto
 A configuração vem de `/sdcard/config.json` (RF7, RNF5) e pode ser alterada em funcionamento por BLE (RF9, RF10). O enunciado proíbe que os módulos copiem valores de configuração para variáveis locais no arranque. As credenciais não podem aparecer no ecrã nem no log (RNF6).
 

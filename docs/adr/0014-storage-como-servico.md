@@ -1,5 +1,7 @@
 # ADR 0014 — O cartão como serviço de plataforma; registo de leituras e log como módulos separados
 
+Data: 15/11/2026
+
 ## Contexto
 Vários módulos precisam do cartão: configuração, log de operações, registo de leituras e backlog da
 telemetria. Se o acesso ao cartão estivesse dentro do consumidor de leituras, a telemetria passaria a

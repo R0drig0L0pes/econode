@@ -1,5 +1,7 @@
 # ADR 0019 — Broker local com TLS, autenticação e permissões por tópico
 
+Data: 03/12/2026
+
 Complementa os ADR 0017 e 0018. Relaciona-se com o RF7' e o RNF6'.
 
 ## Contexto

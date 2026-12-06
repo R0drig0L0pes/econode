@@ -1,5 +1,7 @@
 # ADR 0012 — Armazenamento e proteção das credenciais de rede
 
+Data: 15/11/2026
+
 ## Contexto
 O enunciado exige que a configuração (incluindo credenciais) esteja no `config.json` do cartão, e que as
 credenciais nunca apareçam no ecrã, no log nem em características BLE legíveis (RNF6).

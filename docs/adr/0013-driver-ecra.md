@@ -1,5 +1,7 @@
 # ADR 0013 — Driver mínimo próprio para o ecrã ST7735 e framebuffer completo
 
+Data: 15/11/2026
+
 ## Contexto
 O ESP-IDF 6.1 traz drivers `esp_lcd` para ST7789, SSD1306 e outros, mas não para o ST7735S do ecrã.
 

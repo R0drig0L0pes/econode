@@ -1,5 +1,7 @@
 # ADR 0011 — Estratégia de redução de consumo: light-sleep automático, sem deep-sleep
 
+Data: 15/11/2026
+
 ## Contexto
 RF11 pede uma estratégia implementada e documentada. O nó tem de manter a interface BLE disponível e o
 período de amostragem vai de 1 s a 3600 s.

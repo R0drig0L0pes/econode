@@ -1,5 +1,7 @@
 # ADR 0003 — Distribuição de amostras: dispatcher único com uma fila por consumidor
 
+Data: 15/11/2026
+
 ## Contexto
 Cada amostra tem vários destinos: cartão microSD, ecrã TFT, telemetria e BLE. O message buffer só admite
 um leitor (ADR 0002). RNF1 exige que nenhuma tarefa bloqueie outra e RNF7 que os consumidores não dependam

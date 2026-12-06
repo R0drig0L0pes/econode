@@ -1,5 +1,7 @@
 # ADR 0007 — Transporte da telemetria: um único cliente esp-mqtt, esquema escolhido pelo URI
 
+Data: 15/11/2026
+
 Substituído pelo ADR 0017 (especificação v2.0).
 
 ## Contexto

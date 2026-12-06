@@ -1,5 +1,7 @@
 # ADR 0021 — Message Buffer na v2.0: mecanismo e dimensionamento mantidos
 
+Data: 05/12/2026
+
 Revê o ADR 0002 à luz da especificação v2.0 (secção 5, "Mecanismo de aquisição"). Não o substitui:
 a decisão mantém-se e este ADR regista porquê.
 

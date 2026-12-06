@@ -1,5 +1,7 @@
 # ADR 0005 — Barramentos partilhados e mapa de pinos no componente `board`
 
+Data: 15/11/2026
+
 ## Contexto
 O cartão microSD e o ecrã TFT partilham o barramento SPI (GP-SPI2); o DHT20 está no barramento I2C.Se um dos módulos funcionais inicializasse o barramento, o outro passaria a depender dele (RNF7).O pino TFTCS tem de estar a nível alto durante a inicialização do cartão.
 
