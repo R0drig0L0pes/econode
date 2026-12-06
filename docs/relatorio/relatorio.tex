@@ -1,0 +1,1340 @@
+% Relatório do Projeto Final — Dispositivos Conectados 2026/2027
+% Versão de cerca de 20 páginas: pensamento da v1, planeamento da v2 e
+% transição, com hardware, validação e demonstração.
+% Versões anteriores: relatorio-curto.tex (12 páginas) e
+% relatorio-detalhado.tex (43 páginas).
+% As caixas "Por completar" marcam o que falta; \guiafalse esconde-as.
+
+\documentclass[11pt,a4paper]{report}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[portuguese]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\captionsetup[table]{position=top,skip=6pt}
+\counterwithout{figure}{chapter}
+\counterwithout{table}{chapter}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\usepackage{titlesec}
+\titleformat{\chapter}[hang]{\LARGE\bfseries}{\thechapter}{0.8em}{}
+\titlespacing*{\chapter}{0pt}{0pt}{14pt}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize}{\theparagraph}{1em}{}
+\setlength{\emergencystretch}{3em}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlist[description]{font=\normalfont}
+
+\newif\ifguia
+\guiatrue
+\newtcolorbox{guiabox}{colback=blue!4,colframe=blue!50!black,
+  fonttitle=\bfseries\small,title={Por completar},
+  fontupper=\small,breakable,before skip=6pt,after skip=10pt}
+\newenvironment{guia}{\ifguia\begin{guiabox}\else\setbox0\vbox\bgroup\fi}
+                     {\ifguia\end{guiabox}\else\egroup\fi}
+
+\tikzset{
+  bloco/.style={draw,rounded corners=2pt,minimum height=8mm,
+    minimum width=24mm,align=center,font=\small},
+  dado/.style={bloco,fill=gray!12},
+  ext/.style={bloco,dashed},
+  seta/.style={-{Stealth[length=2mm]},thick},
+}
+
+\newcommand{\req}[1]{#1}
+
+\title{\textbf{EcoNode}\\[4pt]
+  \large Nó de monitorização ambiental autónomo\\[2pt]
+  \normalsize Dispositivos Conectados --- Projeto Final 2026/2027}
+\author{Turma P3\\[2pt] 113811 \quad 112822}
+\date{Dezembro de 2026}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+% ===========================================================================
+\chapter{Introdução}
+
+O EcoNode é um nó de monitorização ambiental para locais sem rede fiável,
+como estufas, arquivos, armazéns e salas técnicas. Usa um ESP32-C6 que lê a
+temperatura e a humidade de um sensor DHT20, mostra-as num ecrã TFT,
+indica o estado num LED RGB, guarda as leituras num cartão microSD e
+publica-as num servidor de telemetria por Wi-Fi. Tem também uma interface
+Bluetooth LE para consultar as leituras sem rede e para configurar o
+dispositivo no local. A configuração está num ficheiro JSON no cartão, por
+isso o comportamento muda sem recompilar o firmware.
+
+O projeto teve duas fases. Na primeira construímos o nó segundo a
+especificação~1.0. Depois de um piloto, o cliente reviu a especificação
+(versão~2.0) por três razões. Em redes intermitentes, manter sessões TCP
+era pouco fiável e caro. As leituras feitas sem rede perdiam-se, o que é
+inaceitável num registo com valor de auditoria. E o consumo era demasiado
+alto para o ciclo de manutenção previsto.
+
+Este relatório explica o raciocínio por trás das decisões da primeira
+fase, como planeámos a segunda e como fizemos a transição entre as duas.
+Cada decisão estrutural está registada num ADR (\emph{Architecture Decision
+Record}) em \texttt{docs/adr/}, com as alternativas consideradas, e as
+evidências dos testes estão em \texttt{docs/evidences/}. Ao longo do texto
+indicamos o ADR de cada decisão.
+
+\begin{table}[htbp]
+\centering
+\caption{Parâmetros atribuídos ao grupo. O \texttt{node\_id}, a base dos tópicos e o UUID derivam dos números mecanográficos ($D = S \bmod 10$), e o limite $L$ do RNF8 deriva de $D$.}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|l|l|}
+\hline
+Grupo & P3, estudantes 113811 e 112822 \\ \hline
+\texttt{node\_id} & $1000 + 10 \times 3 + 1 = 1031$ ($S = 31$, $D = 1$) \\ \hline
+Base dos tópicos e recursos & \texttt{econode/1031/} \\ \hline
+UUID do serviço GATT & \texttt{E0C0DE00-0000-4000-8000-000000000407} \\ \hline
+Mecanismo de aquisição sorteado & Message Buffer \\ \hline
+Limite do RNF8 & $L = 30\,\%$ \\ \hline
+\end{tabular}
+\end{table}
+
+O código e a documentação estão no repositório
+\url{https://github.com/detiuaveiro/dispositivos-conectados-projeto-final-group-43}.
+
+% ===========================================================================
+\chapter{Hardware}\label{cap:hardware}
+
+\section{Componentes e ligações}
+
+O nó é montado numa breadboard à volta de uma placa ESP32-C6-DevKitC-1. O
+ESP32-C6 tem o Wi-Fi e o Bluetooth LE no mesmo chip.
+
+\begin{table}[htbp]
+\centering
+\caption{Componentes ligados ao ESP32-C6, a interface que cada um usa e os pinos por omissão (definidos no \texttt{menuconfig}, menu \emph{EcoNode board wiring}).}
+\label{tab:hardware}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|>{\raggedright}p{3.8cm}|>{\raggedright}p{4.3cm}|>{\raggedright\arraybackslash}X|}
+\hline
+Componente & Interface & Pinos \\ \hline
+DHT20 & I\textsuperscript{2}C, 100\,kHz, endereço 0x38 & SDA 6, SCL 7 \\ \hline
+Ecrã TFT ST7735S 0,96'', 160$\times$80 & SPI, 15\,MHz & CS 22, DC 23, RST 3, retroiluminação 2 \\ \hline
+Leitor microSD (no módulo do ecrã) & SPI, 10\,MHz & CS 18 \\ \hline
+Barramento SPI partilhado & --- & SCK 21, MOSI 19, MISO 20 \\ \hline
+Potenciómetro & ADC1, atenuação 12\,dB & GPIO 1 \\ \hline
+LED RGB WS2812 (na placa) & RMT & GPIO 8 \\ \hline
+\end{tabularx}
+\end{table}
+
+Os pinos ficam no \texttt{menuconfig} e não no ficheiro JSON: são
+características da montagem, não parâmetros de funcionamento. Pô-los no
+JSON permitiria configurar uma ligação errada, e o próprio cartão está no
+barramento que esses pinos definem (ADR~0005).
+
+Escrevemos dois drivers próprios. O ESP-IDF 6.1 não tem driver para o
+ST7735S, por isso o ecrã usa um driver mínimo com um framebuffer de
+$160 \times 80 \times 2 = 25{,}6$\,kB enviado numa só transação SPI
+(ADR~0013). O DHT20 também tem um driver pequeno sobre o I\textsuperscript{2}C
+do ESP-IDF.
+
+\section{Barramento SPI partilhado}
+
+O ecrã e o cartão estão no mesmo barramento SPI. Se fosse um deles a
+inicializar o barramento, o outro passaria a depender dele. Por isso, o
+componente \texttt{board} inicializa os barramentos SPI e
+I\textsuperscript{2}C uma única vez, no arranque, antes de qualquer módulo
+os usar (ADR~0005). Depois, cada módulo regista o seu próprio dispositivo no
+barramento: o ecrã e o cartão no SPI, e o DHT20 no I\textsuperscript{2}C.
+Durante a inicialização, o \texttt{board} mantém também o CS do ecrã a
+nível alto, para que o ecrã ignore as mensagens destinadas ao cartão. O driver
+SPI do ESP-IDF já serializa transações individuais, mas uma operação de
+ficheiro (abrir, escrever, atualizar a FAT, fechar) e o envio de uma imagem
+completa são sequências de várias transações. Um mutex protege cada uma
+destas operações completas (ADR~0006). Considerámos uma tarefa árbitro
+para o SPI, mas era mais código e uma cópia extra de cada imagem.
+
+\section{Alimentação e montagem de medição}
+
+O módulo do ecrã e do cartão é alimentado pelo pino Vin a 5\,V. A 3,3\,V,
+o regulador do módulo ficava sem margem e o cartão deixava de responder nos
+picos de corrente do rádio. Este problema custou-nos várias semanas
+(Secção~\ref{sec:hardware-licoes}).
+
+\noindent
+\begin{minipage}[t]{0.64\textwidth}
+\vspace{0pt}
+Para as medições de consumo, a placa é alimentada só por um Nordic Power
+Profiler Kit~II (PPK2), um instrumento que alimenta a placa e mede ao mesmo
+tempo a corrente que ela consome. Fica a 5\,V, no pino de 5\,V, com o jumper J5 colocado e
+sem cabo USB (Figura~\ref{fig:montagem}). Assim, a medição inclui tudo o
+que a placa alimenta: o módulo ESP32-C6, o regulador, os LEDs, o ecrã, o
+cartão, o sensor e o potenciómetro.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\textwidth}
+\vspace{0pt}
+\centering
+\includegraphics[width=0.8\textwidth]{figuras/montagem.jpg}
+\captionsetup{hypcap=false}
+\captionof{figure}{Montagem usada nas medições de consumo, com o PPK2 (em baixo) ligado ao pino de 5\,V da placa.}
+\label{fig:montagem}
+\end{minipage}
+
+% ===========================================================================
+\chapter{Primeira fase: o pensamento da versão 1.0}\label{cap:v1}
+
+\section{Ponto de partida}
+
+O enunciado avisava que o cliente podia rever os requisitos durante o
+projeto. Por isso, a ideia principal da primeira fase foi separar bem as
+responsabilidades: cada parte do sistema num componente ESP-IDF próprio,
+com uma interface pública (\texttt{.h}), para que uma mudança num sítio
+não obrigasse a mexer em todo o lado. Decidimos também registar cada
+decisão num ADR, com as alternativas consideradas. Um ADR aceite não é
+reescrito: se a decisão mudar, cria-se um novo que o substitui (ADR~0001).
+Isto permitiu-nos, na segunda fase, saber exatamente que decisões tinham
+deixado de servir e porquê.
+
+\section{Arquitetura}
+
+A Figura~\ref{fig:arq-v1} mostra a arquitetura da versão~1.0. Uma amostra
+segue sempre o mesmo caminho: a tarefa do sensor lê o DHT20 e põe a
+amostra no Message Buffer; o \emph{dispatcher} tira-a de lá e entrega uma
+cópia a cada consumidor; cada consumidor trata-a ao seu ritmo.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=7mm and 7mm]
+  \node[bloco] (sensor) {Sensor\\(DHT20)};
+  \node[dado,right=of sensor] (mb) {Message\\Buffer};
+  \node[bloco,right=of mb] (disp) {Dispatcher};
+  \node[bloco,right=14mm of disp,yshift=21mm] (ecra) {Ecrã};
+  \node[bloco,below=4mm of ecra] (reg) {Registo\\no cartão};
+  \node[bloco,below=4mm of reg] (ble) {BLE};
+  \node[bloco,below=4mm of ble] (tel) {Telemetria};
+  \draw[seta] (sensor) -- (mb);
+  \draw[seta] (mb) -- (disp);
+  \foreach \c in {ecra,reg,ble,tel} \draw[seta] (disp.east) -- (\c.west);
+  \node[ext,right=10mm of tel] (broker) {Broker\\MQTT};
+  \node[ext,right=10mm of ble] (tlm) {Telemóvel};
+  \draw[seta] (tel) -- (broker);
+  \draw[seta,<->] (ble) -- (tlm);
+  \node[bloco,below=16mm of mb,minimum width=60mm] (base)
+    {Configuração \quad Estado global \quad Cartão \quad Barramentos};
+\end{tikzpicture}
+\caption{Arquitetura da versão 1.0. À esquerda, a aquisição; à direita,
+os consumidores e, a tracejado, os sistemas externos com que comunicam. Em
+baixo, os serviços que todos os módulos usam.}
+\label{fig:arq-v1}
+\end{figure}
+
+Os componentes dividem-se em quatro grupos:
+\begin{description}
+  \item[Plataforma:] \texttt{board} (barramentos e pinos),
+    \texttt{storage} (cartão) e \texttt{power} (gestão de energia).
+  \item[Núcleo:] \texttt{config} (configuração), \texttt{status} (estado
+    global e LED), \texttt{oplog} (log de operações) e \texttt{databus}
+    (Message Buffer e dispatcher).
+  \item[Produtores:] \texttt{sensor} (DHT20) e \texttt{backlight}
+    (potenciómetro e brilho do ecrã).
+  \item[Consumidores:] \texttt{display} (ecrã), \texttt{datalog} (registo
+    das leituras), \texttt{telemetry} (Wi-Fi e telemetria) e \texttt{ble}.
+\end{description}
+
+Nenhum consumidor depende de outro: cada um só usa o núcleo e a
+plataforma. Quando um consumidor precisa de uma informação que vem de
+outro, ela passa pelo \texttt{status}. Por exemplo, o ecrã mostra o estado
+da rede sem incluir nenhum cabeçalho da telemetria: a telemetria escreve
+esse estado no \texttt{status}, e o ecrã lê-o de lá (ADR~0010).
+Também não há ciclos de dependências entre módulos (\req{RNF7}).
+
+\section{Tarefas}
+
+O FreeRTOS reparte o CPU entre várias tarefas: em cada instante corre a
+tarefa pronta com a prioridade mais alta, e uma tarefa bloqueada à espera
+de um evento não gasta CPU. Cada funcionalidade corre numa tarefa FreeRTOS própria (\req{RNF1}), e
+todas as tarefas ficam bloqueadas até terem trabalho: numa fila, numa
+notificação ou num temporizador. Nenhuma tarefa espera por outra.
+
+\begin{table}[htbp]
+\centering
+\caption{Tarefas FreeRTOS da aplicação, por ordem de prioridade, e o evento que acorda cada uma.}
+\label{tab:tarefas}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|l|c|X|}
+\hline
+Tarefa & Prioridade & Acordada por \\ \hline
+\texttt{sensor} & 5 & temporizador do período de amostragem \\ \hline
+\texttt{dispatcher} & 4 & mensagem no Message Buffer \\ \hline
+\texttt{telemetry}, \texttt{ble} & 3 & notificação (amostra, estado, rede) \\ \hline
+\texttt{coap} (versão~2.0) & 3 & pacote CoAP recebido, ou ao fim de 1\,s para tratar retransmissões \\ \hline
+\texttt{display}, \texttt{datalog} & 2 & notificação ou fila de amostras \\ \hline
+\texttt{backlight}, \texttt{led}, \texttt{oplog} & 1 & ADC, mudança de estado, fila do log \\ \hline
+\end{tabularx}
+\end{table}
+
+A aquisição tem a prioridade mais alta porque é ela que tem de cumprir o
+período. O dispatcher vem logo abaixo, para esvaziar o buffer antes de os
+consumidores correrem. A telemetria e o BLE ficam acima do ecrã e do
+registo porque lidam com protocolos com prazos. A interface com o
+utilizador tem a prioridade mais baixa.
+
+\section{Decisões principais}
+
+\subsection{Message Buffer com um só leitor}
+
+O mecanismo sorteado para entregar as amostras foi o Message Buffer. No
+FreeRTOS, um Message Buffer é uma zona de memória circular onde uma tarefa
+escreve mensagens de tamanho variável e outra as lê pela mesma ordem. Só é
+seguro com um escritor e um leitor, e o
+escritor não pode retirar mensagens. Em vez de o sensor enviar para vários
+destinos, pusemos uma tarefa \emph{dispatcher} como único leitor. Ela copia
+cada amostra para uma fila de cada consumidor, com timeout 0 (ADR~0002,
+0003).
+
+Rejeitámos duas alternativas. Com callbacks executados pelo dispatcher,
+uma escrita lenta no cartão atrasaria os outros consumidores. Com o sensor
+a enviar diretamente para várias filas, o sensor ficaria acoplado a todos
+os consumidores, e o Message Buffer exigido deixaria de ter função. Com o
+dispatcher, acrescentar um consumidor não muda nada no sensor, o que se
+revelou importante na segunda fase.
+
+\paragraph{Dimensionamento.} A amostra (\texttt{sample\_t}) ocupa 24
+bytes: versão de formato, estado da leitura, amostras perdidas, número de
+sequência, instante de aquisição, temperatura e humidade. Cada mensagem
+leva mais 4 bytes de comprimento, por isso ocupa 28 bytes. O buffer tem
+espaço para 8 mensagens, $8 \times 28 = 224$ bytes. O pior caso que
+considerámos foi o período mínimo de 1\,s com o dispatcher impedido de
+correr durante alguns segundos, por exemplo por uma rajada de atividade
+dos rádios. Como o dispatcher só copia para filas sem esperar, em
+funcionamento normal o buffer nunca tem mais do que uma mensagem. As 8
+mensagens dão 8\,s de margem, com um custo de RAM desprezável. Um buffer
+maior só adiaria o problema: quem tem de absorver atrasos longos, como uma
+falha de rede, é a telemetria.
+
+\paragraph{Buffer cheio.} O sensor envia com timeout 0 e nunca bloqueia.
+Se não houver espaço, a amostra mais recente é descartada e
+contada, e o campo \texttt{dropped} da amostra seguinte indica quantas se
+perderam. Bloquear o sensor violaria o \req{RNF1} e deslocaria o período.
+Descartar a mais antiga obrigaria o escritor a ler do buffer, o que viola a
+regra de um único leitor. Com o \texttt{dropped} e o número de sequência,
+uma perda fica visível em todos os destinos.
+
+\paragraph{Uma fila diferente para cada consumidor.} O ecrã e o BLE têm uma
+fila de 1 que é sobrescrita, porque só interessa a leitura mais recente. O
+registo no cartão tem uma fila de 8, porque junta as linhas e escreve-as
+em lotes. A telemetria tem uma fila de 16, porque não pode perder leituras.
+
+\subsection{Configuração sempre lida do módulo}
+
+O enunciado proíbe que os módulos copiem valores da configuração no
+arranque. No nosso firmware, o módulo \texttt{config} é a única fonte de
+verdade: expõe funções de leitura protegidas por mutex, que os módulos
+chamam sempre que precisam de um valor. Quando um valor muda, o módulo
+avisa os interessados (\emph{listeners}), e a alteração tem efeito
+imediato: por exemplo, a tarefa de aquisição é acordada quando o período
+muda (ADR~0004). A gravação já era feita num ficheiro temporário, renomeado
+no fim, para uma falha de energia não deixar um ficheiro meio escrito. Esta
+decisão custou um mutex por leitura, mas foi a base da configuração em
+execução da segunda fase.
+
+\subsection{Estado global e LED}
+
+O componente \texttt{status} guarda o estado de todo o sistema: sensor,
+cartão, rede, BLE, provisionamento, passkey, brilho, relógio e leituras por
+enviar (ADR~0010). Os módulos escrevem-no e o ecrã, o BLE e o LED leem-no.
+Assim o ecrã não depende da rede nem do BLE. O LED tem de mostrar quatro
+estados que podem acontecer ao mesmo tempo, por isso definimos uma
+prioridade entre cores: vermelho em erro, azul em provisionamento, amarelo
+durante uma publicação (um impulso de 200\,ms, para ser visível) e verde
+em funcionamento normal.
+
+\subsection{Telemetria com um só cliente MQTT}
+
+O MQTT é um protocolo de publicação e subscrição sobre TCP: o nó publica
+mensagens em tópicos num servidor intermédio, o \emph{broker}, que as
+entrega a quem subscreveu esses tópicos. O enunciado pedia \texttt{mqtt://} e \texttt{ws://}. Ao início assumimos
+que \texttt{ws://} era um WebSocket com um servidor próprio. Nas aulas
+práticas percebemos que é MQTT sobre WebSocket: o mesmo cliente
+\texttt{esp-mqtt} liga-se ao broker pela porta WebSocket só por mudar o
+URI. Usámos por isso um único cliente para \texttt{mqtt://},
+\texttt{mqtts://}, \texttt{ws://} e \texttt{wss://} (ADR~0007). Ponderámos
+uma camada de transporte com vários backends, mas achámos desnecessário
+enquanto um cliente cobria todos os esquemas, e deixámo-la como ponto de
+extensão.
+
+A telemetria publica uma mensagem JSON por leitura em
+\texttt{econode/1031/telemetry}, com QoS~1, e mantém
+\texttt{econode/1031/status} com \texttt{online} retido e um Last Will
+\texttt{offline}. Com QoS~1, o broker confirma cada mensagem com um
+PUBACK, e o cliente repete-a até receber essa confirmação. Uma mensagem
+retida fica guardada no broker e é entregue a quem subscrever mais tarde. O
+Last Will é uma mensagem que o broker publica em nome do nó se a ligação
+cair sem aviso. Escolhemos \texttt{mqtt://} por omissão, por ser o mais
+leve; \texttt{ws://} só faz sentido em redes que só deixam passar tráfego
+web.
+
+\subsection{Backlog no cartão}
+
+O nó destina-se a redes pouco fiáveis, por isso não quisemos perder as
+leituras feitas durante uma falha. Na versão~1.0, as mensagens que não
+conseguiam ser enviadas iam para um ficheiro no cartão, e quando a ligação
+voltava eram reenviadas por ordem, em lotes (ADR~0008). O ficheiro tinha um
+limite de 256\,kB, acima do qual as mensagens novas eram descartadas.
+Rejeitámos a fila interna do cliente MQTT porque fica em RAM e perde-se num
+reinício.
+
+\subsection{BLE e segurança}
+
+No Bluetooth LE, o nó organiza os dados em serviços GATT, cada um com
+características que o telemóvel pode ler, escrever ou subscrever. Os
+serviços normalizados podem ser interpretados por qualquer aplicação. Para cifrar a ligação, os dois
+dispositivos emparelham-se e trocam chaves. Usámos a pilha NimBLE, mais
+leve do que a Bluedroid (ADR~0009). O nó expõe
+o Environmental Sensing Service, um serviço normalizado legível sem
+emparelhar, e um serviço
+proprietário de configuração. As características que recebem credenciais
+só podem ser escritas com ligação cifrada e autenticada, com LE Secure
+Connections e uma passkey mostrada no ecrã. Rejeitámos o modo Just Works
+porque não protege contra ataques man-in-the-middle. As credenciais são
+escritas em duas fases: primeiro o SSID e a palavra-passe ficam pendentes
+em memória, e só um comando os aplica e grava, para nunca gravar um par
+incompleto.
+
+As credenciais nunca são legíveis por BLE, nunca aparecem no ecrã nem nos
+logs, e existem só no \texttt{config.json} (ADR~0012). Há uma limitação que
+assumimos: quem tiver o cartão na mão lê a palavra-passe. A NVS cifrada
+resolvia isto, mas contrariava o requisito de ter a configuração no cartão.
+
+\subsection{Energia: light sleep em vez de deep sleep}
+
+O ESP32-C6 tem dois modos de sono principais. Em light sleep, o CPU para,
+mas a RAM e o estado mantêm-se, e o chip acorda depressa e continua onde
+estava. Em deep sleep, quase todo o chip desliga-se, incluindo a RAM
+principal e os rádios, e acordar é um novo arranque do firmware. Gasta-se
+menos durante o sono, mas paga-se mais na transição. Para o \req{RF11},
+comparámos os dois usando os valores medidos nas aulas práticas, em que
+$Q$ é a carga gasta em cada despertar e $I$ a corrente durante o
+sono. O período a partir do qual o deep sleep compensa é
+\[
+T^* = \frac{Q_{ds} - Q_{ls}}{I_{ls} - I_{ds}}
+    = \frac{7{,}870\,\text{mC} - 0{,}096\,\text{mC}}{239{,}19\,\mu\text{A} - 8{,}26\,\mu\text{A}}
+    \approx 34\,\text{s}.
+\]
+Com o período de 2\,s que usávamos, o light sleep gasta menos. Além disso,
+com o deep sleep, o nó deixaria de estar acessível por BLE e
+teria de voltar a associar-se ao Wi-Fi a cada amostra. Escolhemos por isso
+o light sleep automático, com frequência dinâmica (o relógio do CPU desce
+de 160 para 40\,MHz quando há pouco trabalho) (ADR~0011).
+
+O light sleep só poupa energia se o CPU ficar de facto sem trabalho. Uma
+revisão do código mostrou tarefas que acordavam sem necessidade: o ecrã
+verificava a fila a cada 100\,ms, o potenciómetro era lido a cada 150\,ms,
+e a telemetria e o BLE esperavam com timeouts de 500\,ms. Passaram todas a
+ser acordadas só por eventos, o que eliminou cerca de 21 acordares por
+segundo sem atividade (ADR~0015). Além disso, o ecrã só é redesenhado
+quando o conteúdo muda, as leituras são escritas no cartão em lotes, o
+Wi-Fi fica em modem sleep (o rádio desliga-se entre os beacons que o
+ponto de acesso envia periodicamente), a retroiluminação desliga-se abaixo de 3\,\% e o
+LED trabalha a 10\,\% de intensidade.
+
+\section{O que aprendemos no hardware}\label{sec:hardware-licoes}
+
+Os testes no hardware obrigaram a decisões que não estavam previstas:
+\begin{itemize}
+  \item Período errado. Com o light sleep, os ticks do FreeRTOS
+    atrasavam-se cerca de 13\,\%, e um período de 2\,s passava a 2,27\,s.
+    O período passou a ser marcado por um \texttt{esp\_timer}, que segue o
+    relógio real e acorda o chip.
+  \item Ecrã preso. O pino de reset do ecrã ficava a flutuar
+    durante o light sleep e o ecrã deixava de aceitar imagens. Os pinos do
+    ecrã e do cartão passaram a ser mantidos durante o sono.
+  \item Cartão a falhar. A 20\,MHz, com as ligações em breadboard,
+    as escritas falhavam; o cartão passou para 10\,MHz. Mais tarde, o
+    cartão deixava de responder quando o rádio arrancava. Trocámos fios,
+    reduzimos a velocidade e testámos versões do firmware sem rádio, até
+    percebermos que era a alimentação: com o Vin a 5\,V o problema
+    desapareceu.
+  \item Wi-Fi bloqueado. Com o cartão a funcionar, a leitura do
+    backlog atrasava o arranque do Wi-Fi até coincidir com o do BLE, e a
+    tarefa do Wi-Fi bloqueava. O BLE passou a arrancar antes da
+    telemetria.
+\end{itemize}
+
+A primeira fase terminou com a tag \texttt{v1.0}, a 21 de novembro de 2026.
+
+% ===========================================================================
+\chapter{Planeamento da versão 2.0}\label{cap:plano}
+
+\section{O que mudou na especificação}
+
+A versão~2.0 respondeu às três queixas do cliente:
+\begin{description}
+  \item[Cobertura.] Telemetria também sobre CoAP (\texttt{coap://} e
+    \texttt{coaps://} com DTLS e chave pré-partilhada), escolhida só pelo
+    URI e trocável em execução, com mensagens confirmáveis e um recurso
+    observável (RF12--RF15).
+  \item[Perda de dados.] Nenhuma leitura se pode perder, as leituras são
+    entregues pela ordem de aquisição, e uma leitura só conta como entregue
+    quando o servidor confirma. O cartão passa a ser uma fila persistente,
+    com hora UTC e um número de sequência monótono (RF17, RF4', RF5').
+  \item[Autonomia.] Com período de 60\,s ou mais, a corrente média tem de
+    descer para 30\,\% da medida na versão~1.0 (RNF8).
+\end{description}
+A revisão acrescentou ainda a configuração em execução por duas origens,
+com validação, escrita atómica, reversão e eco (RF7'); o número de
+leituras por confirmar no ecrã e na telemetria (RF18); o nível de bateria
+por BLE (RF19); emparelhamento só com Secure Connections e associações
+persistentes (RF9'); segredos ilegíveis depois de escritos (RNF6'); e a
+comparação medida entre transportes (RF16). O âmbito mínimo obrigatório
+era RF12, RF13, RF14, RF17, RF5', RF4' e RF7'.
+
+\section{Análise de impacto}
+
+Quando a revisão foi publicada, criámos a tag \texttt{v1.0} e escrevemos a
+análise de impacto (\nolinkurl{docs/analise-impacto.md}). Para cada
+requisito, identificámos os módulos afetados e a natureza da alteração.
+
+\begin{table}[htbp]
+\centering
+\caption{Resumo da análise de impacto da versão~2.0: módulos afetados, natureza da alteração e esforço estimado por requisito. Acima da linha dupla, o âmbito mínimo (53\,h); abaixo, o resto do âmbito completo (32\,h).}
+\label{tab:impacto}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|l|>{\raggedright}p{5cm}|l|X|}
+\hline
+Req. & Módulos & Natureza & Esforço \\ \hline
+RF12 & telemetry & acréscimo & 8\,h \\ \hline
+RF13 & telemetry, config & reescrita & 6\,h \\ \hline
+RF14 & telemetry & acréscimo & 10\,h \\ \hline
+RF17 & telemetry, storage, datalog & reescrita & 8\,h \\ \hline
+RF5' & telemetry & modificação & 5\,h \\ \hline
+RF4' & sensor, databus, datalog, storage & modificação & 6\,h \\ \hline
+RF7' & config, telemetry, ble, storage & modificação & 10\,h \\ \hline
+\hline
+RF15 & telemetry, config & acréscimo & 5\,h \\ \hline
+RF16 & telemetry, documentação & acréscimo & 8\,h \\ \hline
+RF18 & status, display, telemetry & modificação & 2\,h \\ \hline
+RF19 & power, status, ble, telemetry & acréscimo & 2\,h \\ \hline
+RF9' & ble & modificação & 1\,h \\ \hline
+RNF6' & config, ble, telemetry & modificação & 2\,h \\ \hline
+RNF8 & power, telemetry, ble, display & reescrita & 12\,h \\ \hline
+\end{tabularx}
+\end{table}
+
+A conclusão principal foi que quase toda a mudança se concentrava num
+módulo, a telemetria. O sensor, o Message Buffer, o dispatcher e o ecrã
+podiam ficar praticamente iguais, e várias funcionalidades já existiam em
+parte: a configuração já tinha validação e escrita por ficheiro
+temporário, o BLE já usava Secure Connections com passkey, e o ecrã já
+mostrava o número de mensagens no backlog.
+
+\section{Decisões da versão 1.0 que deixaram de servir}
+
+\begin{description}
+  \item[Um só cliente MQTT (ADR~0007).] Com o CoAP, deixava de haver um
+    cliente que servisse para tudo. Era preciso a camada de transporte que
+    tínhamos adiado.
+  \item[Backlog só com o que falhava (ADR~0008).] Uma mensagem contava como
+    enviada quando o cliente MQTT a aceitava, e não quando o servidor a
+    recebia. Se a placa reiniciasse nesse intervalo, a leitura perdia-se.
+    Além disso, as mensagens eram descartadas acima de 256\,kB, e o número
+    de sequência recomeçava a cada arranque. Era preciso inverter a
+    lógica: gravar sempre antes de enviar.
+  \item[Reenvio com espera periódica (ADR~0015).] Durante o reenvio do
+    backlog, a telemetria acordava a cada 100\,ms. A versão~2.0 exige que a
+    tarefa de envio seja avisada por task notification.
+  \item[Light sleep (ADR~0011).] Com o período de 60\,s do RNF8, o mesmo
+    cálculo que nos levou ao light sleep passa a favorecer o deep sleep.
+\end{description}
+
+Outras decisões foram revistas sem mudar: o dimensionamento do Message
+Buffer (ADR~0002), o cartão como serviço (ADR~0014, agora uma fila
+obrigatória), o modelo de configuração (ADR~0004, com uma segunda origem)
+e a segurança BLE (ADR~0009 e 0012, agora só com Secure Connections e com
+a PSK como novo segredo).
+
+\section{Conflitos entre requisitos}
+
+Alguns requisitos chocavam entre si, e decidimos à partida como os resolver:
+\begin{enumerate}
+  \item RF17 sem cartão. Sem cartão não há fila persistente. As
+    leituras ficam numa fila limitada em RAM, e as perdas são contadas e
+    indicadas na telemetria.
+  \item RF13 contra RF5'. Ao mudar de transporte, as leituras sem
+    confirmação são reenviadas pelo novo e podem repetir-se. O número de
+    sequência tem de ser único entre arranques para o servidor detetar os
+    duplicados.
+  \item RF7' contra RNF6'. O eco da configuração não pode revelar
+    segredos, por isso publica só indicadores como ``PSK configurada''.
+  \item RF4' sem rede desde o arranque. Sem SNTP não há hora UTC.
+    Definimos uma estratégia para essas leituras
+    (Secção~\ref{sec:hora}).
+  \item RNF8 contra RF14 e RF7'. Um nó a dormir não responde a
+    observadores CoAP nem recebe configuração a qualquer momento. Estas
+    funções passam a ser servidas nas janelas em que o nó está acordado.
+\end{enumerate}
+
+\section{Ordem de trabalho}
+
+Planeámos a ordem pelas dependências: primeiro a fila persistente (RF4',
+RF17), depois a confirmação de entrega (RF5'), depois a interface de
+transporte (RF13), depois o CoAP (RF12, RF14) e por fim a configuração em
+execução (RF7'). Só depois o âmbito completo. Antes de mexer na energia,
+devíamos medir a versão~1.0, para ter a referência do RNF8. Identificámos
+também dois riscos de hardware que tinham de ser resolvidos primeiro: o
+cartão a falhar com o rádio ativo e o bloqueio do Wi-Fi no arranque.
+
+% ===========================================================================
+\chapter{Transição da versão 1.0 para a 2.0}\label{cap:transicao}
+
+\section{O que mudou na arquitetura}
+
+A Figura~\ref{fig:arq-v2} mostra o que mudou. O sensor, o Message Buffer
+e o dispatcher não foram alterados. Dentro da telemetria apareceram duas peças novas: a fila
+persistente e a interface de transporte.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=7mm and 6mm,
+    every node/.append style={minimum width=20mm}]
+  \node[bloco] (disp) {Dispatcher};
+  \node[dado,right=of disp,minimum width=26mm] (fila) {Fila persistente\\(cartão)};
+  \node[bloco,right=12mm of fila] (int) {Interface de\\transporte};
+  \node[bloco,right=of int,yshift=7mm] (mqtt) {MQTT};
+  \node[bloco,right=of int,yshift=-7mm] (coap) {CoAP / CoAPS};
+  \node[ext,right=6mm of mqtt] (broker) {Broker};
+  \node[ext,right=6mm of coap] (srv) {Servidor\\CoAP};
+  \draw[seta] (disp) -- (fila);
+  \draw[seta] (fila) -- (int);
+  \draw[seta] (int.east) -- (mqtt.west);
+  \draw[seta] (int.east) -- (coap.west);
+  \draw[seta] (mqtt) -- (broker);
+  \draw[seta] (coap) -- (srv);
+  \draw[seta,dashed] (int.south) to[out=-90,in=-90,looseness=1.1]
+    node[below,font=\scriptsize,minimum width=0pt] (conf) {confirmação (PUBACK / ACK)} (fila.south);
+  \node[draw,dotted,inner sep=2mm,fit=(fila)(int)(mqtt)(coap)(conf),
+    label={[font=\small]above:Telemetria}] {};
+\end{tikzpicture}
+\caption{Telemetria na versão 2.0. As leituras passam primeiro pela fila
+persistente no cartão. A interface de transporte escolhe o MQTT ou o CoAP
+pelo esquema do URI, e a fila só avança quando o transporte confirma a
+entrega.}
+\label{fig:arq-v2}
+\end{figure}
+
+\section{Message Buffer na versão 2.0}
+
+A versão~2.0 obriga a manter o mecanismo sorteado e diz que os metadados
+novos do RF4' não autorizam trocá-lo. Analisámos se a amostra tinha de
+crescer para os levar e concluímos que não (ADR~0021). A amostra continua
+com 24 bytes e o buffer com 224:
+\begin{itemize}
+  \item o número de sequência já fazia parte da amostra; só passou a
+    continuar entre arranques;
+  \item o tempo desde o arranque já fazia parte da amostra;
+  \item a hora UTC e o indicador de sincronização são calculados pelo
+    consumidor a partir do instante de aquisição e do relógio acertado por
+    SNTP;
+  \item o contador de arranques é lido uma vez no arranque pela telemetria.
+\end{itemize}
+Pôr estes campos na amostra levá-la-ia a cerca de 40 bytes e faria a
+tarefa de aquisição depender do SNTP e da memória não volátil, sem ganho.
+O que cresceu foi o registo na fila persistente, que é escrito pela
+telemetria. Com o período de 60\,s, a margem de 8 mensagens passa de 8\,s
+para 8 minutos.
+
+\section{Fila persistente e entrega garantida}
+
+A decisão principal da segunda fase foi gravar cada leitura antes de a
+enviar (ADR~0016). Cada leitura é acrescentada a \texttt{backlog.txt} no cartão,
+como uma linha JSON, antes de qualquer tentativa de envio. Um segundo
+ficheiro, \texttt{backlog.idx}, guarda a posição da primeira leitura ainda
+por confirmar, e é isso que sobrevive a um reinício. As leituras são
+enviadas por ordem, com no máximo 8 à espera de confirmação (uma janela).
+A posição confirmada só avança pela ordem da janela. Quando a ligação cai,
+a janela é esvaziada e o envio recomeça na primeira leitura por confirmar.
+
+Tomámos várias decisões nesta parte:
+\begin{description}
+  \item[Janela de 8.] Enviar uma leitura de cada vez garantia a ordem
+    trivialmente, mas uma ida e volta ao servidor por leitura tornava muito
+    lento o reenvio de um backlog grande.
+  \item[Índice a cada 10 confirmações.] Gravar o índice a cada confirmação
+    evitava duplicados depois de um reinício, mas era uma escrita atómica
+    no cartão por leitura só para isso. Aceitámos que se repitam até 10
+    leituras depois de um reinício: a entrega é ``pelo menos uma vez'', e o
+    número de sequência permite ao servidor eliminar os duplicados.
+  \item[Não marcar cada linha.] Marcar cada linha do ficheiro como
+    confirmada obrigaria a reescrever o meio de um ficheiro FAT, o que é
+    caro e arriscado numa falha de energia.
+  \item[Número de sequência entre arranques.] É reservado na memória não
+    volátil em blocos de 64, para não escrever na flash a cada leitura.
+    Num reinício, a sequência salta para o bloco seguinte, o que deixa
+    alguns números sem leitura, mas nunca repete um número.
+  \item[Sem cartão.] As leituras ficam numa fila de 32 entradas em RAM e
+    passam para o ficheiro quando o cartão volta. Se a fila encher, perde-se
+    a mais antiga ainda não enviada, e a perda é contada no campo
+    \texttt{lost}.
+\end{description}
+
+\subsection{Leituras anteriores à sincronização horária}\label{sec:hora}
+
+Cada leitura leva a hora UTC (\texttt{ts}), o contador de arranques
+(\texttt{boot}) e o tempo desde o arranque (\texttt{uptime\_ms}). O nó não
+tem relógio com bateria: obtém a hora UTC por SNTP, um protocolo com que
+pede a hora a um servidor na rede. Antes da primeira sincronização, não há
+hora UTC. A nossa estratégia é:
+\begin{itemize}
+  \item a leitura fica com \texttt{ts} a 0 e \texttt{synced} a 0;
+  \item se o relógio for acertado no mesmo arranque, a hora é reconstruída
+    no envio a partir do \texttt{uptime\_ms}, e a leitura sai com
+    \texttt{synced} a 2, para se saber que a hora foi reconstruída;
+  \item as leituras de arranques anteriores que nunca tiveram hora ficam
+    com \texttt{ts} a 0. O \texttt{boot}, o \texttt{uptime\_ms} e o número
+    de sequência continuam a ordená-las.
+\end{itemize}
+
+\subsection{Sinalização por task notification}
+
+Cada tarefa do FreeRTOS tem um valor de 32 bits, a task notification, que
+outras tarefas podem alterar para a acordar, sem criar uma fila. A tarefa
+da telemetria não consulta a fila periodicamente. Espera apenas
+numa task notification, sem timeout, e é acordada por bits: amostra nova,
+confirmação, ligação, desligação, mudança de configuração e fim de
+temporizadores. A notificação só \emph{sinaliza} que algo aconteceu; os
+\emph{dados} ficam onde estão, na fila de amostras e na fila persistente.
+Esta separação tem duas vantagens. Várias amostras podem juntar-se num só
+bit sem se perder nada, porque a tarefa vai buscar à fila tudo o que lá
+estiver. E a tarefa só acorda quando há trabalho, o que deixa o chip
+dormir.
+
+\subsection{Leituras pendentes (RF18)}
+
+A fila sabe quantas leituras foram adquiridas e ainda não foram
+confirmadas. Esse número vai no campo \texttt{pending} de cada mensagem e
+é escrito no \texttt{status}, de onde o ecrã o lê e o mostra como
+\texttt{f:N}. Como o ecrã já mostrava o backlog da versão~1.0 através do
+\texttt{status}, esta parte quase não mexeu no ecrã.
+
+\section{Interface de transporte}
+
+Criámos a camada de transporte que tínhamos adiado na primeira fase
+(ADR~0017). A interface tem três operações (arrancar, parar e publicar,
+que devolve um identificador de envio) e três eventos (ligado, desligado e
+entregue). A fila só fala com esta interface: não sabe se está a usar MQTT
+ou CoAP. O transporte é escolhido pelo esquema do URI: o MQTT trata
+\texttt{mqtt://}, \texttt{mqtts://}, \texttt{ws://} e \texttt{wss://}, e o
+CoAP trata \texttt{coap://} e \texttt{coaps://}.
+
+Ponderámos acrescentar o CoAP com condições por esquema dentro da
+telemetria, mas a fila ficaria misturada com dois protocolos, e cada novo
+esquema mexeria nela. Com a interface, o CoAP entrou como uma implementação
+nova, sem alterar a fila.
+
+\paragraph{Troca ordenada.} Quando o URI muda com o nó a funcionar, a fila
+deixa de publicar leituras novas, espera até 5\,s que as leituras em
+trânsito sejam confirmadas pelo transporte antigo, para-o, arranca o novo e
+continua na primeira leitura por confirmar. Trocar logo também não perdia
+leituras, mas repetia sempre as que estavam em trânsito. Ter os dois
+transportes ativos durante a troca evitava a pausa, mas a ordem de entrega
+deixava de ser garantida.
+
+\paragraph{MQTT.} Passou a dar uma leitura como entregue só quando chega o
+PUBACK correspondente. Para que o canal de configuração por MQTT fosse
+seguro, montámos um broker local, com o Mosquitto, só com TLS, sem clientes
+anónimos e com permissões por tópico: a placa só publica a telemetria, o
+estado e o eco, e só um utilizador ``operador'' pode publicar alterações
+de configuração (ADR~0019). O primeiro teste do RF7' foi feito no broker
+público, onde qualquer cliente podia publicar alterações de configuração.
+Foi isso que nos levou ao broker local.
+
+\section{CoAP e CoAPS}
+
+O CoAP é um protocolo de pedido e resposta parecido com o HTTP, mas pensado
+para dispositivos limitados: corre sobre UDP, sem ligação, e tem cabeçalhos
+pequenos. Como o UDP não garante a entrega, uma mensagem confirmável (CON)
+tem de ser respondida com um ACK, e é retransmitida enquanto não o for.
+
+\paragraph{Envio confirmável.} Cada leitura é um POST confirmável (CON) com
+o JSON da leitura (ADR~0018). A resposta 2.xx é a confirmação de entrega. O
+token leva o identificador de envio, que é novo em cada tentativa, e não o
+número de sequência. Com o número de sequência, uma leitura reenviada teria
+o mesmo token do envio anterior, e uma confirmação atrasada do envio antigo
+podia confundir-se com a do novo.
+
+\paragraph{Retransmissão e duplicados.} Usámos a retransmissão da própria
+biblioteca (libcoap), com os valores do RFC~7252: espera inicial de 2\,s,
+fator aleatório de 1,5, até 4 retransmissões e recuo exponencial. Reduzir
+estes valores detetaria mais cedo um servidor em baixo, mas aumentaria o
+tráfego em redes lentas, e o atraso não perde leituras, que ficam na fila.
+Esgotadas as retransmissões, o servidor é dado como inalcançável e o envio
+recomeça 10\,s depois. Para não avançar a fila duas vezes, uma segunda
+confirmação do mesmo token é ignorada. Como o UDP não tem ligação, o
+servidor só é dado como alcançado quando responde a um ping CoAP.
+
+\paragraph{Recurso observável.} A placa é também servidor CoAP e expõe
+\texttt{/econode/1031/telemetry}, com a leitura mais recente, e
+\texttt{/econode/1031/config}, com o eco da configuração. Com a opção
+Observe (RFC~7641), um cliente subscreve as leituras em vez de as pedir. As
+notificações são geradas quando a leitura é adquirida e não quando sai da
+fila: assim, quem observa nunca recebe leituras antigas como se fossem
+atuais durante o reenvio de um backlog.
+
+\paragraph{CoAPS.} O DTLS é a adaptação do TLS ao UDP. Com uma chave
+pré-partilhada (PSK), o nó e o servidor autenticam-se com um segredo que
+ambos conhecem, sem certificados. Com \texttt{coaps://}, a sessão usa
+DTLS~1.2 com uma PSK lida do ficheiro de configuração (ADR~0020).
+Como não conseguíamos ler o cartão no PC, a PSK também pode ser escrita por
+uma característica BLE só de escrita, e é gravada no ficheiro. Com
+\texttt{coaps://}, os recursos da placa passam a existir só sobre DTLS, e
+as alterações de configuração por CoAP são aceites, mas só de quem tem a
+PSK.
+Em \texttt{coap://} são recusadas, porque qualquer dispositivo da rede as
+poderia fazer.
+
+Esta parte teve duas dificuldades. Com a versão da libcoap que usamos, um
+handshake DTLS concluído não gera nenhum evento, e o \texttt{coaps://} era
+sempre revertido; descobrimo-lo com uma compilação de diagnóstico e
+passámos a confirmar a sessão com um ping CoAP dentro dela. E o servidor
+responde ao ping com um RST, que a biblioteca entrega primeiro como falha;
+o servidor era dado como inalcançável até tratarmos esse caso.
+
+\section{Configuração em execução (RF7')}
+
+Graças à decisão de não copiar a configuração (ADR~0004), esta parte foi
+sobretudo acrescentar coisas:
+\begin{description}
+  \item[Duas origens.] O BLE e o canal de telemetria (o tópico
+    \texttt{econode/1031/config/set} em MQTT, ou um PUT no recurso de
+    configuração sobre \texttt{coaps://}). Pela telemetria só se pode mudar
+    o período e o URI; as credenciais Wi-Fi só se escrevem por BLE, com
+    emparelhamento.
+  \item[Validação.] Todos os campos são validados antes de se aplicar
+    qualquer um. Uma alteração com um campo inválido é recusada por
+    inteiro, e o motivo vai no eco.
+  \item[Escrita atómica.] O ficheiro é escrito num temporário, o antigo é
+    apagado e o temporário é renomeado. Na versão~1.0 havia uma janela
+    entre apagar e renomear em que uma falha de energia deixava o nó sem
+    configuração. Acrescentámos uma recuperação no arranque que trata os
+    dois casos: um temporário a meio é descartado; um temporário completo
+    com o antigo já apagado é renomeado.
+  \item[Reversão.] Uma alteração de rede (credenciais, URI ou PSK) entra num
+    período de teste de 60\,s e só é gravada depois de o servidor confirmar
+    a ligação. Se não confirmar, a configuração anterior volta. Como só se
+    grava depois de confirmar, um reinício durante o período de teste volta
+    à configuração que funcionava.
+  \item[Eco.] Depois de cada alteração, a configuração é publicada sem
+    segredos: as credenciais e a PSK aparecem só como indicadores, e o URI
+    aparece com o utilizador e a palavra-passe substituídos por
+    \texttt{***}.
+\end{description}
+
+\section{BLE e segurança}
+
+\begin{description}
+  \item[RF9'.] O BLE já usava Secure Connections com passkey. Desligámos o
+    modo antigo de emparelhamento, para que um telemóvel sem Secure
+    Connections seja recusado, e validámos que as associações persistem
+    entre reinícios: depois de reiniciar a placa, o telemóvel volta a
+    ligar-se cifrado sem nova passkey.
+  \item[RF19.] O nó expõe o Battery Service e inclui o nível na telemetria.
+    A montagem não tem bateria. Conforme o esclarecimento do docente, o nó
+    reporta 100\,\% e permite simular outros valores: uma escrita
+    autenticada escolhe um valor fixo ou uma descarga simulada (1\,\% a
+    cada 10\,s, até 10\,\%, recomeçando nos 100\,\%).
+  \item[RNF6'.] O SSID, a palavra-passe e a PSK só se podem escrever. O URI
+    pode ser lido, mas sem as credenciais. Os logs só mostram o esquema do
+    URI e o tamanho dos segredos, e o driver Wi-Fi, que escrevia o SSID na
+    consola, foi silenciado.
+\end{description}
+
+Na validação do LED, percebemos que o azul de provisionamento quase nunca
+aparecia: com credenciais Wi-Fi erradas, o nó acumulava falhas de ligação
+ao servidor antes de entrar em provisionamento, e o vermelho de erro de
+rede tinha prioridade. Como o erro de rede era consequência da falta de
+credenciais, mudámos a prioridade: o vermelho de erro do próprio
+dispositivo (sensor ou cartão) continua à frente de tudo, mas o azul passa
+à frente do vermelho de rede (ADR~0022, que substitui a prioridade do
+ADR~0010).
+
+\section{Energia}\label{sec:energia}
+
+\subsection{Medição de referência da versão 1.0}
+
+Antes de mudar a estratégia de energia, medimos a versão~1.0, compilada a
+partir da tag \texttt{v1.0} sem alterações, com o PPK2 na entrada de 5\,V.
+O cenário, que tem de ser repetido igual na versão~2.0, foi: período de
+60\,s; telemetria em \texttt{mqtt://} para um broker no PC, através do
+hotspot de um telemóvel; BLE a anunciar, sem ligação; ecrã ligado com a
+retroiluminação apagada; cartão inserido com a fila vazia; gravação de 5
+minutos depois de a placa estabilizar.
+
+A corrente média foi de 20,10\,mA. O limite da versão~2.0 fica em
+$0{,}30 \times 20{,}10 = 6{,}03$\,mA.
+
+\begin{table}[htbp]
+\centering
+\caption{Perfil de consumo da versão~1.0 com período de 60\,s, medido na entrada de 5\,V. Cada linha é um patamar de corrente: a fração do tempo passada nele e a fração da carga total que gasta.}
+\label{tab:perfil}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|l|c|c|X|}
+\hline
+Patamar & Tempo & Carga & Estado do sistema \\ \hline
+$\approx$10,5\,mA & 65\,\% & 34\,\% & chip em light sleep; o resto é a placa \\ \hline
+$\approx$21\,mA & 26\,\% & 28\,\% & CPU acordado, rádio desligado \\ \hline
+$\approx$87\,mA & 8,5\,\% & 37\,\% & Wi-Fi a receber um beacon (2 a 5\,ms) \\ \hline
+$\approx$240\,mA & 0,1\,\% & 1,4\,\% & transmissão da leitura e keep-alive MQTT \\ \hline
+\end{tabularx}
+\end{table}
+
+Da medição tirámos quatro conclusões:
+\begin{itemize}
+  \item O Wi-Fi acorda em todos os beacons, a cada 102,4\,ms,
+    apesar de estar configurado para acordar só em 1 de cada 3. A receção
+    dos beacons é o maior consumidor, com 37\,\% da carga.
+  \item Enviar as leituras custa pouco: as transmissões são 1,4\,\%
+    da carga. Com período de 60\,s, o que pesa é manter o rádio e a ligação
+    ativos, não enviar dados.
+  \item A placa sozinha já ultrapassa o limite. Com o chip a
+    dormir, a placa consome cerca de 10\,mA, acima dos 6,03\,mA. Dormir
+    melhor em light sleep não chega: é preciso deep sleep com janelas de
+    rádio, e desligar os periféricos entre janelas.
+  \item Uma ligação BLE custa caro. Com o telemóvel ligado, a
+    média subiu de 20,5 para 29,6\,mA, com cerca de 30 picos por segundo em
+    vez de 1.
+\end{itemize}
+
+\subsection{Patamar da placa em deep sleep}
+
+Para saber quanto sobra para as janelas de rádio, medimos a placa com o
+ESP32-C6 em deep sleep, com um programa de teste separado do firmware que
+apaga o ecrã e mantém os pinos do ecrã e do cartão. O primeiro deep sleep
+depois de ligar a placa ficava em 3,5\,mA, mas os seguintes subiam para
+cerca de 8,5\,mA. Excluímos o cartão (sem ele, o degrau mantinha-se) e
+chegámos à causa: o LED RGB. Depois de acordar, a linha de dados do LED não
+fica em baixo o tempo que o LED precisa antes de uma mensagem, e ele lê um
+bit a mais. A mensagem ``apagado'' chegava como verde a meia intensidade,
+que ficava aceso até a placa perder a alimentação. Pôr a linha em baixo
+durante 1\,ms antes do primeiro envio resolveu o problema. Com essa
+correção, o patamar fica em 3,5\,mA em todos os ciclos. O LED de
+alimentação e o regulador da placa não se desligam por software. Sobram,
+portanto, cerca de 2,5\,mA de média para as leituras e as janelas de
+rádio.
+
+\subsection{Uma janela de rádio por minuto}
+
+Com o mesmo programa de teste, medimos o custo de uma janela de rádio por
+minuto, no cenário da medição de referência. Em cada ciclo de 60\,s, a
+placa acorda, apaga o LED, põe o ecrã a dormir, liga-se ao Wi-Fi e ao
+broker, publica uma mensagem com QoS~1, espera o PUBACK, desliga-se e
+volta ao deep sleep. Gravámos 300\,s, ou seja, cinco janelas.
+
+Na primeira versão, a placa procurava a rede em cada janela, e a média foi
+de 6,115\,mA, acima do limite. Quase toda a janela era tempo até ter
+endereço IP; a ligação ao broker, a publicação e o PUBACK demoravam cerca
+de 40\,ms. Passámos a guardar o ponto de acesso e o canal da janela
+anterior, para a placa se ligar diretamente sem procurar redes. Com isso,
+as janelas ficaram entre 2 e 3\,s e a média desceu para
+4,965\,mA, 18\,\% abaixo do limite de 6,03\,mA. Para cumprir o
+limite, cada janela pode gastar até cerca de 170\,mC acima do patamar em
+deep sleep. Nesta gravação, o patamar foi de 3,19\,mA, um pouco abaixo dos
+3,5\,mA da gravação anterior, e é dele que sai este valor:
+$(6{,}03 - 3{,}19) \times 60 \approx 170$\,mC.
+
+Esta medição mostra que o RNF8 é alcançável nesta placa, mas não o valida.
+O valor vem do programa de teste e não do firmware da versão~2.0, e a
+janela ainda não inclui a leitura do sensor nem a escrita no cartão. Há
+também uma diferença de cenário: em deep sleep o BLE não anuncia, ao
+contrário do que acontecia na medição de referência. Essa decisão tem de
+ficar registada num ADR.
+
+\subsection{Interfaces de energia do ESP-IDF 6}
+
+A especificação pede que se identifiquem as interfaces de gestão de energia
+efetivamente usadas, porque o ESP-IDF~6.0 as reviu. No firmware atual, o
+sono é todo automático: usamos \texttt{esp\_pm\_configure()} com frequência
+dinâmica e light sleep automático, as opções de tickless idle e de desligar
+o CPU durante o sono, o sono do rádio BLE entre eventos,
+\texttt{esp\_wifi\_set\_ps()} em modem sleep, \texttt{gpio\_sleep\_sel\_dis()}
+para manter os pinos e o PWM da retroiluminação em modo
+\emph{keep alive}. O programa de teste de deep sleep usa
+\texttt{esp\_sleep\_enable\_timer\_wakeup()}, \texttt{esp\_deep\_sleep\_start()}
+e \texttt{gpio\_hold\_en()}. Não usamos as interfaces que mudaram no
+ESP-IDF~6.0 (as causas de despertar passaram a um mapa de bits, e o
+despertar por GPIO foi redesenhado), porque o firmware não consulta a causa
+de despertar nem acorda por GPIO.
+
+\subsection{Orçamento energético (RNF8)}
+
+\begin{guia}
+Se o RNF8 for feito no firmware: descrever a estratégia de deep sleep, as
+janelas de BLE e de telemetria e quanto tempo duram, o que acontece ao
+Message Buffer (tem de estar vazio antes de adormecer, ADR~0021), a
+correção do LED no \texttt{status}, as interfaces de sono do ESP-IDF~6
+usadas, o perfil de consumo da versão~2.0 no mesmo cenário e a razão entre
+as duas médias, que tem de ser 30\,\% ou menos.
+
+Se o RNF8 ficar em curso: resumir o plano para o firmware registado no ADR
+e apresentar a medição do programa de teste como prova de que é
+alcançável.
+\end{guia}
+
+% ===========================================================================
+\chapter{Comparação de transportes (RF16)}\label{cap:rf16}
+
+O RF16 pede uma comparação, com medições próprias, entre os transportes
+implementados: bytes por leitura, comportamento quando a ligação cai, tempo
+de restabelecimento e energia por leitura.
+
+\section{O que esperamos}
+
+\begin{description}
+  \item[MQTT.] Mantém uma ligação TCP aberta, com keep-alive de 30\,s. Cada
+    publicação leva o cabeçalho MQTT, o tópico (cerca de 22 bytes) e o
+    identificador, mais o PUBACK de volta. A perda de ligação é detetada
+    pelo keep-alive, e o cliente volta a ligar a cada 5\,s, com o
+    handshake TCP (e TLS, em \texttt{mqtts://}) e o CONNECT.
+  \item[MQTT sobre WebSocket.] O mesmo, com mais 8 bytes por mensagem
+    enviada (cabeçalho e máscara da trama WebSocket) e um pedido HTTP de
+    \emph{Upgrade} ao ligar.
+  \item[CoAP.] Sem ligação: cada leitura é um POST com um
+    cabeçalho de 4 bytes, o token e as opções, mais o ACK. Não há
+    keep-alive, por isso a perda do servidor só é detetada quando as
+    retransmissões se esgotam, ao fim de 62 a 93\,s. Em contrapartida, não
+    há ligação para restabelecer.
+  \item[CoAPS.] Acrescenta o cabeçalho DTLS a cada pacote e um handshake no
+    início de cada sessão.
+\end{description}
+
+A medição de referência da versão~1.0 sugere que, com período de 60\,s, a
+diferença de energia entre transportes vem sobretudo do tempo em que o
+rádio tem de estar ativo para manter a ligação, e pouco dos bytes de cada
+leitura.
+
+Calculámos também, a partir do código, o tamanho de uma leitura na camada
+de aplicação, para conferir com as capturas. Com 194 bytes de JSON, uma
+leitura ocupa 223 bytes em \texttt{mqtt://}, 231 em \texttt{ws://}, 228
+em \texttt{coap://} e 257 em \texttt{coaps://}, sem contar os cabeçalhos
+IP, TCP ou UDP. A diferença entre transportes é pequena: o JSON é quase
+todo o tamanho da mensagem.
+
+\section{Método}
+
+Medimos os quatro transportes com o firmware da versão~2.0 sem alterações,
+período de 60\,s e todos os servidores no PC, para a distância de rede ser a
+mesma: o broker de medição para \texttt{mqtt://} e \texttt{ws://}, um
+servidor CoAP para \texttt{coap://} e o servidor DTLS com PSK dos testes do
+RF15 para \texttt{coaps://}. A placa e o PC estavam no hotspot do telemóvel,
+e o URI foi mudado por BLE entre ensaios.
+
+\begin{itemize}
+  \item Bytes: captura de rede no PC com cerca de 5 leituras por transporte,
+    contando os pacotes IP de e para a placa. O total inclui o tráfego entre
+    leituras, dividido pelo número de leituras entregues.
+  \item Restabelecimento: servidor parado cerca de 30\,s e reiniciado, três
+    vezes; tempo desde o reinício até à primeira leitura confirmada, e
+    verificação pelo número de sequência de que nenhuma leitura se perdeu.
+  \item Energia: PPK2 na entrada de 5\,V, 300\,s a 100\,kS/s. Como o firmware
+    v2 está sempre ligado à rede, medimos a carga de cada envio, acima do
+    repouso, e subtraímos a de janelas de controlo a meio entre leituras.
+\end{itemize}
+
+\section{Resultados}
+
+\begin{table}[htbp]
+\centering
+\caption{Resultados medidos da comparação entre transportes (RF16), um transporte por linha e um critério da especificação por coluna. Os bytes são por leitura, de subida e de descida, com os cabeçalhos IP e o tráfego entre leituras; o restabelecimento são os três ensaios com o servidor parado 30\,s; a energia é a carga de um envio acima do repouso e a corrente média da gravação.}
+\label{tab:rf16}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|l|>{\raggedright}p{2.6cm}|>{\raggedright}X|>{\raggedright}p{2.2cm}|>{\raggedright\arraybackslash}p{2.6cm}|}
+\hline
+Transporte & Bytes por leitura & Perda de ligação & Restabeleci\-mento & Energia por leitura \\ \hline
+\texttt{mqtt://} & 681 / 237\,B & keep-alive deteta a perda; nova ligação a cada 5\,s & 0; 1; 11*\,s & 9 a 19\,mC; 34,0 e 42,4\,mA \\ \hline
+\texttt{ws://} & 851 / 415\,B & igual ao \texttt{mqtt://} & 1; 19*; 1\,s & 26 a 36\,mC; 42,6\,mA \\ \hline
+\texttt{coap://} & 263 / 41\,B & retransmissões do CON; servidor inalcançável ao fim de 62 a 93\,s & 5,6; 19,3*; 7,9\,s & 20 a 25\,mC; 41,7\,mA \\ \hline
+\texttt{coaps://} & 345 / 121\,B, mais 1046 / 905\,B de handshake por sessão & como o \texttt{coap://}; a sessão DTLS perde-se se o servidor reiniciar & 80; 105; 74\,s & 6 a 10\,mC; 40,7\,mA \\ \hline
+\end{tabularx}
+\end{table}
+
+Nos ensaios marcados com * não havia leitura pendente durante a paragem, e
+o tempo medido é só a espera pela leitura seguinte. Nenhum transporte perdeu
+leituras: os números de sequência chegaram todos e por ordem.
+
+\paragraph{Bytes.} O \texttt{mqtt://} e o \texttt{coap://} bateram com os
+valores calculados. Com uma leitura por minuto, o MQTT gasta mais nos pings
+de keep-alive (um a cada 15\,s, cerca de 84\,B com a resposta) do que na
+própria leitura, e por isso fica em 681\,B por leitura contra 263\,B do
+CoAP, que não tem tráfego entre leituras. No \texttt{ws://}, o cliente envia
+o cabeçalho da trama WebSocket num segmento TCP à parte, antes da
+mensagem, e paga mais um cabeçalho IP e TCP por mensagem. No
+\texttt{coaps://} esperávamos 257\,B, a contar com a cifra do RFC~7252
+(AES-128-CCM-8). A captura do handshake mostrou que o servidor escolheu
+outra das que a placa oferece, com AES-256 em modo CBC e um MAC de 48\,B,
+porque o firmware ativa a PSK mas não limita as cifras. Com essa cifra os
+345\,B batem certo.
+
+\paragraph{Restabelecimento.} Com MQTT a placa volta a ligar em cerca de
+1\,s e entrega a leitura em fila. Com CoAP a leitura pendente é reenviada
+pelas retransmissões do CON e chega 5 a 8\,s depois de o servidor voltar.
+O \texttt{coaps://} é o mais lento: o servidor reiniciado já não conhece a
+sessão DTLS e rejeita os registos dela, e a placa só abre uma sessão nova
+quando as retransmissões se esgotam. Medimos só o caso de um servidor que
+reinicia; uma falha só da rede não foi medida.
+
+\paragraph{Energia.} Com o rádio sempre ligado e uma leitura por minuto, o
+transporte não tem efeito mensurável na corrente média: 40,7 a 42,6\,mA nos
+quatro. Duas gravações do mesmo transporte, com hora e meia de intervalo,
+deram 34,0 e 42,4\,mA, uma diferença maior do que entre transportes, que
+vem da atividade da rede. Uma leitura custa entre 6 e 36\,mC, o que a 60\,s
+dá 0,1 a 0,6\,mA de média, da ordem do ruído do repouso. Ao contrário do
+que esperávamos, a ligação mantida pelo MQTT também não se nota, porque o
+rádio já está ativo de qualquer forma. A energia depende do tempo em que o
+rádio está ligado, e é isso que o RNF8 tem de mudar (secção~\ref{sec:energia}).
+
+\section{Recomendação}
+
+\begin{itemize}
+  \item Rede e servidor estáveis: \texttt{coaps://}. Envia poucos bytes, não
+    tem tráfego entre leituras e é cifrado e autenticado. O
+    \texttt{coap://} é ainda mais leve, mas sem segurança.
+  \item Rede ou servidor intermitentes: MQTT, que recuperou em cerca de 1\,s
+    nos nossos ensaios, contra 74 a 105\,s do \texttt{coaps://} depois de um
+    reinício do servidor. Com segurança, \texttt{mqtts://}, que não entrou
+    nesta comparação e acrescenta o handshake TLS a cada nova ligação.
+  \item \texttt{ws://} só quando a rede obrigar a passar pela porta HTTP:
+    foi o que gastou mais bytes, sem nenhuma vantagem nas outras medidas.
+  \item Para a energia, a escolha do transporte não conta: conta o deep sleep.
+\end{itemize}
+
+% ===========================================================================
+\chapter{Validação}\label{cap:validacao}
+
+Os requisitos foram testados no hardware, e um requisito só é dado como
+validado quando há evidência em \texttt{docs/evidences/}.
+
+\begin{table}[htbp]
+\centering
+\caption{Estado dos requisitos e evidência de validação em \texttt{docs/evidences/}. Acima da linha dupla, os requisitos da versão~1.0; abaixo, os da versão~2.0.}
+\label{tab:estado}
+\scriptsize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|l|>{\raggedright}p{4.4cm}|l|>{\raggedright\arraybackslash}X|}
+\hline
+Req. & Descrição & Estado & Evidência \\ \hline
+RF1 & Aquisição periódica DHT20 & validado & rf1-periodo-mqtt.log \\ \hline
+RF2 & Visualização no TFT & validado & rf18-ecra-pendentes.mp4 \\ \hline
+RF3 & Indicação de estado no LED RGB & validado & rf3-led-estado.mp4, rf3-led-estado.log \\ \hline
+RF4 & Registo de leituras e log no microSD & validado & rf4-cartao.txt \\ \hline
+RF5 & Publicação para servidor de telemetria & validado & rf5-rnf2-mqtt.log, rf5-last-will.log, rf13-rf5-transporte.log \\ \hline
+RF6 & Brilho do ecrã por potenciómetro & validado & rf6-potenciometro.mp4 \\ \hline
+RF7 & Configuração a partir de JSON & validado & arranque-consola.log \\ \hline
+RF8 & GATT Environmental Sensing Service & validado & rf8-ble.txt \\ \hline
+RF9 & Serviço GATT proprietário de configuração & validado & rf8-ble.txt, rf9-rf10-consola.log \\ \hline
+RF10 & Provisionamento em campo por BLE & validado & rf9-rf10-consola.log, rf1-rf10-mqtt.log \\ \hline
+RF11 & Estratégia de redução de consumo & validado & rf11-v1.0-placa-5v.md \\ \hline
+RNF1 & Distribuição por tarefas, sem bloqueio mútuo & validado & rf4-rnf1-consola.log, rf18-ecra-pendentes.log, rnf7-dependencias.md \\ \hline
+RNF2 & Tolerância a falhas de rede & validado & rf5-rnf2-mqtt.log \\ \hline
+RNF3 & Tempo de resposta adequado & validado & rnf3-tempos-resposta.md \\ \hline
+RNF4 & Interface simples e intuitiva & validado & rnf4-interface.md, rnf4-ecra-arranque.jpg, rnf4-ecra-provisionamento.jpg \\ \hline
+RNF5 & Parâmetros alteráveis sem recompilação & validado & rf7-config-mqtt.log, rf13-rf5-transporte.log \\ \hline
+RNF6 & Práticas de segurança & validado & rf8-ble.txt, rf9-rf10-consola.log, rnf6-uri-mascarado.txt, rf4-cartao.txt \\ \hline
+RNF7 & Interfaces públicas e independência entre módulos & validado & rnf7-dependencias.md \\ \hline\hline
+RF12 & Telemetria sobre CoAP (coap://, coaps://) & validado & rf12-rf5-coap.log, rf12-rf17-coap-falha.log, rf12-rf14-coap-ping.log, rf15-coaps-psk.log \\ \hline
+RF13 & Transporte escolhido pelo URI, mudança em execução sem perdas & validado & rf13-rf5-transporte.log \\ \hline
+RF14 & CoAP confirmável e recurso observável (RFC 7641) & validado & rf12-rf5-coap.log, rf12-rf17-coap-falha.log, rf14-observe.log, rf12-rf14-coap-ping.log \\ \hline
+RF15 & coaps:// com DTLS e PSK & validado & rf15-coaps-psk.log \\ \hline
+RF16 & Comparação medida entre transportes & validado & rf16-transportes.md, rf16/ \\ \hline
+RF17 & Nenhuma leitura perdida, entrega por ordem & validado & rf17-rf5-rf4-fila.log \\ \hline
+RF18 & Leituras pendentes no TFT e na telemetria & validado & rf18-ecra-pendentes.mp4, rf18-ecra-pendentes.log, rf12-rf17-coap-falha.log \\ \hline
+RF19 & Battery Service BLE e nível na telemetria & validado & rf19-rf9-ble.txt, rf19-bateria-mqtt.log \\ \hline
+RF4' & Registos com hora UTC e seq; cartão como fila persistente & validado & rf17-rf5-rf4-fila.log \\ \hline
+RF5' & Entrega só após confirmação (PUBACK, ACK CoAP) & validado & rf17-rf5-rf4-fila.log, rf13-rf5-transporte.log, rf12-rf5-coap.log \\ \hline
+RF7' & Configuração em execução por GATT e telemetria, com reversão & validado & rf7-config-mqtt.log, rf7-mosquitto-local.log, rf7-corte-energia.log, rf12-rf14-coap-ping.log \\ \hline
+RF9' & LE Secure Connections com passkey; bonds persistentes & validado & rf19-rf9-ble.txt, rf9-bond-consola.log \\ \hline
+RNF6' & PSK e credenciais ilegíveis após escrita & validado & rnf6-uri-mascarado.txt, rf15-coaps-psk.log \\ \hline
+RNF8 & Corrente média $\leq$ 30\,\% da v1.0 (período $\geq$ 60\,s) & em curso & rnf8-patamar-deep-sleep.md, rnf8-degrau-led.md, rnf8-janela-radio.md, rnf8-janela-radio-broker.log \\ \hline
+
+\end{tabularx}
+\end{table}
+
+\section{Principais testes}
+
+\begin{description}
+  \item[Fila persistente.] Com a rede desligada durante cerca de 60\,s e a
+    placa reiniciada sem rede, as 29 leituras pendentes sobreviveram ao
+    reinício e todas foram entregues por ordem, com 4 duplicados
+    identificados pelo número de sequência.
+  \item[Leituras pendentes.] Com o broker parado, o ecrã mostrou o
+    contador a subir de \texttt{f:1} a \texttt{f:9}, uma leitura a cada
+    5\,s; quando o broker voltou, as 9 leituras foram entregues por ordem
+    logo que a placa se ligou, cerca de 1\,s depois de o broker arrancar.
+  \item[Troca de transporte.] O URI foi mudado por BLE de \texttt{mqtt://}
+    para \texttt{ws://} e de volta com o nó a funcionar: 150 leituras
+    seguidas, sem falhas, duplicados nem trocas de ordem.
+  \item[CoAP.] Com o servidor inalcançável, as retransmissões esgotaram-se
+    ao fim de cerca de 79\,s, as leituras pendentes subiram até 44 e foram
+    todas entregues por ordem depois. O recurso observável enviou 31
+    notificações seguidas.
+  \item[CoAPS.] Com a PSK certa, a sessão ficou confirmada em cerca de 2\,s
+    e 128 leituras seguidas foram confirmadas sem falhas nem duplicados.
+    Com a PSK errada, a alteração foi revertida ao fim de 60\,s.
+  \item[Configuração.] Pelo MQTT, de nove alterações, quatro foram
+    aplicadas, quatro foram recusadas com o motivo no eco e uma (um URI
+    inalcançável) foi revertida ao fim de 60\,s. No broker local, um
+    cliente anónimo e uma palavra-passe errada foram recusados. Dois
+    cortes de energia em pontos diferentes da escrita atómica não
+    corromperam a configuração.
+  \item[Interface (RNF4).] Um colega que nunca tinha usado o nó recebeu
+    cinco tarefas, só com o enunciado de cada uma: ler a temperatura e a
+    humidade, dizer se o nó estava a enviar dados, perceber que havia
+    leituras por enviar com a rede desligada, escurecer o ecrã e emparelhar
+    com o nRF Connect. O critério era fazer as cinco sem ajuda, as quatro
+    primeiras em menos de 30\,s cada e o emparelhamento em menos de
+    3\,min. Foi cumprido, mas os tempos de cada tarefa não foram
+    registados.
+\end{description}
+
+\section{Tempos de resposta}
+
+\begin{table}[htbp]
+\centering
+\caption{Tempos de resposta medidos no hardware (RNF3), desde o evento até ao seu efeito.}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|X|l|}
+\hline
+Situação & Tempo medido \\ \hline
+Aquisição até à chegada ao broker (MQTT, rede normal) & menos de 0,1\,s \\ \hline
+Regularidade do período de 5\,s com a rede em baixo & 5,000\,s $\pm$ 1\,ms \\ \hline
+Alteração do período por MQTT até ao eco & 0,31\,s \\ \hline
+Mudança de URI por MQTT até à ligação confirmada & até 2\,s \\ \hline
+Configuração de rede sem ligação até à reversão & 60\,s \\ \hline
+\end{tabularx}
+\end{table}
+
+Adotámos como critério que uma leitura chegue ao servidor e ao ecrã bem
+antes da seguinte, e que uma alteração de configuração produza efeito em
+poucos segundos. Os tempos medidos cumprem este critério com folga.
+
+\begin{guia}
+Atualizar a tabela de estado na tag \texttt{v2.0} (RNF8).
+\end{guia}
+
+% ===========================================================================
+\chapter{Demonstração}\label{cap:demo}
+
+A demonstração usa:
+\begin{itemize}
+  \item o hotspot de um telemóvel, a que se ligam a placa e o PC;
+  \item o broker Mosquitto no PC, com TLS, autenticação e permissões por
+    tópico; a placa liga-se por \texttt{mqtts://};
+  \item um cliente MQTT com o utilizador operador, subscrito em
+    \texttt{econode/1031/\#}, que mostra as leituras em tempo real, o estado
+    e o eco da configuração, e de onde se enviam alterações;
+  \item um servidor CoAP no PC para \texttt{coap://} e um servidor e
+    cliente CoAP sobre DTLS com PSK para \texttt{coaps://}, que também
+    permitem observar os recursos da placa;
+  \item o nRF Connect, para ler o Environmental Sensing Service e o Battery
+    Service, emparelhar com a passkey do ecrã e escrever a configuração.
+\end{itemize}
+
+Um percurso possível: o arranque, com o ecrã a mostrar o
+\texttt{node\_id}, o UUID e os tópicos; as leituras no painel; a leitura
+por BLE; a mudança do período pelo MQTT, com o eco; o hotspot desligado,
+com o contador de pendentes a subir no ecrã, e ligado de novo, com as
+leituras entregues por ordem; a troca para \texttt{coaps://} por BLE sem
+perder leituras; e um URI errado revertido ao fim de 60\,s.
+
+% ===========================================================================
+\chapter{Reflexão e conclusão}\label{cap:reflexao}
+
+\section{Decisões que facilitaram a transição}
+
+\begin{itemize}
+  \item O dispatcher com uma fila por consumidor isolou a aquisição
+    da telemetria. A fila persistente e os novos transportes não tocaram no
+    sensor nem no Message Buffer.
+  \item A configuração lida sempre do módulo, com listeners, fez da
+    configuração em execução um acréscimo: novas origens, o período de
+    teste e o eco.
+  \item O estado global deixou o ecrã mostrar a passkey e as
+    leituras pendentes sem depender da rede nem do BLE.
+  \item O número de sequência e a hora, que já existiam na
+    primeira fase, facilitaram a deteção de duplicados e a ordenação.
+  \item O cartão como serviço de plataforma tornou a fila
+    persistente e a escrita atómica em acréscimos e não em reescritas.
+\end{itemize}
+
+A maior parte da versão~2.0 foi feita com acréscimos, como a análise de
+impacto previa.
+
+\section{Decisões que dificultaram a transição}
+
+As decisões que dificultaram foram aquelas em que escolhemos o caminho mais
+simples para os requisitos da altura. O cliente MQTT único obrigou a criar a
+camada de transporte na segunda fase e a separar a fila do protocolo. O
+backlog que só guardava o que falhava teve de ser substituído por uma fila
+que grava tudo antes de enviar. O número de sequência por arranque teve de
+passar a ser reservado na memória não volátil. E a estratégia de energia,
+pensada para um período de 2\,s, deixou de servir para o RNF8, onde o
+próprio hardware limita o que o firmware consegue poupar.
+
+\section{O que faríamos de outra forma}
+
+\begin{itemize}
+  \item Pôr a telemetria atrás de uma interface de transporte desde
+    o início, mesmo com um só protocolo. Custava pouco, e o enunciado
+    avisava que os requisitos iam mudar.
+  \item Gravar cada leitura no cartão antes de a enviar desde a
+    versão~1.0, em vez de tratar a persistência como um recurso para
+    quando a rede falha. É mais simples de raciocinar e não perde leituras
+    num reinício.
+  \item Medir o consumo da placa logo no início. Teríamos visto
+    mais cedo que a placa, sozinha, fica acima do limite do RNF8, e
+    teríamos escolhido a estratégia de energia com esse dado.
+  \item Resolver a alimentação do módulo do ecrã e do cartão mais
+    cedo. Perdemos várias semanas com falhas do cartão que pareciam de
+    software ou de ligações e eram de alimentação.
+\end{itemize}
+
+\section{Conclusão}
+
+O EcoNode cumpre o âmbito mínimo da versão~2.0 e a maior parte do âmbito
+completo, com quase todos os requisitos validados no hardware. Responde à falta de
+cobertura com o CoAP e o CoAPS, escolhidos pelo URI e trocáveis sem perder
+leituras, e à perda de dados com a fila persistente e a confirmação de
+entrega. A comparação entre transportes mostrou que nenhum perde leituras,
+que o CoAP gasta menos de metade dos bytes do MQTT e que o transporte não
+muda o consumo. Para a autonomia, a medição de referência apontou para deep sleep
+com janelas de rádio, e um programa de teste com uma janela por minuto
+ficou em 4,97\,mA, abaixo do limite de 6,03\,mA.
+
+\begin{guia}
+Atualizar a conclusão quando o RNF8 estiver feito.
+\end{guia}
+
+% ===========================================================================
+\chapter*{Utilização de ferramentas de geração assistida}
+\addcontentsline{toc}{chapter}{Utilização de ferramentas de geração assistida}
+
+Ao longo do projeto foi utilizado um assistente de IA generativa,
+parcialmente no código, nos ADR, na documentação e no apoio aos testes no
+hardware, como declarado no registo de progresso semanal. Este relatório
+foi também redigido com o apoio de um assistente de IA generativa, a partir
+dos ADR, do registo de progresso, das evidências e do código do
+repositório, e revisto pelo grupo.
+
+\end{document}

@@ -1,0 +1,305 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1250" viewBox="0 0 1900 1250" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs>
+<marker id="a-data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker>
+<marker id="a-data-s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#374151"/></marker>
+<marker id="a-notify" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7b4fc2"/></marker>
+<marker id="a-notify-s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#7b4fc2"/></marker>
+<marker id="a-call" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/></marker>
+<marker id="a-call-s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#6b7280"/></marker>
+</defs>
+<rect width="1900" height="1250" fill="#ffffff"/>
+<text x="20" y="38" font-size="24" font-weight="bold" text-anchor="start" fill="#111827">EcoNode v2.0 — arquitetura do firmware</text>
+<text x="20" y="62" font-size="13" font-weight="normal" text-anchor="start" fill="#4b5563">ESP32-C6-DevKitC-1 · ESP-IDF 6.1 · node_id 1031 · tópicos econode/1031/ · UUID GATT E0C0DE00-0000-4000-8000-000000000407 · estado do código a 05/12/2026</text>
+<text x="20" y="88" font-size="13" font-weight="bold" text-anchor="start" fill="#374151">Aquisição e distribuição das amostras</text>
+<rect x="20" y="100" width="165" height="140" rx="8" fill="#f3ecfb" stroke="#7b4fc2" stroke-width="1.6"/>
+<text x="30" y="120" font-size="14" font-weight="bold" text-anchor="start" fill="#7b4fc2">esp_timer «sample»</text>
+<text x="30" y="140" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">período do config.json</text>
+<text x="30" y="155" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">(1–3600 s; 60 s no RNF8)</text>
+<text x="30" y="170" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">segue o relógio real</text>
+<text x="30" y="185" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">e acorda o chip</text>
+<polyline points="185,170 208,170" fill="none" stroke="#7b4fc2" stroke-width="1.6" stroke-dasharray="7 4" marker-end="url(#a-notify)"/>
+<rect x="210" y="100" width="205" height="140" rx="8" fill="#e8f0fe" stroke="#3b6fd8" stroke-width="1.6"/>
+<text x="220" y="120" font-size="14" font-weight="bold" text-anchor="start" fill="#3b6fd8">sensor</text>
+<text x="405" y="120" font-size="10.5" font-weight="normal" text-anchor="end" fill="#4b5563">P5 · 3 KB</text>
+<text x="220" y="140" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">lê o DHT20 (I²C)</text>
+<text x="220" y="155" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">seq monótono: blocos de 64</text>
+<text x="220" y="170" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">reservados na NVS (RF4')</text>
+<text x="220" y="185" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">databus_publish(): timeout 0,</text>
+<text x="220" y="200" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">nunca bloqueia</text>
+<polyline points="415,170 438,170" fill="none" stroke="#374151" stroke-width="1.6" marker-end="url(#a-data)"/>
+<rect x="440" y="100" width="215" height="140" rx="8" fill="#f3ecfb" stroke="#7b4fc2" stroke-width="1.6"/>
+<text x="450" y="120" font-size="14" font-weight="bold" text-anchor="start" fill="#7b4fc2">Message Buffer</text>
+<text x="645" y="120" font-size="10.5" font-weight="normal" text-anchor="end" fill="#4b5563">224 B</text>
+<text x="450" y="140" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">8 × (4 B comprimento + 24 B</text>
+<text x="450" y="155" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">sample_t) · 1 escritor, 1 leitor</text>
+<text x="450" y="170" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">cheio → descarta a nova e</text>
+<text x="450" y="185" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">conta-a em «dropped»</text>
+<text x="450" y="200" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">ADR 0002, 0021</text>
+<polyline points="655,170 678,170" fill="none" stroke="#374151" stroke-width="1.6" marker-end="url(#a-data)"/>
+<rect x="680" y="100" width="200" height="140" rx="8" fill="#e8f0fe" stroke="#3b6fd8" stroke-width="1.6"/>
+<text x="690" y="120" font-size="14" font-weight="bold" text-anchor="start" fill="#3b6fd8">dispatcher</text>
+<text x="870" y="120" font-size="10.5" font-weight="normal" text-anchor="end" fill="#4b5563">P4 · 3 KB</text>
+<text x="690" y="140" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">copia cada amostra para a</text>
+<text x="690" y="155" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">fila de cada consumidor</text>
+<text x="690" y="170" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">(timeout 0) e acorda-o com</text>
+<text x="690" y="185" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">DATABUS_NOTIFY_BIT</text>
+<text x="690" y="200" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">ADR 0003, 0015</text>
+<polyline points="880,130 1078,130" fill="none" stroke="#374151" stroke-width="1.6" marker-end="url(#a-data)"/>
+<text x="1072" y="123" font-size="10.5" font-weight="normal" text-anchor="end" fill="#374151">fila de 1 (sobrescrita) + notificação</text>
+<polyline points="880,175 915,175 915,232 1078,232" fill="none" stroke="#374151" stroke-width="1.6" marker-end="url(#a-data)"/>
+<text x="1072" y="225" font-size="10.5" font-weight="normal" text-anchor="end" fill="#374151">fila de 8 (sem notificação)</text>
+<polyline points="880,215 900,215 900,340 1078,340" fill="none" stroke="#374151" stroke-width="1.6" marker-end="url(#a-data)"/>
+<text x="1072" y="333" font-size="10.5" font-weight="normal" text-anchor="end" fill="#374151">fila de 1 (sobrescrita) + notificação</text>
+<polyline points="780,240 780,443" fill="none" stroke="#374151" stroke-width="1.6" marker-end="url(#a-data)"/>
+<text x="788" y="300" font-size="10.5" font-weight="normal" text-anchor="start" fill="#374151">fila de 16 + notificação</text>
+<rect x="1080" y="85" width="380" height="95" rx="8" fill="#e8f0fe" stroke="#3b6fd8" stroke-width="1.6"/>
+<text x="1090" y="105" font-size="14" font-weight="bold" text-anchor="start" fill="#3b6fd8">display</text>
+<text x="1450" y="105" font-size="10.5" font-weight="normal" text-anchor="end" fill="#4b5563">P2 · 4 KB</text>
+<text x="1090" y="125" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">ecrã ST7735, driver próprio, SPI a 15 MHz (mutex do SPI)</text>
+<text x="1090" y="140" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">redesenha só quando o conteúdo muda; mostra a passkey</text>
+<text x="1090" y="155" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">(RF9'), os pendentes «f:N» (RF18), a rede e a hora</text>
+<rect x="1080" y="195" width="380" height="80" rx="8" fill="#e8f0fe" stroke="#3b6fd8" stroke-width="1.6"/>
+<text x="1090" y="215" font-size="14" font-weight="bold" text-anchor="start" fill="#3b6fd8">datalog</text>
+<text x="1450" y="215" font-size="10.5" font-weight="normal" text-anchor="end" fill="#4b5563">P2 · 4 KB</text>
+<text x="1090" y="235" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">readings.csv no cartão, em lotes (30 s ou 16 linhas)</text>
+<text x="1090" y="250" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">seq, epoch_ms, uptime_ms, temp., hum., status, dropped</text>
+<rect x="1080" y="290" width="380" height="105" rx="8" fill="#e8f0fe" stroke="#3b6fd8" stroke-width="1.6"/>
+<text x="1090" y="310" font-size="14" font-weight="bold" text-anchor="start" fill="#3b6fd8">ble</text>
+<text x="1450" y="310" font-size="10.5" font-weight="normal" text-anchor="end" fill="#4b5563">P3 · 4 KB  +  nimble_host P4</text>
+<text x="1090" y="330" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">ESS 0x181A (temp. e hum., notify) · Battery 0x180F</text>
+<text x="1090" y="345" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">serviço de configuração E0C0DE01–07 (ver docs/ble.md)</text>
+<text x="1090" y="360" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">LE Secure Connections, passkey no ecrã, bonds na NVS</text>
+<text x="1090" y="375" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">escritas → config (validação, período de teste)</text>
+<rect x="1510" y="250" width="370" height="160" rx="8" fill="#e9f7ee" stroke="#2f8f4e" stroke-width="1.6"/>
+<text x="1520" y="270" font-size="14" font-weight="bold" text-anchor="start" fill="#2f8f4e">Telemóvel (nRF Connect)</text>
+<text x="1870" y="270" font-size="10.5" font-weight="normal" text-anchor="end" fill="#4b5563">Bluetooth LE</text>
+<text x="1520" y="290" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">lê temperatura, humidade e bateria</text>
+<text x="1520" y="305" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">sem emparelhamento</text>
+<text x="1520" y="320" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">escreve período, SSID, palavra-passe,</text>
+<text x="1520" y="335" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">URI e PSK só com ligação cifrada</text>
+<text x="1520" y="350" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">e autenticada (RF9')</text>
+<text x="1520" y="365" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">PSK e palavra-passe nunca legíveis (RNF6')</text>
+<polyline points="1462,342 1508,342" fill="none" stroke="#374151" stroke-width="1.6" marker-end="url(#a-data)" marker-start="url(#a-data-s)"/>
+<rect x="20" y="300" width="410" height="200" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.6"/>
+<text x="30" y="320" font-size="14" font-weight="bold" text-anchor="start" fill="#374151">app_main — ordem de arranque</text>
+<text x="30" y="340" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">1. NVS, event loop, board, status</text>
+<text x="30" y="355" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">2. storage (cartão), oplog, config (config.json)</text>
+<text x="30" y="370" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">3. databus (Message Buffer + dispatcher)</text>
+<text x="30" y="385" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">4. consumidores subscrevem antes do produtor:</text>
+<text x="30" y="400" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">    display, datalog, ble, telemetry</text>
+<text x="30" y="415" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">5. sensor (produtor), backlight, power</text>
+<text x="30" y="430" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">Falha de um módulo opcional (cartão, ecrã, rede):</text>
+<text x="30" y="445" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">fica registada e o nó continua (RNF2).</text>
+<rect x="20" y="520" width="410" height="220" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.6"/>
+<text x="30" y="540" font-size="14" font-weight="bold" text-anchor="start" fill="#374151">Configuração em execução (RF7')</text>
+<text x="30" y="560" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">Origens: GATT · MQTT config/set · CoAP PUT /config (coaps)</text>
+<text x="30" y="575" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">→ config_apply_json(): valida todos os campos antes</text>
+<text x="30" y="590" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">→ aplica e avisa os listeners (sensor, telemetry)</text>
+<text x="30" y="605" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">→ rede, URI ou PSK novos: período de teste de 60 s;</text>
+<text x="30" y="620" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">    sem ligação, reverte para a configuração anterior</text>
+<text x="30" y="635" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">→ grava o config.json de forma atómica</text>
+<text x="30" y="650" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">    (.tmp + rename; recuperação no arranque)</text>
+<text x="30" y="665" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">→ eco sem segredos em econode/1031/config</text>
+<text x="30" y="680" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">    (MQTT, retido) ou no recurso CoAP /config</text>
+<rect x="450" y="410" width="1010" height="330" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="460" y="430" font-size="14" font-weight="bold" text-anchor="start" fill="#374151">telemetry — entrega garantida e transportes (RF5', RF12–RF18)</text>
+<rect x="470" y="445" width="310" height="130" rx="8" fill="#e8f0fe" stroke="#3b6fd8" stroke-width="1.6"/>
+<text x="480" y="465" font-size="14" font-weight="bold" text-anchor="start" fill="#3b6fd8">telemetry</text>
+<text x="770" y="465" font-size="10.5" font-weight="normal" text-anchor="end" fill="#4b5563">P3 · 6 KB</text>
+<text x="480" y="485" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">espera em xTaskNotifyWait sem timeout;</text>
+<text x="480" y="500" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">bits: amostra, ACK, ligado, desligado,</text>
+<text x="480" y="515" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">IP, Wi-Fi ou URI mudados, eco, timeouts</text>
+<text x="480" y="530" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">gere o Wi-Fi e o SNTP, envia a janela</text>
+<text x="480" y="545" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">e faz a troca ordenada de transporte</text>
+<polyline points="782,510 808,510" fill="none" stroke="#374151" stroke-width="1.6" marker-end="url(#a-data)" marker-start="url(#a-data-s)"/>
+<rect x="810" y="445" width="320" height="130" rx="8" fill="#fff6e3" stroke="#c98a14" stroke-width="1.6"/>
+<text x="820" y="465" font-size="14" font-weight="bold" text-anchor="start" fill="#c98a14">Fila persistente (ADR 0016)</text>
+<text x="820" y="485" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">cada leitura vai para backlog.txt antes</text>
+<text x="820" y="500" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">de ser enviada; backlog.idx marca as</text>
+<text x="820" y="515" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">confirmadas · até 8 em voo à espera de ACK</text>
+<text x="820" y="530" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">sem cartão: até 32 em RAM</text>
+<text x="820" y="545" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">entrega pela ordem de seq (RF17, RF4')</text>
+<rect x="1150" y="445" width="290" height="130" rx="8" fill="#f3ecfb" stroke="#7b4fc2" stroke-width="1.6"/>
+<text x="1160" y="465" font-size="14" font-weight="bold" text-anchor="start" fill="#7b4fc2">esp_timer</text>
+<text x="1160" y="485" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">wifi_retry: espera até 60 s</text>
+<text x="1160" y="500" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">tp_switch: troca de transporte</text>
+<text x="1160" y="515" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">cfg_trial: 60 s para a nova rede</text>
+<text x="1160" y="530" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">ligar; senão reverte (RF7')</text>
+<polyline points="1295,443 1295,436 640,436 640,443" fill="none" stroke="#7b4fc2" stroke-width="1.6" stroke-dasharray="7 4" marker-end="url(#a-notify)"/>
+<rect x="470" y="590" width="970" height="42" rx="8" fill="#f3ecfb" stroke="#7b4fc2" stroke-width="1.6"/>
+<text x="480" y="610" font-size="14" font-weight="bold" text-anchor="start" fill="#7b4fc2"></text>
+<text x="485" y="610" font-size="12.5" font-weight="bold" text-anchor="start" fill="#7b4fc2">interface transport_t — escolhida pelo esquema do URI (RF13)</text>
+<text x="485" y="625" font-size="11" font-weight="normal" text-anchor="start" fill="#1f2937">start · stop · publish · offer · echo   ⇄   eventos on_connected · on_disconnected · on_delivered (ACK) · on_config</text>
+<polyline points="600,588 600,577" fill="none" stroke="#7b4fc2" stroke-width="1.6" stroke-dasharray="7 4" marker-end="url(#a-notify)"/>
+<text x="608" y="585" font-size="10.5" font-weight="normal" text-anchor="start" fill="#7b4fc2">eventos → bits da tarefa</text>
+<rect x="470" y="645" width="470" height="85" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.6"/>
+<text x="480" y="665" font-size="14" font-weight="bold" text-anchor="start" fill="#6b7280">transport_mqtt</text>
+<text x="930" y="665" font-size="10.5" font-weight="normal" text-anchor="end" fill="#4b5563">esp-mqtt (tarefa própria)</text>
+<text x="480" y="685" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">mqtt://  mqtts://  ws://  wss://  · QoS 1: entregue só com PUBACK</text>
+<text x="480" y="700" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">status «online» retido; LWT «offline» · subscreve config/set</text>
+<text x="480" y="715" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">CA do broker local compilada no firmware (ADR 0019)</text>
+<rect x="960" y="645" width="480" height="85" rx="8" fill="#e8f0fe" stroke="#3b6fd8" stroke-width="1.6"/>
+<text x="970" y="665" font-size="14" font-weight="bold" text-anchor="start" fill="#3b6fd8">transport_coap</text>
+<text x="1430" y="665" font-size="10.5" font-weight="normal" text-anchor="end" fill="#4b5563">tarefa coap P3 · 6 KB</text>
+<text x="970" y="685" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">libcoap 4.3.5 · coap:// (UDP 5683) · coaps:// (DTLS PSK, 5684)</text>
+<text x="970" y="700" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">POST CON: token, retransmissão, ACK, duplicados (RF14)</text>
+<text x="970" y="715" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">recurso observável RFC 7641 · ping dentro da sessão (RF15)</text>
+<rect x="1510" y="470" width="370" height="140" rx="8" fill="#e9f7ee" stroke="#2f8f4e" stroke-width="1.6"/>
+<text x="1520" y="490" font-size="14" font-weight="bold" text-anchor="start" fill="#2f8f4e">Broker MQTT</text>
+<text x="1870" y="490" font-size="10.5" font-weight="normal" text-anchor="end" fill="#4b5563">Mosquitto, TLS 8883</text>
+<text x="1520" y="510" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">econode/1031/telemetry — leituras, QoS 1</text>
+<text x="1520" y="525" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">econode/1031/status — online / LWT offline</text>
+<text x="1520" y="540" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">econode/1031/config — eco, retido (RF7')</text>
+<text x="1520" y="555" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">econode/1031/config/set — alterações</text>
+<text x="1520" y="570" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">utilizadores econode-1031 e operador (ACL)</text>
+<rect x="1510" y="630" width="370" height="110" rx="8" fill="#e9f7ee" stroke="#2f8f4e" stroke-width="1.6"/>
+<text x="1520" y="650" font-size="14" font-weight="bold" text-anchor="start" fill="#2f8f4e">Servidor CoAP</text>
+<text x="1870" y="650" font-size="10.5" font-weight="normal" text-anchor="end" fill="#4b5563">UDP 5683 · DTLS 5684</text>
+<text x="1520" y="670" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">recebe POST CON em /econode/1031/telemetry</text>
+<text x="1520" y="685" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">pode observar /econode/1031/telemetry na placa</text>
+<text x="1520" y="700" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">/config: GET (eco) · PUT só em coaps://</text>
+<text x="1520" y="715" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">(em coap:// responde 4.03)</text>
+<polyline points="705,732 705,760 1490,760 1490,545 1508,545" fill="none" stroke="#374151" stroke-width="1.6" marker-end="url(#a-data)" marker-start="url(#a-data-s)"/>
+<text x="1100" y="754" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#374151">TCP · TLS · WebSocket</text>
+<polyline points="1442,690 1508,690" fill="none" stroke="#374151" stroke-width="1.6" marker-end="url(#a-data)" marker-start="url(#a-data-s)"/>
+<text x="20" y="790" font-size="13" font-weight="bold" text-anchor="start" fill="#374151">Plataforma e serviços partilhados</text>
+<rect x="20" y="800" width="220" height="190" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.6"/>
+<text x="30" y="820" font-size="14" font-weight="bold" text-anchor="start" fill="#6b7280">board</text>
+<text x="230" y="820" font-size="10.5" font-weight="normal" text-anchor="end" fill="#4b5563">ADR 0005, 0006</text>
+<text x="30" y="840" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">dono único dos barramentos</text>
+<text x="30" y="857" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">I²C: SDA 6, SCL 7</text>
+<text x="30" y="874" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">SPI: SCK 21, MOSI 19, MISO 20</text>
+<text x="30" y="891" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">(cartão e TFT)</text>
+<text x="30" y="908" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">mutex do SPI usado por</text>
+<text x="30" y="925" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">storage e st7735</text>
+<text x="30" y="942" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">pinos mantidos no light-sleep</text>
+<text x="30" y="959" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">(gpio_sleep_sel_dis)</text>
+<rect x="254" y="800" width="220" height="190" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.6"/>
+<text x="264" y="820" font-size="14" font-weight="bold" text-anchor="start" fill="#6b7280">storage</text>
+<text x="464" y="820" font-size="10.5" font-weight="normal" text-anchor="end" fill="#4b5563">sem tarefa</text>
+<text x="264" y="840" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">FAT no microSD a 10 MHz</text>
+<text x="264" y="857" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">cada chamada: mutex do SPI →</text>
+<text x="264" y="874" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">abrir → trabalhar → fechar</text>
+<text x="264" y="891" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">append_line · read_lines</text>
+<text x="264" y="908" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">write_file_atomic (.tmp)</text>
+<text x="264" y="925" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">recover_atomic no arranque</text>
+<text x="264" y="942" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">usado por datalog, telemetry,</text>
+<text x="264" y="959" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">oplog e config</text>
+<rect x="488" y="800" width="220" height="190" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.6"/>
+<text x="498" y="820" font-size="14" font-weight="bold" text-anchor="start" fill="#6b7280">config</text>
+<text x="698" y="820" font-size="10.5" font-weight="normal" text-anchor="end" fill="#4b5563">mutex + listeners</text>
+<text x="498" y="840" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">config.json → valores em RAM</text>
+<text x="498" y="857" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">valida todos os campos</text>
+<text x="498" y="874" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">segredos nunca no log;</text>
+<text x="498" y="891" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">URI lido com *** (RNF6')</text>
+<text x="498" y="908" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">período de teste e reversão</text>
+<text x="498" y="925" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">listeners: sensor (período),</text>
+<text x="498" y="942" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">telemetry (Wi-Fi, URI, eco)</text>
+<rect x="722" y="800" width="220" height="190" rx="8" fill="#fff6e3" stroke="#c98a14" stroke-width="1.6"/>
+<text x="732" y="820" font-size="14" font-weight="bold" text-anchor="start" fill="#c98a14">NVS (flash interna)</text>
+<text x="732" y="840" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">bonds BLE (RF9')</text>
+<text x="732" y="857" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">contador de arranques (boot)</text>
+<text x="732" y="874" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">limite do seq (blocos de 64)</text>
+<text x="732" y="891" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">calibração do rádio</text>
+<text x="732" y="908" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">as credenciais Wi-Fi não:</text>
+<text x="732" y="925" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">ficam no config.json</text>
+<text x="732" y="942" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">(ADR 0012)</text>
+<rect x="956" y="800" width="220" height="190" rx="8" fill="#e8f0fe" stroke="#3b6fd8" stroke-width="1.6"/>
+<text x="966" y="820" font-size="14" font-weight="bold" text-anchor="start" fill="#3b6fd8">status + led</text>
+<text x="1166" y="820" font-size="10.5" font-weight="normal" text-anchor="end" fill="#4b5563">led P1 · 2,5 KB</text>
+<text x="966" y="840" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">estado global com mutex:</text>
+<text x="966" y="857" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">sensor, cartão, rede, BLE,</text>
+<text x="966" y="874" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">passkey, pendentes, bateria</text>
+<text x="966" y="891" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">listeners: display, ble</text>
+<text x="966" y="908" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">tarefa led: cor do LED RGB</text>
+<text x="966" y="925" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">a 10 % (ADR 0010)</text>
+<rect x="1190" y="800" width="220" height="190" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.6"/>
+<text x="1200" y="820" font-size="14" font-weight="bold" text-anchor="start" fill="#6b7280">power</text>
+<text x="1400" y="820" font-size="10.5" font-weight="normal" text-anchor="end" fill="#4b5563">RF11, RF19</text>
+<text x="1200" y="840" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">esp_pm_configure: DFS</text>
+<text x="1200" y="857" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">40–160 MHz + light-sleep</text>
+<text x="1200" y="874" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">automático (tickless idle,</text>
+<text x="1200" y="891" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">CPU desligado no sono)</text>
+<text x="1200" y="908" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">bateria simulada por</text>
+<text x="1200" y="925" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">esp_timer «battery_sim»</text>
+<text x="1200" y="942" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">→ status → BAS e telemetria</text>
+<rect x="1424" y="800" width="220" height="190" rx="8" fill="#e8f0fe" stroke="#3b6fd8" stroke-width="1.6"/>
+<text x="1434" y="820" font-size="14" font-weight="bold" text-anchor="start" fill="#3b6fd8">backlight</text>
+<text x="1634" y="820" font-size="10.5" font-weight="normal" text-anchor="end" fill="#4b5563">P1 · 2,5 KB</text>
+<text x="1434" y="840" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">lê o potenciómetro (ADC1):</text>
+<text x="1434" y="857" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">100 ms ao rodar, 1 s parado</text>
+<text x="1434" y="874" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">PWM LEDC no RC_FAST</text>
+<text x="1434" y="891" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">(continua no light-sleep)</text>
+<text x="1434" y="908" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">→ LIT do TFT; apagado</text>
+<text x="1434" y="925" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">abaixo de 3 % (RF6)</text>
+<text x="1434" y="942" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">→ status (brilho)</text>
+<rect x="1658" y="800" width="220" height="190" rx="8" fill="#e8f0fe" stroke="#3b6fd8" stroke-width="1.6"/>
+<text x="1668" y="820" font-size="14" font-weight="bold" text-anchor="start" fill="#3b6fd8">oplog</text>
+<text x="1868" y="820" font-size="10.5" font-weight="normal" text-anchor="end" fill="#4b5563">P1 · 4 KB</text>
+<text x="1668" y="840" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">oplog_write() de qualquer</text>
+<text x="1668" y="857" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">tarefa → fila de 16 entradas</text>
+<text x="1668" y="874" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">→ a tarefa grava ops.log</text>
+<text x="1668" y="891" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">epoch_ms; uptime_ms; nível;</text>
+<text x="1668" y="908" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">módulo; mensagem</text>
+<text x="1668" y="925" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">fila cheia: descarta e conta</text>
+<text x="20" y="1018" font-size="13" font-weight="bold" text-anchor="start" fill="#374151">Hardware</text>
+<rect x="20" y="1028" width="220" height="88" rx="8" fill="#fdeeee" stroke="#b84a4a" stroke-width="1.6"/>
+<text x="30" y="1048" font-size="14" font-weight="bold" text-anchor="start" fill="#b84a4a">DHT20</text>
+<text x="30" y="1068" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">temperatura e humidade</text>
+<text x="30" y="1083" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">I²C (lido pela tarefa sensor)</text>
+<rect x="254" y="1028" width="454" height="88" rx="8" fill="#fdeeee" stroke="#b84a4a" stroke-width="1.6"/>
+<text x="264" y="1048" font-size="14" font-weight="bold" text-anchor="start" fill="#b84a4a">Cartão microSD</text>
+<text x="698" y="1048" font-size="10.5" font-weight="normal" text-anchor="end" fill="#4b5563">SPI, CS 18</text>
+<text x="264" y="1068" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">config.json · readings.csv · ops.log · backlog.txt · backlog.idx</text>
+<text x="264" y="1083" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">ca.pem (opcional) · módulo alimentado a 5 V (Vin)</text>
+<rect x="722" y="1028" width="220" height="88" rx="8" fill="#fdeeee" stroke="#b84a4a" stroke-width="1.6"/>
+<text x="732" y="1048" font-size="14" font-weight="bold" text-anchor="start" fill="#b84a4a">Flash interna (8 MB)</text>
+<text x="732" y="1068" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">aplicação até 3 MB</text>
+<text x="732" y="1083" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">(partitions.csv) e NVS</text>
+<rect x="956" y="1028" width="220" height="88" rx="8" fill="#fdeeee" stroke="#b84a4a" stroke-width="1.6"/>
+<text x="966" y="1048" font-size="14" font-weight="bold" text-anchor="start" fill="#b84a4a">LED RGB WS2812</text>
+<text x="966" y="1068" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">GPIO 8 (na placa), RMT</text>
+<text x="966" y="1083" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">cor = estado do nó (RF3)</text>
+<rect x="1190" y="1028" width="220" height="88" rx="8" fill="#fdeeee" stroke="#b84a4a" stroke-width="1.6"/>
+<text x="1200" y="1048" font-size="14" font-weight="bold" text-anchor="start" fill="#b84a4a">Rádios do ESP32-C6</text>
+<text x="1200" y="1068" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">Wi-Fi 2,4 GHz (modem sleep)</text>
+<text x="1200" y="1083" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">Bluetooth LE (NimBLE)</text>
+<rect x="1424" y="1028" width="220" height="88" rx="8" fill="#fdeeee" stroke="#b84a4a" stroke-width="1.6"/>
+<text x="1434" y="1048" font-size="14" font-weight="bold" text-anchor="start" fill="#b84a4a">Potenciómetro</text>
+<text x="1434" y="1068" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">ADC1, GPIO 1</text>
+<text x="1434" y="1083" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">brilho do ecrã (RF6)</text>
+<rect x="1658" y="1028" width="220" height="88" rx="8" fill="#fdeeee" stroke="#b84a4a" stroke-width="1.6"/>
+<text x="1668" y="1048" font-size="14" font-weight="bold" text-anchor="start" fill="#b84a4a">TFT ST7735 0,96"</text>
+<text x="1668" y="1068" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">SPI: CS 22, DC 23, RST 3</text>
+<text x="1668" y="1083" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">LIT: GPIO 2 (PWM)</text>
+<polyline points="130,992 130,1026" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="2 3" marker-end="url(#a-call)"/>
+<polyline points="364,992 364,1026" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="2 3" marker-end="url(#a-call)"/>
+<polyline points="598,992 598,1026" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="2 3" marker-end="url(#a-call)"/>
+<polyline points="832,992 832,1026" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="2 3" marker-end="url(#a-call)"/>
+<polyline points="1066,992 1066,1026" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="2 3" marker-end="url(#a-call)"/>
+<polyline points="1300,992 1300,1026" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="2 3" marker-end="url(#a-call)"/>
+<polyline points="1534,992 1534,1026" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="2 3" marker-end="url(#a-call)"/>
+<polyline points="1624,992 1698,1026" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="2 3" marker-end="url(#a-call)"/>
+<line x1="20" y1="1132" x2="1880" y2="1132" stroke="#e5e7eb"/>
+<text x="20" y="1154" font-size="13" font-weight="bold" text-anchor="start" fill="#374151">Legenda</text>
+<rect x="100" y="1142" width="22" height="15" rx="3" fill="#e8f0fe" stroke="#3b6fd8" stroke-width="1.5"/>
+<text x="130" y="1154" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">tarefa FreeRTOS (prioridade · pilha)</text>
+<rect x="383.20000000000005" y="1142" width="22" height="15" rx="3" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+<text x="413.20000000000005" y="1154" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">módulo sem tarefa própria</text>
+<rect x="598.2" y="1142" width="22" height="15" rx="3" fill="#f3ecfb" stroke="#7b4fc2" stroke-width="1.5"/>
+<text x="628.2" y="1154" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">comunicação / temporizador</text>
+<rect x="819.4000000000001" y="1142" width="22" height="15" rx="3" fill="#fff6e3" stroke="#c98a14" stroke-width="1.5"/>
+<text x="849.4000000000001" y="1154" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">dados persistentes</text>
+<rect x="991.0000000000001" y="1142" width="22" height="15" rx="3" fill="#e9f7ee" stroke="#2f8f4e" stroke-width="1.5"/>
+<text x="1021.0000000000001" y="1154" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">sistema externo</text>
+<rect x="1144.0" y="1142" width="22" height="15" rx="3" fill="#fdeeee" stroke="#b84a4a" stroke-width="1.5"/>
+<text x="1174.0" y="1154" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">hardware</text>
+<polyline points="100,1176 150,1176" fill="none" stroke="#374151" stroke-width="1.6" marker-end="url(#a-data)"/>
+<text x="160" y="1180" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">dados (fila, ficheiro, rede)</text>
+<polyline points="570,1176 620,1176" fill="none" stroke="#7b4fc2" stroke-width="1.6" stroke-dasharray="7 4" marker-end="url(#a-notify)"/>
+<text x="630" y="1180" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">task notification: só sinaliza, os dados ficam na fila</text>
+<polyline points="1040,1176 1090,1176" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="2 3" marker-end="url(#a-call)"/>
+<text x="1100" y="1180" font-size="11.5" font-weight="normal" text-anchor="start" fill="#1f2937">acesso direto ao hardware / chamada</text>
+<text x="20" y="1210" font-size="11.5" font-weight="normal" text-anchor="start" fill="#374151">Prioridades: sensor 5 &gt; dispatcher 4 = nimble_host 4 &gt; telemetry 3 = ble 3 = coap 3 &gt; display 2 = datalog 2 &gt; backlight 1 = led 1 = oplog 1. Todas as tarefas bloqueiam à espera de eventos; o chip entra em light-sleep quando nenhuma tem trabalho (ADR 0011, 0015).</text>
+<text x="20" y="1230" font-size="11.5" font-weight="normal" text-anchor="start" fill="#374151">Decisões: docs/adr (0001–0021) · análise de impacto v2: docs/analise-impacto.md · energia e medições: docs/energia.md</text>
+</svg>
