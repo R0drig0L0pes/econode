@@ -148,7 +148,9 @@
   "y": 100,
   "wires": [
    [
-    "fnTel"
+    "fnTel",
+    "fnSeq",
+    "fnFresh"
    ]
   ]
  },
@@ -303,7 +305,7 @@
   "type": "ui-text",
   "z": "tab1",
   "group": "gEst",
-  "order": 3,
+  "order": 4,
   "width": 0,
   "height": 0,
   "name": "Última leitura",
@@ -327,7 +329,7 @@
   "type": "ui-text",
   "z": "tab1",
   "group": "gEst",
-  "order": 4,
+  "order": 5,
   "width": 0,
   "height": 0,
   "name": "Valores",
@@ -351,7 +353,7 @@
   "type": "ui-text",
   "z": "tab1",
   "group": "gEst",
-  "order": 5,
+  "order": 6,
   "width": 0,
   "height": 0,
   "name": "Pendentes (RF18)",
@@ -375,7 +377,7 @@
   "type": "ui-text",
   "z": "tab1",
   "group": "gEst",
-  "order": 6,
+  "order": 7,
   "width": 0,
   "height": 0,
   "name": "Perdidas",
@@ -399,7 +401,7 @@
   "type": "ui-text",
   "z": "tab1",
   "group": "gEst",
-  "order": 7,
+  "order": 8,
   "width": 0,
   "height": 0,
   "name": "Bateria (RF19)",
@@ -480,7 +482,8 @@
   "y": 400,
   "wires": [
    [
-    "fnCfg"
+    "fnCfg",
+    "fnFresh"
    ]
   ]
  },
@@ -512,7 +515,7 @@
   "type": "ui-text",
   "z": "tab1",
   "group": "gEst",
-  "order": 8,
+  "order": 9,
   "width": 0,
   "height": 0,
   "name": "Configuração",
@@ -536,7 +539,7 @@
   "type": "ui-text",
   "z": "tab1",
   "group": "gEst",
-  "order": 9,
+  "order": 10,
   "width": 0,
   "height": 0,
   "name": "Última alteração",
@@ -554,5 +557,346 @@
   "x": 600,
   "y": 440,
   "wires": []
+ },
+ {
+  "id": "gCtl",
+  "type": "ui-group",
+  "name": "Configuração (RF7')",
+  "page": "page1",
+  "width": "4",
+  "height": "1",
+  "order": 3,
+  "showTitle": true,
+  "className": "",
+  "visible": "true",
+  "disabled": "false",
+  "groupType": "default"
+ },
+ {
+  "id": "fnSeq",
+  "type": "function",
+  "z": "tab1",
+  "name": "verificar seq (RF17)",
+  "func": "// RF17 visto do servidor: cada seq deve chegar uma vez e sem falhas (o seq do nó só sobe, também\n// entre arranques). Conta as leituras recebidas, as que faltam entre a primeira e a última vista\n// e as duplicadas (reenvios da fila que o seq identifica). 'reset' recomeça a contagem.\nlet s = context.get('s');\nif (!s || msg.topic === 'reset') {\n    s = { seen: {}, n: 0, dup: 0, min: null, max: null };\n    context.set('s', s);\n    if (msg.topic === 'reset') return { payload: 'contagem reposta' };\n}\nconst q = msg.payload && msg.payload.seq;\nif (!Number.isInteger(q)) return null;\nif (s.seen[q]) {\n    s.dup++;\n} else {\n    s.seen[q] = 1;\n    s.n++;\n    s.min = s.min === null ? q : Math.min(s.min, q);\n    s.max = s.max === null ? q : Math.max(s.max, q);\n}\nconst missing = (s.max - s.min + 1) - s.n;\ncontext.set('s', s);\nreturn { payload: s.n + ' recebidas (seq ' + s.min + '-' + s.max + '), ' + missing + ' em falta, ' + s.dup + ' duplicadas' };",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 350,
+  "y": 520,
+  "wires": [
+   [
+    "txSeq"
+   ]
+  ]
+ },
+ {
+  "id": "txSeq",
+  "type": "ui-text",
+  "z": "tab1",
+  "group": "gEst",
+  "order": 10,
+  "width": 0,
+  "height": 0,
+  "name": "Seq (RF17)",
+  "label": "Seq (RF17)",
+  "format": "{{msg.payload}}",
+  "layout": "row-spread",
+  "style": false,
+  "font": "Helvetica",
+  "fontSize": 16,
+  "color": "#717171",
+  "wrapText": false,
+  "className": "",
+  "value": "payload",
+  "valueType": "msg",
+  "x": 600,
+  "y": 520,
+  "wires": []
+ },
+ {
+  "id": "tick",
+  "type": "inject",
+  "z": "tab1",
+  "name": "a cada 5 s",
+  "props": [
+   {
+    "p": "topic",
+    "vt": "str"
+   }
+  ],
+  "repeat": "5",
+  "crontab": "",
+  "once": true,
+  "onceDelay": "1",
+  "topic": "tick",
+  "x": 140,
+  "y": 580,
+  "wires": [
+   [
+    "fnFresh"
+   ]
+  ]
+ },
+ {
+  "id": "fnFresh",
+  "type": "function",
+  "z": "tab1",
+  "name": "frescura",
+  "func": "// Frescura: tempo desde a última leitura recebida, com aviso depois de dois períodos sem leituras\n// (antes de o Last Will chegar). O período vem do eco da configuração.\nconst now = Date.now();\nif (msg.topic === 'econode/1031/telemetry') { flow.set('lastArrival', now); }\nelse if (msg.topic === 'econode/1031/config') {\n    if (msg.payload && msg.payload.period_s) flow.set('period_s', msg.payload.period_s);\n    return null;\n}\nconst last = flow.get('lastArrival');\nif (!last) return { payload: 'sem leituras desde o arranque do painel' };\nconst age = Math.round((now - last) / 1000);\nconst period = flow.get('period_s') || 60;\nreturn { payload: age > 2 * period ? 'há ' + age + ' s: ATRASO (mais de 2 períodos)' : 'há ' + age + ' s' };",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 350,
+  "y": 580,
+  "wires": [
+   [
+    "txFresh"
+   ]
+  ]
+ },
+ {
+  "id": "txFresh",
+  "type": "ui-text",
+  "z": "tab1",
+  "group": "gEst",
+  "order": 2,
+  "width": 0,
+  "height": 0,
+  "name": "Última leitura recebida",
+  "label": "Última leitura recebida",
+  "format": "{{msg.payload}}",
+  "layout": "row-spread",
+  "style": false,
+  "font": "Helvetica",
+  "fontSize": 16,
+  "color": "#717171",
+  "wrapText": false,
+  "className": "",
+  "value": "payload",
+  "valueType": "msg",
+  "x": 600,
+  "y": 580,
+  "wires": []
+ },
+ {
+  "id": "btP5",
+  "type": "ui-button",
+  "z": "tab1",
+  "group": "gCtl",
+  "name": "Período 5 s",
+  "label": "Período 5 s",
+  "order": 1,
+  "width": 0,
+  "height": 0,
+  "emulateClick": false,
+  "tooltip": "",
+  "color": "",
+  "bgcolor": "",
+  "className": "",
+  "icon": "",
+  "iconPosition": "left",
+  "payload": "{\"period_s\": 5}",
+  "payloadType": "json",
+  "topic": "cmd",
+  "topicType": "str",
+  "buttonColor": "",
+  "textColor": "",
+  "iconColor": "",
+  "enableClick": true,
+  "enablePointerdown": false,
+  "pointerdownPayload": "",
+  "pointerdownPayloadType": "str",
+  "enablePointerup": false,
+  "pointerupPayload": "",
+  "pointerupPayloadType": "str",
+  "x": 140,
+  "y": 660,
+  "wires": [
+   [
+    "fnCmd"
+   ]
+  ]
+ },
+ {
+  "id": "btP60",
+  "type": "ui-button",
+  "z": "tab1",
+  "group": "gCtl",
+  "name": "Período 60 s",
+  "label": "Período 60 s",
+  "order": 2,
+  "width": 0,
+  "height": 0,
+  "emulateClick": false,
+  "tooltip": "",
+  "color": "",
+  "bgcolor": "",
+  "className": "",
+  "icon": "",
+  "iconPosition": "left",
+  "payload": "{\"period_s\": 60}",
+  "payloadType": "json",
+  "topic": "cmd",
+  "topicType": "str",
+  "buttonColor": "",
+  "textColor": "",
+  "iconColor": "",
+  "enableClick": true,
+  "enablePointerdown": false,
+  "pointerdownPayload": "",
+  "pointerdownPayloadType": "str",
+  "enablePointerup": false,
+  "pointerupPayload": "",
+  "pointerupPayloadType": "str",
+  "x": 140,
+  "y": 700,
+  "wires": [
+   [
+    "fnCmd"
+   ]
+  ]
+ },
+ {
+  "id": "inUri",
+  "type": "ui-text-input",
+  "z": "tab1",
+  "group": "gCtl",
+  "name": "URI",
+  "label": "URI (Enter para enviar)",
+  "order": 3,
+  "width": 0,
+  "height": 0,
+  "topic": "uri",
+  "topicType": "str",
+  "mode": "text",
+  "tooltip": "",
+  "delay": 300,
+  "passthru": false,
+  "sendOnDelay": false,
+  "sendOnBlur": false,
+  "sendOnEnter": true,
+  "className": "",
+  "clearable": true,
+  "sendOnClear": false,
+  "icon": "",
+  "iconPosition": "left",
+  "iconInnerPosition": "inside",
+  "x": 140,
+  "y": 740,
+  "wires": [
+   [
+    "fnCmd"
+   ]
+  ]
+ },
+ {
+  "id": "fnCmd",
+  "type": "function",
+  "z": "tab1",
+  "name": "pedido para config/set",
+  "func": "// Pedido de alteração pelo canal de telemetria (RF7'): o nó valida e responde no eco da configuração.\nlet body;\nif (msg.topic === 'uri') {\n    const u = String(msg.payload || '').trim();\n    if (!u) return null;\n    body = { uri: u };\n} else {\n    body = msg.payload;\n}\nreturn [{ payload: body }, { payload: new Date().toLocaleTimeString('pt-PT') + '  ' + JSON.stringify(body) }];",
+  "outputs": 2,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 360,
+  "y": 700,
+  "wires": [
+   [
+    "outSet"
+   ],
+   [
+    "txReq"
+   ]
+  ]
+ },
+ {
+  "id": "outSet",
+  "type": "mqtt out",
+  "z": "tab1",
+  "name": "config/set",
+  "topic": "econode/1031/config/set",
+  "qos": "1",
+  "retain": "false",
+  "respTopic": "",
+  "contentType": "",
+  "userProps": "",
+  "correl": "",
+  "expiry": "",
+  "broker": "broker1",
+  "x": 600,
+  "y": 680,
+  "wires": []
+ },
+ {
+  "id": "txReq",
+  "type": "ui-text",
+  "z": "tab1",
+  "group": "gCtl",
+  "order": 4,
+  "width": 0,
+  "height": 0,
+  "name": "Último pedido",
+  "label": "Último pedido",
+  "format": "{{msg.payload}}",
+  "layout": "row-spread",
+  "style": false,
+  "font": "Helvetica",
+  "fontSize": 16,
+  "color": "#717171",
+  "wrapText": false,
+  "className": "",
+  "value": "payload",
+  "valueType": "msg",
+  "x": 600,
+  "y": 720,
+  "wires": []
+ },
+ {
+  "id": "btRst",
+  "type": "ui-button",
+  "z": "tab1",
+  "group": "gCtl",
+  "name": "Repor contagem do seq",
+  "label": "Repor contagem do seq",
+  "order": 5,
+  "width": 0,
+  "height": 0,
+  "emulateClick": false,
+  "tooltip": "",
+  "color": "",
+  "bgcolor": "",
+  "className": "",
+  "icon": "",
+  "iconPosition": "left",
+  "payload": "reset",
+  "payloadType": "str",
+  "topic": "reset",
+  "topicType": "str",
+  "buttonColor": "",
+  "textColor": "",
+  "iconColor": "",
+  "enableClick": true,
+  "enablePointerdown": false,
+  "pointerdownPayload": "",
+  "pointerdownPayloadType": "str",
+  "enablePointerup": false,
+  "pointerupPayload": "",
+  "pointerupPayloadType": "str",
+  "x": 140,
+  "y": 780,
+  "wires": [
+   [
+    "fnSeq"
+   ]
+  ]
  }
 ]
