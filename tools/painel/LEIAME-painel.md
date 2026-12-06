@@ -13,6 +13,8 @@ Ficheiros:
 ## O que o painel mostra
 
 Lê os tópicos que o firmware já publica (`econode/1031/...`). Não é preciso mudar o firmware.
+Só funciona com a placa em mqtt://, mqtts:// ou ws://: com coap:// ou coaps:// as leituras vão para o
+servidor CoAP e não passam pelo broker, e o painel fica sem dados.
 
 | Tópico | No painel |
 |---|---|
@@ -51,16 +53,16 @@ Fazer isto quando a placa estiver no Mosquitto do PC (`mqtts://...:8883`):
 1. No editor, fazer duplo clique num nó roxo **mqtt in** → lápis ao lado de **Server**
    ("Broker EcoNode").
 2. Separador **Connection**:
-   - **Server**: `localhost` (o painel corre no mesmo PC que o broker); **Port**: `8883`.
+   - **Server**: `127.0.0.1` (o painel corre no mesmo PC que o broker); **Port**: `8883`. O certificado
+     do broker (`tools/mosquitto/certificado-servidor.sh`) tem `IP:127.0.0.1` e os IP do PC no
+     subjectAltName, mas não o nome `localhost`: com `localhost` a verificação do certificado falha.
    - Marcar **Use TLS** → lápis ao lado de **TLS Configuration** → em **CA Certificate**,
      carregar o `ca.pem` da CA própria (o mesmo de `tools/mosquitto/`). Manter **Verify server
      certificate** marcado.
-3. Se o certificado do broker tiver só os IP do PC no subjectAltName e der erro com `localhost`,
-   usar em **Server** o IP do PC no hotspot (o mesmo que está no URI da placa).
-4. Separador **Security**: **Username** `operador` e a palavra-passe dele. O `operador` é o
+3. Separador **Security**: **Username** `operador` e a palavra-passe dele. O `operador` é o
    utilizador que pode ler todo o `econode/1031/#`; a palavra-passe da placa (`econode-1031`) não
    serve, porque essa só pode ler `config/set`.
-5. **Update** → **Done** → **Deploy**. Debaixo dos nós **mqtt in** deve aparecer "connected".
+4. **Update** → **Done** → **Deploy**. Debaixo dos nós **mqtt in** deve aparecer "connected".
 
 ## Mudar a configuração durante a demonstração (RF7')
 

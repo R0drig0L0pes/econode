@@ -23,10 +23,11 @@ e as versões ficam fixadas em dependencies.lock.
 
 Usar a porta UART da placa, porque a porta USB nativa desliga-se durante o light-sleep.
 
-Copiar sdcard/config.json para a raiz do cartão (FAT32) e preencher o SSID e a palavra-passe.
-Se o ficheiro não existir ou não tiver credenciais Wi-Fi, o nó arranca com os valores por omissão e entra em provisionamento por
-BLE; a configuração recebida é gravada no cartão. Para usar mqtts:// ou wss:// com um broker de
-certificado próprio, colocar também o ca.pem na raiz do cartão.
+Copiar sdcard/config.json para a raiz do cartão (FAT32) e preencher o SSID e a palavra-passe. Se o
+ficheiro não existir ou não tiver credenciais Wi-Fi, o nó arranca com os valores por omissão e entra
+em provisionamento por BLE; a configuração recebida é gravada no cartão. Para usar mqtts:// ou wss://
+com um broker de certificado próprio, colocar também o ca.pem na raiz do cartão (a CA do broker
+local do ADR 0019 já vem compilada no firmware).
 
 ## Ligações
 
@@ -42,6 +43,38 @@ Valores por omissão, alteráveis no menuconfig (EcoNode board wiring):
 
 O ecrã está configurado para a revisão B do módulo. Para a revisão A, ajustar os offsets, a
 inversão e a ordem de cores em EcoNode display, no menuconfig.
+
+## Utilização
+
+- LED: verde a funcionar, amarelo breve em cada envio, azul em provisionamento, vermelho com falha do
+  sensor, do cartão ou da rede.
+- Potenciómetro: brilho do ecrã; no fim da escala a retroiluminação desliga-se.
+- Servidor de telemetria escolhido pelo esquema do URI: mqtt://, mqtts://, ws://, wss://, coap:// ou
+  coaps:// (PSK nos campos telemetry.psk_identity e telemetry.psk). Uma alteração de rede (Wi-Fi, URI
+  ou PSK) fica 60 s em teste e é revertida se o servidor não for alcançado.
+- MQTT, em econode/1031/: telemetry (um JSON por leitura, com seq, ts em ms UTC, temp_c, hum_pct,
+  pending, lost e battery), status (online, ou offline pelo Last Will; retido), config (eco da
+  configuração, sem segredos; retido) e config/set (alterações de period_s e uri).
+- CoAP: cada leitura num POST confirmável para o caminho do URI; a placa serve
+  /econode/1031/telemetry (observável) e /econode/1031/config (observável; PUT só por coaps://).
+- BLE, nome EcoNode-1031. Sem emparelhar: Environmental Sensing (0x181A: temperatura 0x2A6E e
+  humidade 0x2A6F, read e notify) e Battery Service (0x180F: 0x2A19, read e notify). Serviço de
+  configuração E0C0DE00-0000-4000-8000-000000000407, com emparelhamento LE Secure Connections e o
+  código de 6 dígitos mostrado no ecrã; cada valor começa pelo byte de versão 01:
+
+| Característica | Acesso | Valor depois de 01 |
+|---|---|---|
+| E0C0DE01 período | read, write | uint16 LE em segundos, de 1 a 3600 |
+| E0C0DE02 SSID | write | UTF-8, 1 a 32 bytes |
+| E0C0DE03 palavra-passe | write | UTF-8, 0 a 64 bytes |
+| E0C0DE04 URI | read, write | UTF-8; na leitura, utilizador e palavra-passe como *** |
+| E0C0DE05 comando | write | 01 aplicar o Wi-Fi e gravar, 02 reiniciar |
+| E0C0DE06 estado | read, notify | rede, provisionamento, cartão, sensor, relógio, pendentes (uint16 LE) |
+| E0C0DE07 PSK do coaps:// | write | comprimento da identidade (1 byte), identidade, chave (1 a 64 bytes) |
+| 0x2A19 nível da bateria | write | 0 a 100 simulado, FE descarga simulada, FF alimentação real |
+
+  Valores com mais de 20 bytes (URI, PSK) exigem pedir um MTU maior no telemóvel antes de escrever.
+- Painel de demonstração em tempo real: tools/painel/LEIAME-painel.md.
 
 ## Estrutura
 
@@ -73,11 +106,12 @@ Outras pastas
 - docs/energia.md: estratégia de consumo, interfaces de gestão de energia usadas e medições com o PPK2
 - docs/evidences: evidências dos testes
 - tools/energia: análise das gravações do PPK2 e programa de teste do deep-sleep e da janela de rádio (RNF8)
+- tools/painel: painel Node-RED para ver as leituras em tempo real na demonstração
 - sdcard: config.json de exemplo
 
 ## Estado dos requisitos
 
-Testes no hardware a 15/11, 21/11, 26/11, 03/12, 04/12 e 05/12; as evidências estão em docs/evidences/.
+Testes no hardware a 15/11, 21/11, 26/11, 03/12, 04/12, 05/12 e 06/12; as evidências estão em docs/evidences/.
 
 | Req. | Descrição abreviada | Estado | Evidência de validação |
 |---|---|---|---|
@@ -109,7 +143,7 @@ requisitos alterados substituem os correspondentes da v1.0):
 | RF13 | Transporte escolhido pelo URI, mudança em execução sem perdas | validado | rf13-rf5-transporte.log |
 | RF14 | CoAP confirmável e recurso observável (RFC 7641) | validado | rf12-rf5-coap.log, rf12-rf17-coap-falha.log, rf14-observe.log, rf12-rf14-coap-ping.log |
 | RF15 | coaps:// com DTLS e PSK | validado | rf15-coaps-psk.log |
-| RF16 | Comparação medida entre transportes | validado | rf16-transportes.md (bytes, restabelecimento e energia dos quatro transportes), rf16/ |
+| RF16 | Comparação medida entre transportes | validado | rf16-transportes.md, rf16/ |
 | RF17 | Nenhuma leitura perdida, entrega por ordem | validado | rf17-rf5-rf4-fila.log |
 | RF18 | Leituras pendentes no TFT e na telemetria | validado | rf18-ecra-pendentes.mp4, rf18-ecra-pendentes.log, rf12-rf17-coap-falha.log |
 | RF19 | Battery Service BLE e nível na telemetria | validado | rf19-rf9-ble.txt, rf19-bateria-mqtt.log |
@@ -118,7 +152,7 @@ requisitos alterados substituem os correspondentes da v1.0):
 | RF7' | Configuração em execução por GATT e telemetria, com reversão | validado | rf7-config-mqtt.log, rf7-mosquitto-local.log, rf7-corte-energia.log, rf12-rf14-coap-ping.log |
 | RF9' | LE Secure Connections com passkey; bonds persistentes | validado | rf19-rf9-ble.txt, rf9-bond-consola.log |
 | RNF6' | PSK e credenciais ilegíveis após escrita | validado | rnf6-uri-mascarado.txt, rf15-coaps-psk.log |
-| RNF8 | Corrente média ≤ 30 % da v1.0 (período ≥ 60 s) | em curso | preparação, com o programa de teste: referência rf11-v1.0-placa-5v.md (limite 6,03 mA), rnf8-degrau-led.md, rnf8-janela-radio.md (4,97 mA); falta medir o firmware v2 |
+| RNF8 | Corrente média ≤ 30 % da v1.0 (período ≥ 60 s) | em curso | limite 6,03 mA (rf11-v1.0-placa-5v.md); programa de teste com 4,97 mA (rnf8-janela-radio.md, rnf8-degrau-led.md); falta o firmware v2 |
 
 ## Registo de progresso
 
