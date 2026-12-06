@@ -1,0 +1,558 @@
+[
+ {
+  "id": "tab1",
+  "type": "tab",
+  "label": "EcoNode 1031",
+  "disabled": false,
+  "info": "Painel de visualização em tempo real do EcoNode (nó 1031)."
+ },
+ {
+  "id": "broker1",
+  "type": "mqtt-broker",
+  "name": "Broker EcoNode",
+  "broker": "test.mosquitto.org",
+  "port": "1883",
+  "clientid": "",
+  "autoConnect": true,
+  "usetls": false,
+  "protocolVersion": "4",
+  "keepalive": "60",
+  "cleansession": true,
+  "autoUnsubscribe": true,
+  "birthTopic": "",
+  "birthQos": "0",
+  "birthPayload": "",
+  "closeTopic": "",
+  "closePayload": "",
+  "willTopic": "",
+  "willQos": "0",
+  "willPayload": ""
+ },
+ {
+  "id": "base1",
+  "type": "ui-base",
+  "name": "EcoNode",
+  "path": "/dashboard",
+  "appIcon": "",
+  "includeClientData": true,
+  "acceptsClientConfig": [
+   "ui-notification",
+   "ui-control"
+  ],
+  "showPathInSidebar": false,
+  "headerContent": "page",
+  "navigationStyle": "default",
+  "titleBarStyle": "default",
+  "showReconnectNotification": true,
+  "notificationDisplayTime": 1,
+  "showDisconnectNotification": true,
+  "allowInstall": false
+ },
+ {
+  "id": "theme1",
+  "type": "ui-theme",
+  "name": "Tema",
+  "colors": {
+   "surface": "#ffffff",
+   "primary": "#0094CE",
+   "bgPage": "#eeeeee",
+   "groupBg": "#ffffff",
+   "groupOutline": "#cccccc"
+  },
+  "sizes": {
+   "density": "default",
+   "pagePadding": "12px",
+   "groupGap": "12px",
+   "groupBorderRadius": "4px",
+   "widgetGap": "12px"
+  }
+ },
+ {
+  "id": "page1",
+  "type": "ui-page",
+  "name": "EcoNode 1031",
+  "ui": "base1",
+  "path": "/econode",
+  "icon": "thermometer",
+  "layout": "grid",
+  "theme": "theme1",
+  "breakpoints": [
+   {
+    "name": "Default",
+    "px": "0",
+    "cols": "3"
+   },
+   {
+    "name": "Tablet",
+    "px": "576",
+    "cols": "6"
+   },
+   {
+    "name": "Small Desktop",
+    "px": "768",
+    "cols": "9"
+   },
+   {
+    "name": "Desktop",
+    "px": "1024",
+    "cols": "12"
+   }
+  ],
+  "order": 1,
+  "className": "",
+  "visible": "true",
+  "disabled": "false"
+ },
+ {
+  "id": "gLeit",
+  "type": "ui-group",
+  "name": "Leituras",
+  "page": "page1",
+  "width": "8",
+  "height": "1",
+  "order": 1,
+  "showTitle": true,
+  "className": "",
+  "visible": "true",
+  "disabled": "false",
+  "groupType": "default"
+ },
+ {
+  "id": "gEst",
+  "type": "ui-group",
+  "name": "Estado",
+  "page": "page1",
+  "width": "4",
+  "height": "1",
+  "order": 2,
+  "showTitle": true,
+  "className": "",
+  "visible": "true",
+  "disabled": "false",
+  "groupType": "default"
+ },
+ {
+  "id": "inTel",
+  "type": "mqtt in",
+  "z": "tab1",
+  "name": "telemetry",
+  "topic": "econode/1031/telemetry",
+  "qos": "1",
+  "datatype": "json",
+  "broker": "broker1",
+  "nl": false,
+  "rap": true,
+  "rh": 0,
+  "inputs": 0,
+  "x": 130,
+  "y": 100,
+  "wires": [
+   [
+    "fnTel"
+   ]
+  ]
+ },
+ {
+  "id": "fnTel",
+  "type": "function",
+  "z": "tab1",
+  "name": "separar campos",
+  "outputs": 7,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "func": "const t = msg.payload;\nif (typeof t !== 'object' || t === null) return null;\n// Hora da leitura: a do relógio da placa quando está sincronizada (v2), senão a hora de chegada.\nconst ts = (t.synced && t.ts) ? t.ts : Date.now();\nconst v = (x) => (x === undefined || x === null) ? '-' : x;\nreturn [\n  { topic: 'Temperatura', payload: t.temp_c, ts },\n  { topic: 'Humidade', payload: t.hum_pct, ts },\n  { payload: new Date(ts).toLocaleTimeString('pt-PT') + '  (seq ' + t.seq + ')' },\n  { payload: t.temp_c + ' °C   ' + t.hum_pct + ' %' },\n  { payload: v(t.pending) },\n  { payload: v(t.lost) },\n  { payload: t.battery === undefined ? '-' : t.battery + ' %' }\n];",
+  "x": 340,
+  "y": 100,
+  "wires": [
+   [
+    "chTemp"
+   ],
+   [
+    "chHum"
+   ],
+   [
+    "txUlt"
+   ],
+   [
+    "txVal"
+   ],
+   [
+    "txPend"
+   ],
+   [
+    "txLost"
+   ],
+   [
+    "txBat"
+   ]
+  ]
+ },
+ {
+  "id": "chTemp",
+  "type": "ui-chart",
+  "z": "tab1",
+  "group": "gLeit",
+  "name": "Temperatura (°C)",
+  "label": "Temperatura (°C)",
+  "order": 1,
+  "chartType": "line",
+  "category": "topic",
+  "categoryType": "msg",
+  "xAxisLabel": "",
+  "xAxisProperty": "ts",
+  "xAxisPropertyType": "msg",
+  "xAxisType": "time",
+  "xAxisFormat": "",
+  "xAxisFormatType": "auto",
+  "xmin": "",
+  "xmax": "",
+  "yAxisLabel": "°C",
+  "yAxisProperty": "payload",
+  "yAxisPropertyType": "msg",
+  "ymin": "",
+  "ymax": "",
+  "bins": 10,
+  "action": "append",
+  "stackSeries": false,
+  "pointShape": "circle",
+  "pointRadius": 3,
+  "showLegend": false,
+  "removeOlder": 1,
+  "removeOlderUnit": "3600",
+  "removeOlderPoints": "",
+  "colors": [
+   "#d62728"
+  ],
+  "textColor": [
+   "#666666"
+  ],
+  "textColorDefault": true,
+  "gridColor": [
+   "#e5e5e5"
+  ],
+  "gridColorDefault": true,
+  "width": 8,
+  "height": 5,
+  "className": "",
+  "interpolation": "linear",
+  "x": 600,
+  "y": 40,
+  "wires": [
+   []
+  ]
+ },
+ {
+  "id": "chHum",
+  "type": "ui-chart",
+  "z": "tab1",
+  "group": "gLeit",
+  "name": "Humidade (%)",
+  "label": "Humidade (%)",
+  "order": 2,
+  "chartType": "line",
+  "category": "topic",
+  "categoryType": "msg",
+  "xAxisLabel": "",
+  "xAxisProperty": "ts",
+  "xAxisPropertyType": "msg",
+  "xAxisType": "time",
+  "xAxisFormat": "",
+  "xAxisFormatType": "auto",
+  "xmin": "",
+  "xmax": "",
+  "yAxisLabel": "%",
+  "yAxisProperty": "payload",
+  "yAxisPropertyType": "msg",
+  "ymin": "",
+  "ymax": "",
+  "bins": 10,
+  "action": "append",
+  "stackSeries": false,
+  "pointShape": "circle",
+  "pointRadius": 3,
+  "showLegend": false,
+  "removeOlder": 1,
+  "removeOlderUnit": "3600",
+  "removeOlderPoints": "",
+  "colors": [
+   "#1f77b4"
+  ],
+  "textColor": [
+   "#666666"
+  ],
+  "textColorDefault": true,
+  "gridColor": [
+   "#e5e5e5"
+  ],
+  "gridColorDefault": true,
+  "width": 8,
+  "height": 5,
+  "className": "",
+  "interpolation": "linear",
+  "x": 600,
+  "y": 80,
+  "wires": [
+   []
+  ]
+ },
+ {
+  "id": "txUlt",
+  "type": "ui-text",
+  "z": "tab1",
+  "group": "gEst",
+  "order": 3,
+  "width": 0,
+  "height": 0,
+  "name": "Última leitura",
+  "label": "Última leitura",
+  "format": "{{msg.payload}}",
+  "layout": "row-spread",
+  "style": false,
+  "font": "Helvetica",
+  "fontSize": 16,
+  "color": "#717171",
+  "wrapText": false,
+  "className": "",
+  "value": "payload",
+  "valueType": "msg",
+  "x": 600,
+  "y": 120,
+  "wires": []
+ },
+ {
+  "id": "txVal",
+  "type": "ui-text",
+  "z": "tab1",
+  "group": "gEst",
+  "order": 4,
+  "width": 0,
+  "height": 0,
+  "name": "Valores",
+  "label": "Valores",
+  "format": "{{msg.payload}}",
+  "layout": "row-spread",
+  "style": false,
+  "font": "Helvetica",
+  "fontSize": 16,
+  "color": "#717171",
+  "wrapText": false,
+  "className": "",
+  "value": "payload",
+  "valueType": "msg",
+  "x": 600,
+  "y": 160,
+  "wires": []
+ },
+ {
+  "id": "txPend",
+  "type": "ui-text",
+  "z": "tab1",
+  "group": "gEst",
+  "order": 5,
+  "width": 0,
+  "height": 0,
+  "name": "Pendentes (RF18)",
+  "label": "Pendentes (RF18)",
+  "format": "{{msg.payload}}",
+  "layout": "row-spread",
+  "style": false,
+  "font": "Helvetica",
+  "fontSize": 16,
+  "color": "#717171",
+  "wrapText": false,
+  "className": "",
+  "value": "payload",
+  "valueType": "msg",
+  "x": 600,
+  "y": 200,
+  "wires": []
+ },
+ {
+  "id": "txLost",
+  "type": "ui-text",
+  "z": "tab1",
+  "group": "gEst",
+  "order": 6,
+  "width": 0,
+  "height": 0,
+  "name": "Perdidas",
+  "label": "Perdidas",
+  "format": "{{msg.payload}}",
+  "layout": "row-spread",
+  "style": false,
+  "font": "Helvetica",
+  "fontSize": 16,
+  "color": "#717171",
+  "wrapText": false,
+  "className": "",
+  "value": "payload",
+  "valueType": "msg",
+  "x": 600,
+  "y": 240,
+  "wires": []
+ },
+ {
+  "id": "txBat",
+  "type": "ui-text",
+  "z": "tab1",
+  "group": "gEst",
+  "order": 7,
+  "width": 0,
+  "height": 0,
+  "name": "Bateria (RF19)",
+  "label": "Bateria (RF19)",
+  "format": "{{msg.payload}}",
+  "layout": "row-spread",
+  "style": false,
+  "font": "Helvetica",
+  "fontSize": 16,
+  "color": "#717171",
+  "wrapText": false,
+  "className": "",
+  "value": "payload",
+  "valueType": "msg",
+  "x": 600,
+  "y": 280,
+  "wires": []
+ },
+ {
+  "id": "inSt",
+  "type": "mqtt in",
+  "z": "tab1",
+  "name": "status",
+  "topic": "econode/1031/status",
+  "qos": "1",
+  "datatype": "utf8",
+  "broker": "broker1",
+  "nl": false,
+  "rap": true,
+  "rh": 0,
+  "inputs": 0,
+  "x": 120,
+  "y": 340,
+  "wires": [
+   [
+    "txLig"
+   ]
+  ]
+ },
+ {
+  "id": "txLig",
+  "type": "ui-text",
+  "z": "tab1",
+  "group": "gEst",
+  "order": 1,
+  "width": 0,
+  "height": 0,
+  "name": "Ligação (Last Will)",
+  "label": "Ligação (Last Will)",
+  "format": "{{msg.payload}}",
+  "layout": "row-spread",
+  "style": false,
+  "font": "Helvetica",
+  "fontSize": 16,
+  "color": "#717171",
+  "wrapText": false,
+  "className": "",
+  "value": "payload",
+  "valueType": "msg",
+  "x": 600,
+  "y": 340,
+  "wires": []
+ },
+ {
+  "id": "inCfg",
+  "type": "mqtt in",
+  "z": "tab1",
+  "name": "config (eco)",
+  "topic": "econode/1031/config",
+  "qos": "1",
+  "datatype": "json",
+  "broker": "broker1",
+  "nl": false,
+  "rap": true,
+  "rh": 0,
+  "inputs": 0,
+  "x": 130,
+  "y": 400,
+  "wires": [
+   [
+    "fnCfg"
+   ]
+  ]
+ },
+ {
+  "id": "fnCfg",
+  "type": "function",
+  "z": "tab1",
+  "name": "resumir eco",
+  "outputs": 2,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "func": "const c = msg.payload;\nif (typeof c !== 'object' || c === null) return null;\nconst lc = c.last_change || {};\nreturn [\n  { payload: c.period_s + ' s, ' + c.uri_scheme + (c.trial ? ' (em teste)' : '') },\n  { payload: (lc.source || '-') + ': ' + (lc.result || '-') + (lc.detail ? ' (' + lc.detail + ')' : '') }\n];",
+  "x": 340,
+  "y": 400,
+  "wires": [
+   [
+    "txCfg"
+   ],
+   [
+    "txMud"
+   ]
+  ]
+ },
+ {
+  "id": "txCfg",
+  "type": "ui-text",
+  "z": "tab1",
+  "group": "gEst",
+  "order": 8,
+  "width": 0,
+  "height": 0,
+  "name": "Configuração",
+  "label": "Configuração",
+  "format": "{{msg.payload}}",
+  "layout": "row-spread",
+  "style": false,
+  "font": "Helvetica",
+  "fontSize": 16,
+  "color": "#717171",
+  "wrapText": false,
+  "className": "",
+  "value": "payload",
+  "valueType": "msg",
+  "x": 600,
+  "y": 400,
+  "wires": []
+ },
+ {
+  "id": "txMud",
+  "type": "ui-text",
+  "z": "tab1",
+  "group": "gEst",
+  "order": 9,
+  "width": 0,
+  "height": 0,
+  "name": "Última alteração",
+  "label": "Última alteração",
+  "format": "{{msg.payload}}",
+  "layout": "row-spread",
+  "style": false,
+  "font": "Helvetica",
+  "fontSize": 16,
+  "color": "#717171",
+  "wrapText": false,
+  "className": "",
+  "value": "payload",
+  "valueType": "msg",
+  "x": 600,
+  "y": 440,
+  "wires": []
+ }
+]

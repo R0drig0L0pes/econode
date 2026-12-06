@@ -17,6 +17,8 @@ docs/testes.md
 tools/*
 # Energy analysis tools are delivered: they reproduce the RF11/RNF8 evidence from the .ppk2 recordings.
 !tools/energia/
+# Real-time dashboard (Node-RED) is delivered: it is the demonstration setup the statement asks for.
+!tools/painel/
 
 __pycache__/
 
