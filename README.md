@@ -156,6 +156,17 @@ requisitos alterados substituem os correspondentes da v1.0):
 | RNF6' | PSK e credenciais ilegíveis após escrita | validado | rnf6-uri-mascarado.txt, rf15-coaps-psk.log |
 | RNF8 | Corrente média ≤ 30 % da v1.0 (período ≥ 60 s) | em curso | limite 6,03 mA (rf11-v1.0-placa-5v.md); programa de teste: deep-sleep 3,5 mA (rnf8-patamar-deep-sleep.md, rnf8-degrau-led.md), janela de rádio 4,97 mA (rnf8-janela-radio.md); falta o firmware v2 |
 
+**RNF8 (em curso, estado final).** O limite é 0,30 × 20,10 mA = 6,03 mA, com a referência da v1.0
+medida na entrada de 5 V com período de 60 s (rf11-v1.0-placa-5v.md). O firmware v2 não usa
+deep-sleep: fica sempre ligado à rede em light-sleep e consumiu 34 a 43 mA nas gravações do RF16,
+com o mesmo período de 60 s (rf16-transportes.md). Com o programa de teste tools/energia/teste_deep_sleep ficou demonstrado
+que o limite é alcançável: deep-sleep a 3,5 mA, depois de corrigido o bit a mais que o LED lia ao
+acordar (rnf8-degrau-led.md), e uma janela de rádio por minuto (Wi-Fi, uma mensagem MQTT QoS 1 e
+deep-sleep) com 4,97 mA de média, religando ao ponto de acesso e ao canal guardados
+(rnf8-janela-radio.md). Não foi validado porque estas técnicas não chegaram ao firmware v2: falta
+juntar à janela a leitura do sensor e a escrita no cartão, medir 300 s no cenário da referência e
+registar num ADR que o BLE não anuncia durante o deep-sleep, ao contrário da referência.
+
 ## Registo de progresso
 
 <!--
