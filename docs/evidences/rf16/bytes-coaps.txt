@@ -1,0 +1,7 @@
+capture coaps.pcapng, node 172.20.10.2, duplicate copies dropped: 42
+transport dir    pkts  IP bytes  payload readings IP/reading payload/reading
+coaps     up        7      2415     2219        7        345             317
+coaps     down      7       847      651        7        121              93
+          span 359.9 s
+          up IP sizes (B x count): 345x7
+          down IP sizes (B x count): 121x7

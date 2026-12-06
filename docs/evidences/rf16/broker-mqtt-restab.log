@@ -1,0 +1,346 @@
+1796568122: mosquitto version 2.1.4 starting
+1796568122: Config loaded from mosquitto-medicao.conf.
+1796568122: Bridge support available.
+1796568122: Persistence support available.
+1796568122: TLS support available.
+1796568122: TLS-PSK support available.
+1796568122: Websockets support available.
+1796568122: Opening ipv4 listen socket on port 1884.
+1796568122: Opening ipv4 listen socket on port 8084.
+1796568122: mosquitto version 2.1.4 running
+1796568122: New connection from 172.20.10.2:64154 on port 1884.
+1796568122: New client connected from 172.20.10.2:64154 as econode-1031 (p4, c1, k30).
+1796568122: Will message specified (7 bytes) (r1, q1).
+1796568122: 	econode/1031/status
+1796568122: Sending CONNACK to econode-1031 (0, 0)
+1796568122: Received PUBLISH from econode-1031 (d0, q1, r1, m11911, 'econode/1031/status', ... (6 bytes))
+1796568122: Sending PUBACK to econode-1031 (m11911, rc0)
+1796568122: Received SUBSCRIBE from econode-1031
+1796568122: 	econode/1031/config/set (QoS 1)
+1796568122: econode-1031 1 econode/1031/config/set
+1796568122: Sending SUBACK to econode-1031
+1796568122: Received PUBLISH from econode-1031 (d0, q1, r0, m60849, 'econode/1031/telemetry', ... (196 bytes))
+1796568122: Sending PUBACK to econode-1031 (m60849, rc0)
+1796568122: Received PUBLISH from econode-1031 (d0, q1, r1, m4042, 'econode/1031/config', ... (195 bytes))
+1796568122: Sending PUBACK to econode-1031 (m4042, rc0)
+1796568138: Received PINGREQ from econode-1031
+1796568138: Sending PINGRESP to econode-1031
+1796568154: Received PINGREQ from econode-1031
+1796568154: Sending PINGRESP to econode-1031
+1796568164: Received PUBLISH from econode-1031 (d0, q1, r0, m29841, 'econode/1031/telemetry', ... (196 bytes))
+1796568164: Sending PUBACK to econode-1031 (m29841, rc0)
+1796568170: Received PINGREQ from econode-1031
+1796568170: Sending PINGRESP to econode-1031
+1796568185: Received PINGREQ from econode-1031
+1796568185: Sending PINGRESP to econode-1031
+1796568227: mosquitto version 2.1.4 starting
+1796568227: Config loaded from mosquitto-medicao.conf.
+1796568227: Bridge support available.
+1796568227: Persistence support available.
+1796568227: TLS support available.
+1796568227: TLS-PSK support available.
+1796568227: Websockets support available.
+1796568227: Opening ipv4 listen socket on port 1884.
+1796568227: Opening ipv4 listen socket on port 8084.
+1796568227: mosquitto version 2.1.4 running
+1796568228: New connection from 172.20.10.2:64156 on port 1884.
+1796568228: New client connected from 172.20.10.2:64156 as econode-1031 (p4, c1, k30).
+1796568228: Will message specified (7 bytes) (r1, q1).
+1796568228: 	econode/1031/status
+1796568228: Sending CONNACK to econode-1031 (0, 0)
+1796568228: Received PUBLISH from econode-1031 (d0, q1, r1, m22082, 'econode/1031/status', ... (6 bytes))
+1796568228: Sending PUBACK to econode-1031 (m22082, rc0)
+1796568228: Received SUBSCRIBE from econode-1031
+1796568228: 	econode/1031/config/set (QoS 1)
+1796568228: econode-1031 1 econode/1031/config/set
+1796568228: Sending SUBACK to econode-1031
+1796568228: Received PUBLISH from econode-1031 (d0, q1, r0, m11050, 'econode/1031/telemetry', ... (196 bytes))
+1796568228: Sending PUBACK to econode-1031 (m11050, rc0)
+1796568228: Received PUBLISH from econode-1031 (d0, q1, r1, m60840, 'econode/1031/config', ... (195 bytes))
+1796568228: Sending PUBACK to econode-1031 (m60840, rc0)
+1796568243: Received PINGREQ from econode-1031
+1796568243: Sending PINGRESP to econode-1031
+1796568259: Received PINGREQ from econode-1031
+1796568259: Sending PINGRESP to econode-1031
+1796568275: Received PINGREQ from econode-1031
+1796568275: Sending PINGRESP to econode-1031
+1796568284: Received PUBLISH from econode-1031 (d0, q1, r0, m38795, 'econode/1031/telemetry', ... (196 bytes))
+1796568284: Sending PUBACK to econode-1031 (m38795, rc0)
+1796568290: Received PINGREQ from econode-1031
+1796568290: Sending PINGRESP to econode-1031
+1796568333: mosquitto version 2.1.4 starting
+1796568333: Config loaded from mosquitto-medicao.conf.
+1796568333: Bridge support available.
+1796568333: Persistence support available.
+1796568333: TLS support available.
+1796568333: TLS-PSK support available.
+1796568333: Websockets support available.
+1796568333: Opening ipv4 listen socket on port 1884.
+1796568333: Opening ipv4 listen socket on port 8084.
+1796568333: mosquitto version 2.1.4 running
+1796568333: New connection from 172.20.10.2:64158 on port 1884.
+1796568333: New client connected from 172.20.10.2:64158 as econode-1031 (p4, c1, k30).
+1796568333: Will message specified (7 bytes) (r1, q1).
+1796568333: 	econode/1031/status
+1796568333: Sending CONNACK to econode-1031 (0, 0)
+1796568333: Received PUBLISH from econode-1031 (d0, q1, r1, m4205, 'econode/1031/status', ... (6 bytes))
+1796568333: Sending PUBACK to econode-1031 (m4205, rc0)
+1796568333: Received SUBSCRIBE from econode-1031
+1796568333: 	econode/1031/config/set (QoS 1)
+1796568333: econode-1031 1 econode/1031/config/set
+1796568333: Sending SUBACK to econode-1031
+1796568333: Received PUBLISH from econode-1031 (d0, q1, r1, m23498, 'econode/1031/config', ... (195 bytes))
+1796568333: Sending PUBACK to econode-1031 (m23498, rc0)
+1796568344: Received PUBLISH from econode-1031 (d0, q1, r0, m1147, 'econode/1031/telemetry', ... (196 bytes))
+1796568344: Sending PUBACK to econode-1031 (m1147, rc0)
+1796568348: Received PINGREQ from econode-1031
+1796568348: Sending PINGRESP to econode-1031
+1796568364: Received PINGREQ from econode-1031
+1796568364: Sending PINGRESP to econode-1031
+1796568380: Received PINGREQ from econode-1031
+1796568380: Sending PINGRESP to econode-1031
+1796568395: Received PINGREQ from econode-1031
+1796568395: Sending PINGRESP to econode-1031
+1796568404: Received PUBLISH from econode-1031 (d0, q1, r0, m49143, 'econode/1031/telemetry', ... (196 bytes))
+1796568404: Sending PUBACK to econode-1031 (m49143, rc0)
+1796568411: Received PINGREQ from econode-1031
+1796568411: Sending PINGRESP to econode-1031
+1796568426: Received PINGREQ from econode-1031
+1796568426: Sending PINGRESP to econode-1031
+1796568442: Received PINGREQ from econode-1031
+1796568442: Sending PINGRESP to econode-1031
+1796568458: Received PINGREQ from econode-1031
+1796568458: Sending PINGRESP to econode-1031
+1796568464: Received PUBLISH from econode-1031 (d0, q1, r0, m21832, 'econode/1031/telemetry', ... (196 bytes))
+1796568464: Sending PUBACK to econode-1031 (m21832, rc0)
+1796568473: Received PINGREQ from econode-1031
+1796568473: Sending PINGRESP to econode-1031
+1796568489: Received PINGREQ from econode-1031
+1796568489: Sending PINGRESP to econode-1031
+1796568535: Client econode-1031 [172.20.10.2:64158] disconnected: exceeded timeout.
+1796568565: New connection from 172.20.10.2:56057 on port 1884.
+1796568565: New client connected from 172.20.10.2:56057 as econode-1031 (p4, c1, k30).
+1796568565: Will message specified (7 bytes) (r1, q1).
+1796568565: 	econode/1031/status
+1796568565: Sending CONNACK to econode-1031 (0, 0)
+1796568565: Received PUBLISH from econode-1031 (d0, q1, r1, m10796, 'econode/1031/status', ... (6 bytes))
+1796568565: Sending PUBACK to econode-1031 (m10796, rc0)
+1796568565: Received SUBSCRIBE from econode-1031
+1796568565: 	econode/1031/config/set (QoS 1)
+1796568565: econode-1031 1 econode/1031/config/set
+1796568565: Sending SUBACK to econode-1031
+1796568565: Received PUBLISH from econode-1031 (d0, q1, r1, m23499, 'econode/1031/config', ... (188 bytes))
+1796568565: Sending PUBACK to econode-1031 (m23499, rc0)
+1796568565: Received PUBLISH from econode-1031 (d0, q1, r0, m54410, 'econode/1031/telemetry', ... (196 bytes))
+1796568565: Sending PUBACK to econode-1031 (m54410, rc0)
+1796568565: Received PUBLISH from econode-1031 (d0, q1, r0, m3069, 'econode/1031/telemetry', ... (196 bytes))
+1796568565: Sending PUBACK to econode-1031 (m3069, rc0)
+1796568565: Received PUBLISH from econode-1031 (d0, q1, r0, m107, 'econode/1031/telemetry', ... (196 bytes))
+1796568565: Sending PUBACK to econode-1031 (m107, rc0)
+1796568565: Received PUBLISH from econode-1031 (d0, q1, r0, m11188, 'econode/1031/telemetry', ... (196 bytes))
+1796568565: Sending PUBACK to econode-1031 (m11188, rc0)
+1796568565: Received PUBLISH from econode-1031 (d0, q1, r0, m40898, 'econode/1031/telemetry', ... (181 bytes))
+1796568565: Sending PUBACK to econode-1031 (m40898, rc0)
+1796568565: Received PUBLISH from econode-1031 (d0, q1, r1, m14107, 'econode/1031/config', ... (188 bytes))
+1796568565: Sending PUBACK to econode-1031 (m14107, rc0)
+1796568581: Received PINGREQ from econode-1031
+1796568581: Sending PINGRESP to econode-1031
+1796568596: Received PINGREQ from econode-1031
+1796568596: Sending PINGRESP to econode-1031
+1796568598: Received PUBLISH from econode-1031 (d0, q1, r0, m46274, 'econode/1031/telemetry', ... (194 bytes))
+1796568598: Sending PUBACK to econode-1031 (m46274, rc0)
+1796568612: Received PINGREQ from econode-1031
+1796568612: Sending PINGRESP to econode-1031
+1796568627: Received PINGREQ from econode-1031
+1796568627: Sending PINGRESP to econode-1031
+1796568643: Received PINGREQ from econode-1031
+1796568643: Sending PINGRESP to econode-1031
+1796568658: Received PUBLISH from econode-1031 (d0, q1, r0, m9176, 'econode/1031/telemetry', ... (195 bytes))
+1796568658: Sending PUBACK to econode-1031 (m9176, rc0)
+1796568658: Received PINGREQ from econode-1031
+1796568658: Sending PINGRESP to econode-1031
+1796568674: Received PINGREQ from econode-1031
+1796568674: Sending PINGRESP to econode-1031
+1796568690: Received PINGREQ from econode-1031
+1796568690: Sending PINGRESP to econode-1031
+1796568705: Received PINGREQ from econode-1031
+1796568705: Sending PINGRESP to econode-1031
+1796568718: Received PUBLISH from econode-1031 (d0, q1, r0, m46388, 'econode/1031/telemetry', ... (195 bytes))
+1796568718: Sending PUBACK to econode-1031 (m46388, rc0)
+1796568721: Received PINGREQ from econode-1031
+1796568721: Sending PINGRESP to econode-1031
+1796568737: Received PINGREQ from econode-1031
+1796568737: Sending PINGRESP to econode-1031
+1796568753: Received PINGREQ from econode-1031
+1796568753: Sending PINGRESP to econode-1031
+1796568769: Received PINGREQ from econode-1031
+1796568769: Sending PINGRESP to econode-1031
+1796568778: Received PUBLISH from econode-1031 (d0, q1, r0, m58249, 'econode/1031/telemetry', ... (195 bytes))
+1796568778: Sending PUBACK to econode-1031 (m58249, rc0)
+1796568785: Received PINGREQ from econode-1031
+1796568785: Sending PINGRESP to econode-1031
+1796568800: Received PINGREQ from econode-1031
+1796568800: Sending PINGRESP to econode-1031
+1796568816: Received PINGREQ from econode-1031
+1796568816: Sending PINGRESP to econode-1031
+1796568832: Received PINGREQ from econode-1031
+1796568832: Sending PINGRESP to econode-1031
+1796568838: Received PUBLISH from econode-1031 (d0, q1, r0, m12652, 'econode/1031/telemetry', ... (195 bytes))
+1796568838: Sending PUBACK to econode-1031 (m12652, rc0)
+1796568848: Received PINGREQ from econode-1031
+1796568848: Sending PINGRESP to econode-1031
+1796568864: Received PINGREQ from econode-1031
+1796568864: Sending PINGRESP to econode-1031
+1796568880: Received PINGREQ from econode-1031
+1796568880: Sending PINGRESP to econode-1031
+1796568895: Received PINGREQ from econode-1031
+1796568895: Sending PINGRESP to econode-1031
+1796568898: Received PUBLISH from econode-1031 (d0, q1, r0, m51634, 'econode/1031/telemetry', ... (195 bytes))
+1796568898: Sending PUBACK to econode-1031 (m51634, rc0)
+1796568911: Received PINGREQ from econode-1031
+1796568911: Sending PINGRESP to econode-1031
+1796568927: Received PINGREQ from econode-1031
+1796568927: Sending PINGRESP to econode-1031
+1796568943: Received PINGREQ from econode-1031
+1796568943: Sending PINGRESP to econode-1031
+1796568958: Received PUBLISH from econode-1031 (d0, q1, r0, m4091, 'econode/1031/telemetry', ... (195 bytes))
+1796568958: Sending PUBACK to econode-1031 (m4091, rc0)
+1796568959: Received PINGREQ from econode-1031
+1796568959: Sending PINGRESP to econode-1031
+1796568975: Received PINGREQ from econode-1031
+1796568975: Sending PINGRESP to econode-1031
+1796568991: Received PINGREQ from econode-1031
+1796568991: Sending PINGRESP to econode-1031
+1796569006: Received PINGREQ from econode-1031
+1796569006: Sending PINGRESP to econode-1031
+1796569018: Received PUBLISH from econode-1031 (d0, q1, r0, m686, 'econode/1031/telemetry', ... (195 bytes))
+1796569018: Sending PUBACK to econode-1031 (m686, rc0)
+1796569022: Received PINGREQ from econode-1031
+1796569022: Sending PINGRESP to econode-1031
+1796569038: Received PINGREQ from econode-1031
+1796569038: Sending PINGRESP to econode-1031
+1796569066: New connection from 172.20.10.2:64703 on port 1884.
+1796569066: Client econode-1031 [172.20.10.2:56057] disconnected: session taken over.
+1796569066: New client connected from 172.20.10.2:64703 as econode-1031 (p4, c1, k30).
+1796569066: Will message specified (7 bytes) (r1, q1).
+1796569066: 	econode/1031/status
+1796569066: Sending CONNACK to econode-1031 (0, 0)
+1796569067: Received PUBLISH from econode-1031 (d0, q1, r1, m18178, 'econode/1031/status', ... (6 bytes))
+1796569067: Sending PUBACK to econode-1031 (m18178, rc0)
+1796569067: Received SUBSCRIBE from econode-1031
+1796569067: 	econode/1031/config/set (QoS 1)
+1796569067: econode-1031 1 econode/1031/config/set
+1796569067: Sending SUBACK to econode-1031
+1796569067: Received PUBLISH from econode-1031 (d0, q1, r1, m32860, 'econode/1031/config', ... (188 bytes))
+1796569067: Sending PUBACK to econode-1031 (m32860, rc0)
+1796569067: Received PUBLISH from econode-1031 (d0, q1, r0, m35594, 'econode/1031/telemetry', ... (195 bytes))
+1796569067: Sending PUBACK to econode-1031 (m35594, rc0)
+1796569067: Received PUBLISH from econode-1031 (d0, q1, r0, m17089, 'econode/1031/telemetry', ... (195 bytes))
+1796569067: Sending PUBACK to econode-1031 (m17089, rc0)
+1796569067: Received PUBLISH from econode-1031 (d0, q1, r0, m27685, 'econode/1031/telemetry', ... (195 bytes))
+1796569067: Sending PUBACK to econode-1031 (m27685, rc0)
+1796569067: Received PUBLISH from econode-1031 (d0, q1, r0, m54834, 'econode/1031/telemetry', ... (181 bytes))
+1796569067: Sending PUBACK to econode-1031 (m54834, rc0)
+1796569067: Received PUBLISH from econode-1031 (d0, q1, r1, m57015, 'econode/1031/config', ... (188 bytes))
+1796569067: Sending PUBACK to econode-1031 (m57015, rc0)
+1796569083: Received PINGREQ from econode-1031
+1796569083: Sending PINGRESP to econode-1031
+1796569098: Received PINGREQ from econode-1031
+1796569098: Sending PINGRESP to econode-1031
+1796569113: Received PINGREQ from econode-1031
+1796569113: Sending PINGRESP to econode-1031
+1796569124: Received PUBLISH from econode-1031 (d0, q1, r0, m36763, 'econode/1031/telemetry', ... (194 bytes))
+1796569124: Sending PUBACK to econode-1031 (m36763, rc0)
+1796569125: Received DISCONNECT from econode-1031
+1796569125: Client econode-1031 [172.20.10.2:64703] disconnected.
+1796569125: New connection from 172.20.10.2:64704 on port 8084.
+1796569125: New client connected from 172.20.10.2:64704 as econode-1031 (p4, c1, k30).
+1796569125: Will message specified (7 bytes) (r1, q1).
+1796569125: 	econode/1031/status
+1796569125: Sending CONNACK to econode-1031 (0, 0)
+1796569125: Received PUBLISH from econode-1031 (d0, q1, r1, m35166, 'econode/1031/status', ... (6 bytes))
+1796569125: Sending PUBACK to econode-1031 (m35166, rc0)
+1796569125: Received SUBSCRIBE from econode-1031
+1796569125: 	econode/1031/config/set (QoS 1)
+1796569125: econode-1031 1 econode/1031/config/set
+1796569125: Sending SUBACK to econode-1031
+1796569125: Received PUBLISH from econode-1031 (d0, q1, r1, m11046, 'econode/1031/config', ... (190 bytes))
+1796569125: Sending PUBACK to econode-1031 (m11046, rc0)
+1796569126: Received PUBLISH from econode-1031 (d0, q1, r1, m48793, 'econode/1031/config', ... (190 bytes))
+1796569126: Sending PUBACK to econode-1031 (m48793, rc0)
+1796569126: Received PUBLISH from econode-1031 (d0, q1, r1, m42083, 'econode/1031/config', ... (195 bytes))
+1796569126: Sending PUBACK to econode-1031 (m42083, rc0)
+1796569126: Received PUBLISH from econode-1031 (d0, q1, r1, m35695, 'econode/1031/config', ... (195 bytes))
+1796569126: Sending PUBACK to econode-1031 (m35695, rc0)
+1796569141: Received PINGREQ from econode-1031
+1796569141: Sending PINGRESP to econode-1031
+1796569156: Received PINGREQ from econode-1031
+1796569156: Sending PINGRESP to econode-1031
+1796569172: Received PINGREQ from econode-1031
+1796569172: Sending PINGRESP to econode-1031
+1796569184: Received PUBLISH from econode-1031 (d0, q1, r0, m36896, 'econode/1031/telemetry', ... (195 bytes))
+1796569184: Sending PUBACK to econode-1031 (m36896, rc0)
+1796569188: Received PINGREQ from econode-1031
+1796569188: Sending PINGRESP to econode-1031
+1796569203: Received PINGREQ from econode-1031
+1796569203: Sending PINGRESP to econode-1031
+1796569219: Received PINGREQ from econode-1031
+1796569219: Sending PINGRESP to econode-1031
+1796569235: Received PINGREQ from econode-1031
+1796569235: Sending PINGRESP to econode-1031
+1796569244: Received PUBLISH from econode-1031 (d0, q1, r0, m4268, 'econode/1031/telemetry', ... (195 bytes))
+1796569244: Sending PUBACK to econode-1031 (m4268, rc0)
+1796569250: Received PINGREQ from econode-1031
+1796569250: Sending PINGRESP to econode-1031
+1796569266: Received PINGREQ from econode-1031
+1796569266: Sending PINGRESP to econode-1031
+1796569282: Received PINGREQ from econode-1031
+1796569282: Sending PINGRESP to econode-1031
+1796569297: Received PINGREQ from econode-1031
+1796569297: Sending PINGRESP to econode-1031
+1796569304: Received PUBLISH from econode-1031 (d0, q1, r0, m23325, 'econode/1031/telemetry', ... (195 bytes))
+1796569304: Sending PUBACK to econode-1031 (m23325, rc0)
+1796569313: Received PINGREQ from econode-1031
+1796569313: Sending PINGRESP to econode-1031
+1796569328: Received PINGREQ from econode-1031
+1796569328: Sending PINGRESP to econode-1031
+1796569344: Received PINGREQ from econode-1031
+1796569344: Sending PINGRESP to econode-1031
+1796569359: Received PINGREQ from econode-1031
+1796569359: Sending PINGRESP to econode-1031
+1796569364: Received PUBLISH from econode-1031 (d0, q1, r0, m61089, 'econode/1031/telemetry', ... (195 bytes))
+1796569364: Sending PUBACK to econode-1031 (m61089, rc0)
+1796569375: Received PINGREQ from econode-1031
+1796569375: Sending PINGRESP to econode-1031
+1796569391: Received PINGREQ from econode-1031
+1796569391: Sending PINGRESP to econode-1031
+1796569406: Received PINGREQ from econode-1031
+1796569406: Sending PINGRESP to econode-1031
+1796569422: Received PINGREQ from econode-1031
+1796569422: Sending PINGRESP to econode-1031
+1796569424: Received PUBLISH from econode-1031 (d0, q1, r0, m52020, 'econode/1031/telemetry', ... (195 bytes))
+1796569424: Sending PUBACK to econode-1031 (m52020, rc0)
+1796569437: Received PINGREQ from econode-1031
+1796569437: Sending PINGRESP to econode-1031
+1796569453: Received PINGREQ from econode-1031
+1796569453: Sending PINGRESP to econode-1031
+1796569468: Received PINGREQ from econode-1031
+1796569468: Sending PINGRESP to econode-1031
+1796569484: Received PINGREQ from econode-1031
+1796569484: Sending PINGRESP to econode-1031
+1796569484: Received PUBLISH from econode-1031 (d0, q1, r0, m11577, 'econode/1031/telemetry', ... (195 bytes))
+1796569484: Sending PUBACK to econode-1031 (m11577, rc0)
+1796569500: Received PINGREQ from econode-1031
+1796569500: Sending PINGRESP to econode-1031
+1796569516: Received PINGREQ from econode-1031
+1796569516: Sending PINGRESP to econode-1031
+1796569531: Received PINGREQ from econode-1031
+1796569531: Sending PINGRESP to econode-1031
+1796569544: Received PUBLISH from econode-1031 (d0, q1, r0, m64370, 'econode/1031/telemetry', ... (195 bytes))
+1796569544: Sending PUBACK to econode-1031 (m64370, rc0)
+1796569547: Received PINGREQ from econode-1031
+1796569547: Sending PINGRESP to econode-1031
+1796569562: Received PINGREQ from econode-1031
+1796569562: Sending PINGRESP to econode-1031
+1796569578: Received PINGREQ from econode-1031
+1796569578: Sending PINGRESP to econode-1031

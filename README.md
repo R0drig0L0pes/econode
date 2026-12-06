@@ -109,7 +109,7 @@ requisitos alterados substituem os correspondentes da v1.0):
 | RF13 | Transporte escolhido pelo URI, mudança em execução sem perdas | validado | rf13-rf5-transporte.log |
 | RF14 | CoAP confirmável e recurso observável (RFC 7641) | validado | rf12-rf5-coap.log, rf12-rf17-coap-falha.log, rf14-observe.log, rf12-rf14-coap-ping.log |
 | RF15 | coaps:// com DTLS e PSK | validado | rf15-coaps-psk.log |
-| RF16 | Comparação medida entre transportes | não iniciado |  |
+| RF16 | Comparação medida entre transportes | validado | rf16-transportes.md (bytes, restabelecimento e energia dos quatro transportes), rf16/ |
 | RF17 | Nenhuma leitura perdida, entrega por ordem | validado | rf17-rf5-rf4-fila.log |
 | RF18 | Leituras pendentes no TFT e na telemetria | validado | rf18-ecra-pendentes.mp4, rf18-ecra-pendentes.log, rf12-rf17-coap-falha.log |
 | RF19 | Battery Service BLE e nível na telemetria | validado | rf19-rf9-ble.txt, rf19-bateria-mqtt.log |

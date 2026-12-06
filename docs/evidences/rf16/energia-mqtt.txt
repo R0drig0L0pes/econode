@@ -1,0 +1,24 @@
+ppk2-20261206T145408.ppk2: mean 38.79 mA over 300 s; after the first 40 s: 34.02 mA; window +/-1.5 s
+reading at t=  55.7 s:   50.4 mC above baseline 25.1 mA
+reading at t= 115.7 s:   37.1 mC above baseline 25.1 mA
+reading at t= 175.7 s:   34.2 mC above baseline 25.2 mA
+reading at t= 235.7 s:   35.9 mC above baseline 25.2 mA
+reading at t= 295.7 s:   42.9 mC above baseline 25.2 mA
+control at t=  85.7 s:   28.9 mC above baseline 25.2 mA
+control at t= 145.7 s:   20.5 mC above baseline 25.1 mA
+control at t= 205.7 s:   27.9 mC above baseline 25.2 mA
+control at t= 265.7 s:   23.2 mC above baseline 25.1 mA
+readings: n=5, median 37.1 mC, mean 40.1 mC
+control (no reading): n=4, median 25.6 mC, mean 25.1 mC
+ppk2-20261206T145408.ppk2: mean 38.79 mA over 300 s; after the first 40 s: 34.02 mA; window +/-3.0 s
+reading at t=  55.7 s:   72.7 mC above baseline 25.1 mA
+reading at t= 115.7 s:   59.7 mC above baseline 25.1 mA
+reading at t= 175.7 s:   55.6 mC above baseline 25.2 mA
+reading at t= 235.7 s:   62.8 mC above baseline 25.2 mA
+reading at t= 295.7 s:   71.2 mC above baseline 25.2 mA
+control at t=  85.7 s:   51.1 mC above baseline 25.2 mA
+control at t= 145.7 s:   51.6 mC above baseline 25.1 mA
+control at t= 205.7 s:   48.2 mC above baseline 25.2 mA
+control at t= 265.7 s:   45.0 mC above baseline 25.1 mA
+readings: n=5, median 62.8 mC, mean 64.4 mC
+control (no reading): n=4, median 49.6 mC, mean 49.0 mC

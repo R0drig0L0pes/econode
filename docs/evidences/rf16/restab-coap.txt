@@ -1,0 +1,5 @@
+== restab-coap-trecho.log
+server start -> first reading: 5.6 s (seq 10593)
+server start -> first reading: 19.3 s (seq 10596)
+server start -> first reading: 7.9 s (seq 10598)
+readings with seq: 8, from 10593 to 10600, gaps/out of order: none

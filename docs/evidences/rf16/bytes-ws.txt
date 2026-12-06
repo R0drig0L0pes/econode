@@ -1,0 +1,7 @@
+capture ws.pcapng, node 172.20.10.2, duplicate copies dropped: 441
+transport dir    pkts  IP bytes  payload readings IP/reading payload/reading
+ws        up       88      5104     1584        6        851             264
+ws        down     59      2492      132        6        415              22
+          span 359.7 s
+          up IP sizes (B x count): 40x30, 42x23, 46x24, 48x5, 264x5, 274x1
+          down IP sizes (B x count): 40x29, 44x24, 46x6

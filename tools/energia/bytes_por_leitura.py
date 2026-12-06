@@ -9,6 +9,9 @@ For each transport it prints the packets and bytes in each direction, counted th
 (what the radio carries above the Wi-Fi MAC), TCP/UDP payload, and the share of each per reading when
 the number of readings delivered in the capture is given (from the server log).
 
+pktmon records a packet once per component it crosses: identical IP packets seen again within 1 s
+are counted once (the IP header, with its ID and checksum, makes copies of one packet identical).
+
     python tools/energia/bytes_por_leitura.py capture.pcapng [node_ip] [transport=readings ...]
     python tools/energia/bytes_por_leitura.py rf16.pcapng 172.20.10.2 mqtt=5 ws=5 coap=5 coaps=5
 """
@@ -81,12 +84,20 @@ def main():
     node_b = bytes(int(x) for x in node.split("."))
     stats = defaultdict(lambda: defaultdict(int))
     first, last = {}, {}
+    seen = {}
+    sizes = defaultdict(lambda: defaultdict(int))
+    dups = 0
     for ts, lt, frame in packets(path):
         ip = ipv4(lt, frame)
         if ip is None or len(ip) < 20:
             continue
         ihl = (ip[0] & 0x0F) * 4
         total = struct.unpack_from(">H", ip, 2)[0]
+        key = bytes(ip[:total])
+        if key in seen and ts - seen[key] < 1.0:
+            dups += 1
+            continue
+        seen[key] = ts
         proto, src, dst = ip[9], ip[12:16], ip[16:20]
         if node_b not in (src, dst) or proto not in (6, 17) or len(ip) < ihl + 4:
             continue
@@ -102,11 +113,12 @@ def main():
         s[d + "_pkts"] += 1
         s[d + "_ip"] += total
         s[d + "_payload"] += payload
+        sizes[transport + " " + d][total] += 1
         first.setdefault(transport, ts)
         last[transport] = ts
     if not stats:
         raise SystemExit(f"no packets to/from {node} on ports {sorted(PORTS)}")
-    print(f"capture {path}, node {node}")
+    print(f"capture {path}, node {node}, duplicate copies dropped: {dups}")
     print(f"{'transport':9} {'dir':4} {'pkts':>6} {'IP bytes':>9} {'payload':>8} {'readings':>8} "
           f"{'IP/reading':>10} {'payload/reading':>15}")
     for t in ("mqtt", "ws", "coap", "coaps"):
@@ -119,6 +131,9 @@ def main():
             print(f"{t:9} {d:4} {s[d + '_pkts']:>6} {s[d + '_ip']:>9} {s[d + '_payload']:>8} "
                   f"{n if n else '-':>8} {per_ip:>10} {per_pl:>15}")
         print(f"{'':9} span {last[t] - first[t]:.1f} s")
+        for d in ("up", "down"):
+            h = sizes[t + " " + d]
+            print(f"{'':9} {d} IP sizes (B x count): " + ", ".join(f"{k}x{h[k]}" for k in sorted(h)))
 
 
 if __name__ == "__main__":

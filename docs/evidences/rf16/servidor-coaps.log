@@ -1,0 +1,62 @@
+15:47:05 coaps server on UDP 5684, PSK identity econode-1031
+15:50:07 172.20.10.2:61483 DTLS handshake done
+15:50:07 172.20.10.2 ping -> RST
+15:50:07 172.20.10.2 POST seq=10697 boot=59 pending=1 -> 2.04
+15:50:29 172.20.10.2 POST seq=10698 boot=59 pending=1 -> 2.04
+15:51:29 172.20.10.2 POST seq=10699 boot=59 pending=1 -> 2.04
+15:52:29 172.20.10.2 POST seq=10700 boot=59 pending=1 -> 2.04
+15:53:29 172.20.10.2 POST seq=10701 boot=59 pending=1 -> 2.04
+15:54:29 172.20.10.2 POST seq=10702 boot=59 pending=1 -> 2.04
+15:55:29 172.20.10.2 POST seq=10703 boot=59 pending=1 -> 2.04
+15:56:29 172.20.10.2 POST seq=10704 boot=59 pending=1 -> 2.04
+15:57:29 172.20.10.2 POST seq=10705 boot=59 pending=1 -> 2.04
+15:58:53 coaps server on UDP 5684, PSK identity econode-1031
+15:59:14 172.20.10.2:61483 DTLS failed: TLSError: TLSError([0x7900] 'SSL - Processing of the ClientHello handshake message failed')
+16:00:01 172.20.10.2:61483 DTLS failed: TLSError: TLSError([0x7900] 'SSL - Processing of the ClientHello handshake message failed')
+16:00:03 172.20.10.2:61483 DTLS failed: TLSError: TLSError([0x7900] 'SSL - Processing of the ClientHello handshake message failed')
+16:00:08 172.20.10.2:61483 DTLS failed: TLSError: TLSError([0x7900] 'SSL - Processing of the ClientHello handshake message failed')
+16:00:13 172.20.10.2:61484 DTLS handshake done
+16:00:13 172.20.10.2 ping -> RST
+16:00:13 172.20.10.2 POST seq=10706 boot=59 pending=1 -> 2.04
+16:00:13 172.20.10.2 POST seq=10707 boot=59 pending=2 -> 2.04
+16:00:18 172.20.10.2:61483 DTLS failed: TLSError: TLSError([0x7900] 'SSL - Processing of the ClientHello handshake message failed')
+16:00:29 172.20.10.2 POST seq=10708 boot=59 pending=1 -> 2.04
+16:00:37 172.20.10.2:61483 DTLS failed: TLSError: TLSError([0x7900] 'SSL - Processing of the ClientHello handshake message failed')
+16:01:24 coaps server on UDP 5684, PSK identity econode-1031
+16:01:29 172.20.10.2:61484 DTLS failed: TLSError: TLSError([0x7900] 'SSL - Processing of the ClientHello handshake message failed')
+16:01:32 172.20.10.2:61484 DTLS failed: TLSError: TLSError([0x7900] 'SSL - Processing of the ClientHello handshake message failed')
+16:01:38 172.20.10.2:61484 DTLS failed: TLSError: TLSError([0x7900] 'SSL - Processing of the ClientHello handshake message failed')
+16:01:49 172.20.10.2:61484 DTLS failed: TLSError: TLSError([0x7900] 'SSL - Processing of the ClientHello handshake message failed')
+16:02:12 172.20.10.2:61484 DTLS failed: TLSError: TLSError([0x7900] 'SSL - Processing of the ClientHello handshake message failed')
+16:02:57 172.20.10.2:61484 DTLS failed: TLSError: TLSError([0x7900] 'SSL - Processing of the ClientHello handshake message failed')
+16:02:59 172.20.10.2:61484 DTLS failed: TLSError: TLSError([0x7900] 'SSL - Processing of the ClientHello handshake message failed')
+16:03:04 172.20.10.2:61484 DTLS failed: TLSError: TLSError([0x7900] 'SSL - Processing of the ClientHello handshake message failed')
+16:03:09 172.20.10.2:61485 DTLS handshake done
+16:03:09 172.20.10.2 ping -> RST
+16:03:09 172.20.10.2 POST seq=10709 boot=59 pending=1 -> 2.04
+16:03:09 172.20.10.2 POST seq=10710 boot=59 pending=2 -> 2.04
+16:03:14 172.20.10.2:61484 DTLS failed: TLSError: TLSError([0x7900] 'SSL - Processing of the ClientHello handshake message failed')
+16:03:55 coaps server on UDP 5684, PSK identity econode-1031
+16:04:12 172.20.10.2:61485 DTLS failed: TLSError: TLSError([0x7900] 'SSL - Processing of the ClientHello handshake message failed')
+16:04:12 172.20.10.2:61484 DTLS failed: TLSError: TLSError([0x7900] 'SSL - Processing of the ClientHello handshake message failed')
+16:04:57 172.20.10.2:61485 DTLS failed: TLSError: TLSError([0x7900] 'SSL - Processing of the ClientHello handshake message failed')
+16:04:59 172.20.10.2:61485 DTLS failed: TLSError: TLSError([0x7900] 'SSL - Processing of the ClientHello handshake message failed')
+16:05:05 172.20.10.2:61485 DTLS failed: TLSError: TLSError([0x7900] 'SSL - Processing of the ClientHello handshake message failed')
+16:05:08 172.20.10.2:61486 DTLS handshake done
+16:05:09 172.20.10.2 ping -> RST
+16:05:09 172.20.10.2 POST seq=10711 boot=59 pending=1 -> 2.04
+16:05:09 172.20.10.2 POST seq=10712 boot=59 pending=2 -> 2.04
+16:05:15 172.20.10.2:61485 DTLS failed: TLSError: TLSError([0x7900] 'SSL - Processing of the ClientHello handshake message failed')
+16:05:29 172.20.10.2 POST seq=10713 boot=59 pending=1 -> 2.04
+16:05:36 172.20.10.2:61485 DTLS failed: TLSError: TLSError([0x7900] 'SSL - Processing of the ClientHello handshake message failed')
+16:06:18 172.20.10.2:61485 DTLS failed: TLSError: TLSError([0x7900] 'SSL - Processing of the ClientHello handshake message failed')
+16:06:29 172.20.10.2 POST seq=10714 boot=59 pending=1 -> 2.04
+16:07:29 172.20.10.2 POST seq=10715 boot=59 pending=1 -> 2.04
+16:08:29 172.20.10.2 POST seq=10716 boot=59 pending=1 -> 2.04
+16:09:29 172.20.10.2 POST seq=10717 boot=59 pending=1 -> 2.04
+16:10:29 172.20.10.2 POST seq=10718 boot=59 pending=1 -> 2.04
+16:11:29 172.20.10.2 POST seq=10719 boot=59 pending=1 -> 2.04
+16:12:29 172.20.10.2 POST seq=10720 boot=59 pending=1 -> 2.04
+16:13:29 172.20.10.2 POST seq=10721 boot=59 pending=1 -> 2.04
+16:14:29 172.20.10.2 POST seq=10722 boot=59 pending=1 -> 2.04
+16:14:55 172.20.10.2:61486 DTLS failed: TLSError: TLSError([0x7880] 'SSL - The peer notified us that the connection is going to be closed')

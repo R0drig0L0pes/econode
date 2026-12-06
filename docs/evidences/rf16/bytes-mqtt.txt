@@ -1,0 +1,7 @@
+capture mqtt.pcapng, node 172.20.10.2, duplicate copies dropped: 252
+transport dir    pkts  IP bytes  payload readings IP/reading payload/reading
+mqtt      up       56      3406     1166        5        681             233
+mqtt      down     28      1186       66        5        237              13
+          span 342.9 s
+          up IP sizes (B x count): 40x28, 42x23, 264x5
+          down IP sizes (B x count): 42x23, 44x5

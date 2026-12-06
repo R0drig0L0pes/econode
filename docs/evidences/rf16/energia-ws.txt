@@ -1,0 +1,20 @@
+ppk2-20261206T151948.ppk2: mean 42.53 mA over 300 s; after the first 40 s: 42.56 mA; window +/-1.5 s
+reading at t=  61.5 s:   48.0 mC above baseline 39.1 mA
+reading at t= 121.5 s:   50.5 mC above baseline 33.4 mA
+reading at t= 181.5 s:   28.0 mC above baseline 39.1 mA
+reading at t= 241.5 s:   42.7 mC above baseline 39.0 mA
+control at t=  91.5 s:    5.8 mC above baseline 38.1 mA
+control at t= 151.5 s:   10.7 mC above baseline 36.8 mA
+control at t= 211.5 s:    9.0 mC above baseline 39.0 mA
+readings: n=4, median 45.4 mC, mean 42.3 mC
+control (no reading): n=3, median 9.0 mC, mean 8.5 mC
+ppk2-20261206T151948.ppk2: mean 42.53 mA over 300 s; after the first 40 s: 42.56 mA; window +/-3.0 s
+reading at t=  61.5 s:   54.5 mC above baseline 39.1 mA
+reading at t= 121.5 s:   77.0 mC above baseline 33.5 mA
+reading at t= 181.5 s:   46.7 mC above baseline 39.0 mA
+reading at t= 241.5 s:   46.5 mC above baseline 38.9 mA
+control at t=  91.5 s:   23.8 mC above baseline 38.2 mA
+control at t= 151.5 s:   29.0 mC above baseline 36.6 mA
+control at t= 211.5 s:   24.7 mC above baseline 39.0 mA
+readings: n=4, median 50.6 mC, mean 56.2 mC
+control (no reading): n=3, median 24.7 mC, mean 25.9 mC
