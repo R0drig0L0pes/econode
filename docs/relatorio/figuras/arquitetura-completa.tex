@@ -1,0 +1,75 @@
+% Arquitetura completa do nó (versão 2.0).
+% Compilar: pdflatex arquitetura-completa.tex  ->  arquitetura-completa.pdf
+% No relatório: \includegraphics[width=\textwidth]{figuras/arquitetura-completa.pdf}
+\documentclass[border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\tikzset{
+  bloco/.style={draw,rounded corners=2pt,minimum height=8mm,
+    minimum width=21mm,align=center,font=\small},
+  dado/.style={bloco,fill=gray!12},
+  ext/.style={bloco,dashed},
+  hw/.style={bloco,rounded corners=0pt},
+  seta/.style={-{Stealth[length=2mm]},thick},
+  grupo/.style={draw,dotted,inner sep=2.5mm},
+}
+\begin{document}
+\begin{tikzpicture}
+
+  % --- aquisição -------------------------------------------------------
+  \node[bloco] (sensor) at (0,0) {Aquisição\\(DHT20)};
+  \node[dado]  (mb)     at (2.8,0) {Message\\Buffer};
+  \node[bloco] (disp)   at (5.4,0) {Dispatcher};
+  \draw[seta] (sensor) -- (mb);
+  \draw[seta] (mb) -- (disp);
+
+  % --- consumidores ----------------------------------------------------
+  \node[bloco] (ecra) at (8.4, 3.0) {Visualização};
+  \node[bloco] (reg)  at (8.4, 1.7) {Registo};
+  \node[dado]  (fila) at (8.4, 0)   {Fila\\persistente};
+  \node[bloco] (ble)  at (8.4,-2.0) {BLE};
+  \foreach \c in {ecra,reg,fila,ble} \draw[seta] (disp.east) -- (\c.west);
+
+  % --- telemetria -----------------------------------------------------
+  \node[bloco] (trans) at (11.4,0) {Interface de\\transporte};
+  \draw[seta] (fila) -- (trans);
+  \draw[seta,dashed] (trans.south) to[out=-120,in=-60]
+    node[below,font=\scriptsize] {confirmação} (fila.south);
+  \node[ext] (broker) at (14.6, 0.75) {Broker MQTT};
+  \node[ext] (coap)   at (14.6,-0.75) {Servidor\\CoAP(S)};
+  \draw[seta] (trans.east) -- ++(0.45,0) |- (broker.west);
+  \draw[seta] (trans.east) -- ++(0.45,0) |- (coap.west);
+  \node[grupo,fit=(fila)(trans),label={[font=\small]above:Telemetria}] {};
+
+  % --- saídas dos outros consumidores ----------------------------------
+  \node[hw]  (tft)    at (11.4, 3.0) {Ecrã TFT};
+  \node[hw]  (cartao) at (11.4, 1.7) {Cartão\\microSD};
+  \node[ext] (tlm)    at (11.0,-2.0) {Telemóvel};
+  \draw[seta] (ecra) -- (tft);
+  \draw[seta] (reg) -- (cartao);
+  \draw[seta,<->] (ble) -- (tlm);
+
+  % --- retroiluminação --------------------------------------------------
+  \node[hw]    (pot) at (5.4,4.3) {Potenciómetro};
+  \node[bloco] (bl)  at (8.4,4.3) {Retroiluminação};
+  \draw[seta] (pot) -- (bl);
+  \draw[seta] (bl) -| node[above,font=\scriptsize,pos=0.25] {brilho} (tft);
+
+  % --- serviços comuns --------------------------------------------------
+  \node[bloco] (oplog)  at (2.8,-3.6) {Log de\\operações};
+  \node[bloco] (status) at (5.4,-3.6) {Estado global\\e LED};
+  \node[bloco] (config) at (8.4,-3.6) {Configuração};
+  \node[grupo,fit=(oplog)(status)(config),label={[font=\small]left:Núcleo}] {};
+  \draw[seta,dashed] (ble) -- node[right,font=\scriptsize,pos=0.35] {alterações} (config);
+  % RF7': a configuração também chega pelo canal de telemetria (config/set, PUT CoAP)
+  \draw[seta,dashed] ([xshift=-2mm]trans.south east) |- node[below,font=\scriptsize,pos=0.75] {alterações (RF7')} (config.east);
+
+  \node[bloco] (board)   at (2.8,-5.1) {Barramentos\\I\textsuperscript{2}C e SPI};
+  \node[bloco] (storage) at (5.4,-5.1) {Armazenamento\\(cartão)};
+  \node[bloco] (power)   at (8.4,-5.1) {Energia};
+  \node[grupo,fit=(board)(storage)(power),label={[font=\small]left:Plataforma}] {};
+
+\end{tikzpicture}
+\end{document}
