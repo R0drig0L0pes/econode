@@ -67,10 +67,10 @@
 
 \newcommand{\req}[1]{#1}
 
-\title{\textbf{EcoNode}\\[4pt]
+\title{\textbf{EcoNode-1031}\\[4pt]
   \large Nó de monitorização ambiental autónomo\\[2pt]
   \normalsize Dispositivos Conectados, Projeto Final 2026/2027}
-\author{Turma P3\\[2pt] 113811 \quad 112822}
+\author{P3-G10\\[4pt] Rodrigo Lopes (113811) \quad Afonso Vieira (112822)}
 \date{Dezembro de 2026}
 
 \begin{document}
@@ -82,7 +82,7 @@
 % ===========================================================================
 \chapter{Introdução}
 
-O EcoNode é um nó de monitorização ambiental para locais sem rede fiável,
+O EcoNode-1031 é um nó de monitorização ambiental para locais sem rede fiável,
 como estufas, arquivos, armazéns e salas técnicas. Usa um ESP32-C6 que lê a
 temperatura e a humidade de um sensor DHT20, mostra-as num ecrã TFT,
 indica o estado num LED RGB, guarda as leituras num cartão microSD e
@@ -92,7 +92,7 @@ dispositivo no local. A configuração está num ficheiro JSON no cartão, por
 isso o comportamento muda sem recompilar o firmware.
 
 O projeto teve duas fases. Na primeira construímos o nó segundo a
-especificação~1.0. Depois de um piloto, o cliente reviu a especificação
+especificação~1.0. Depois de um piloto, o utilizador reviu a especificação
 (versão~2.0) por três razões. Em redes intermitentes, manter sessões TCP
 era pouco fiável e caro. As leituras feitas sem rede perdiam-se, o que é
 inaceitável num registo com valor de auditoria. E o consumo era demasiado
@@ -112,7 +112,7 @@ indicamos o ADR de cada decisão.
 \renewcommand{\arraystretch}{1.2}
 \begin{tabular}{|l|l|}
 \hline
-Grupo & P3, estudantes 113811 e 112822 \\ \hline
+Grupo & P3-G10: Rodrigo Lopes (113811) e Afonso Vieira (112822) \\ \hline
 \texttt{node\_id} & $1000 + 10 \times 3 + 1 = 1031$ ($S = 31$, $D = 1$) \\ \hline
 Base dos tópicos e recursos & \texttt{econode/1031/} \\ \hline
 UUID do serviço GATT & \texttt{E0C0DE00-0000-4000-8000-000000000407} \\ \hline
@@ -191,7 +191,7 @@ alimenta: o ESP32-C6, o regulador, os LEDs, o ecrã, o cartão e o sensor.
 
 \section{Ponto de partida}
 
-O enunciado avisava que o cliente podia rever os requisitos durante o
+O enunciado avisava que o utilizador podia rever os requisitos durante o
 projeto. Por isso, a ideia principal da primeira fase foi separar bem as
 responsabilidades: cada parte do sistema num componente ESP-IDF próprio,
 com uma interface pública (\texttt{.h}), para que uma mudança num sítio
@@ -469,7 +469,7 @@ A primeira fase terminou com a tag \texttt{v1.0}, a 21 de novembro de 2026.
 
 \section{O que mudou na especificação}
 
-A versão~2.0 respondeu às três queixas do cliente: telemetria também sobre
+A versão~2.0 respondeu às três queixas do utilizador: telemetria também sobre
 CoAP e CoAPS, escolhida pelo URI (RF12 a RF15); nenhuma leitura perdida,
 com o cartão como fila persistente e entrega só depois da confirmação do
 servidor (RF17, RF4', RF5'); e corrente média até 30\,\% da versão~1.0 com
@@ -1238,7 +1238,7 @@ hardware limita o que o firmware consegue poupar.
 
 \section{Conclusão}
 
-O EcoNode cumpre o âmbito mínimo da versão~2.0 e a maior parte do âmbito
+O EcoNode-1031 cumpre o âmbito mínimo da versão~2.0 e a maior parte do âmbito
 completo, com todos os requisitos validados no hardware menos o RNF8. Responde à falta de
 cobertura com o CoAP e o CoAPS, escolhidos pelo URI e trocáveis sem perder
 leituras, e à perda de dados com a fila persistente e a confirmação de
@@ -1252,6 +1252,20 @@ falta levar para ele o deep sleep e as janelas de rádio.
 
 
 % ===========================================================================
+\chapter*{Contribuição dos autores}
+\addcontentsline{toc}{chapter}{Contribuição dos autores}
+
+O trabalho foi repartido em partes iguais.
+
+\begin{center}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Nome} & \textbf{Número} & \textbf{Contribuição} \\ \hline
+Rodrigo Lopes & 113811 & 50\,\% \\ \hline
+Afonso Vieira & 112822 & 50\,\% \\ \hline
+\end{tabular}
+\end{center}
+
 \chapter*{Utilização de ferramentas de geração assistida}
 \addcontentsline{toc}{chapter}{Utilização de ferramentas de geração assistida}
 

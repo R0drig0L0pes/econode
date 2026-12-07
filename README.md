@@ -1,4 +1,4 @@
-# EcoNode
+# EcoNode-1031
 
 Nó autónomo de monitorização ambiental, projeto final de Dispositivos Conectados 2026/2027.
 Usa uma ESP32-C6-DevKitC-1 com sensor DHT20, ecrã TFT de 0,96" com leitor microSD, LED RGB,
@@ -6,7 +6,7 @@ potenciómetro, Wi-Fi (MQTT e CoAP) e Bluetooth LE.
 
 ## Grupo
 
-Turma P3, estudantes 113811 e 112822.
+P3-G10: Rodrigo Lopes (113811) e Afonso Vieira (112822).
 
 - node_id: 1031 (S = 31, D = 1)
 - Tópicos MQTT: econode/1031/
@@ -571,7 +571,7 @@ com a placa no test.mosquitto.org: gráficos, alteração do período pelos bot�
 falhas depois de desligar o hotspot. Compilação limpa a partir do sdkconfig.defaults sem erros nem
 avisos (41 % da partição livre).
 
-**Divisão de trabalho.** Trabalho repartido em partes iguais entre 113811 e 112822.
+**Divisão de trabalho.** Trabalho repartido em partes iguais entre Rodrigo Lopes (113811) e Afonso Vieira (112822), 50 % cada.
 
 **Utilização de ferramentas de geração assistida.** Assistente de IA generativa utilizada no apoio
 aos testes no hardware e na documentação.
